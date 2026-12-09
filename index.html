@@ -43,7 +43,7 @@ word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
 .skx-tp-h .skx-card-title{margin:0;flex:1}
 .skx-tp-x{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer}
 .skx-tp-search{width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;font-size:13px}
-.skx-tp-g{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px;color:var(--gold);cursor:pointer}
+.skx-tp-g{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px;color:var(--gold-ink);cursor:pointer}
 .skx-tp-g:first-child{border-top:0}
 .skx-tp-n{flex:1;min-width:0}
 .skx-tp-c{font-size:11.5px;color:var(--ink-3);flex:none}
@@ -54,18 +54,18 @@ html[data-sk-tp="1"] .sk-nav{display:none!important}
 /* ===== شاشة آخر ٧ أيام ===== */
 .sk-wk-row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink);line-height:1.8}
 .sk-wk-row:first-of-type{border-top:0}
-.sk-wk-day{flex:0 0 96px;color:var(--gold);font-size:12px}
+.sk-wk-day{flex:0 0 96px;color:var(--gold-ink);font-size:12px}
 .sk-wk-items{flex:1;min-width:0;color:var(--ink-2)}
 .sk-wk-none{color:var(--ink-3);font-size:12px}
 /* ===== بطاقة المناسبة القادمة ===== */
 .sk-occ{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(198,160,74,.10),rgba(198,160,74,.04));border:1px solid rgba(184,137,60,.28);cursor:pointer}
-.sk-occ-ic{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:15px;line-height:1}
+.sk-occ-ic{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold-ink);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:15px;line-height:1}
 .sk-occ-txt{flex:1;min-width:0;font-size:13px;color:var(--ink);line-height:1.7}
 .sk-occ-sub{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
 /* ===== متابعة الورد: نظرة الأسبوع ===== */
 .sk-ward{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:#fff9;border:1px solid var(--line)}
 .sk-ward-txt{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);line-height:1.7}
-.sk-ward-b{color:var(--gold);font-weight:600}
+.sk-ward-b{color:var(--gold-ink);font-weight:600}
 .sk-ward-days{display:flex;gap:6px;flex:none}
 .sk-ward-d{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold);opacity:.42}
 .sk-ward-d.on{background:var(--gold);opacity:1}
@@ -179,7 +179,7 @@ html[data-sk-tp="1"] .sk-nav{display:none!important}
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<style>:root{--ds-page: #fdfcfb;--ds-ink: #251f21;--ds-ink-2: #585254;--ds-hairline: #eae9ea;color-scheme:only light}html,body{margin:0;padding:0;background:var(--ds-page);-webkit-text-size-adjust:100%}body{min-height:100%}.sk-card{box-sizing:border-box;max-width:1040px;min-height:100vh;margin:0 auto;padding:24px;background:var(--ds-page);color:var(--ds-ink);display:flex;flex-direction:column}.sk-card>.sk-app{flex:1 1 auto}.sk-card>.sk-closing{flex:0 0 auto}.sk-closing{margin:18px 0 4px;font-size:11.5px;line-height:1.9;color:var(--ds-ink-2);text-align:center}@media(min-width:768px){.sk-card{padding:36px}}@font-face{font-family:Amiri Sakina;src:url("./fonts/amiri-sakina-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:Amiri Sakina;src:url("./fonts/amiri-sakina-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}html,body,#root{margin:0;min-height:100%}body{background:var(--ds-page)}.sk-app{--ink: #2f2a24;--ink-2: #7b6b58;--ink-3: #9c8d7a;--gold: #b8893c;--gold-2: #e0c58d;--panel: #fffdf8;--line: rgba(184, 137, 60, .26);--track: rgba(47, 42, 36, .1);--sky-a: #fffaf2;--sky-b: #fdf0de;--sky-c: #f6dcc4;--glow: rgba(255, 224, 178, .85);position:relative;margin:-24px;padding:24px 20px 8px;min-height:620px;overflow:hidden;border-radius:4px;color:var(--ink);font-family:KMR Melange Grotesk,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(120% 70% at 78% 0%,var(--glow) 0%,transparent 62%),linear-gradient(178deg,var(--sky-a) 0%,var(--sky-b) 48%,var(--sky-c) 100%);transition:background 1.2s ease}.sk-app[data-period=evening]{--ink: #2b2533;--ink-2: #6d6478;--ink-3: #8e8699;--gold: #a98a52;--gold-2: #cdb794;--panel: #fffdfa;--line: rgba(169, 138, 82, .3);--sky-a: #fbf7f4;--sky-b: #efe4ea;--sky-c: #d9d2e6;--glow: rgba(255, 226, 205, .7)}.sk-sky{position:absolute;inset:0;pointer-events:none}.sk-sky-glow{position:absolute;inset-inline-start:-18%;top:-14%;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,246,228,.35) 45%,transparent 68%);animation:sk-drift 26s ease-in-out infinite alternate}.sk-sky-grain{position:absolute;inset:0;opacity:.22;background-image:radial-gradient(rgba(120,96,60,.16) .6px,transparent .6px);background-size:3px 3px;mix-blend-mode:multiply}@keyframes sk-drift{0%{transform:translateZ(0) scale(.92)}to{transform:translate3d(6%,4%,0) scale(1.08)}}.sk-wrap{position:relative;max-width:520px;margin:0 auto}.sk-ornament{width:30px;height:30px;color:var(--gold);display:block}.sk-home{padding:6px 2px 20px;text-align:center}.sk-brand{display:flex;flex-direction:column;align-items:center;gap:6px}.sk-brand-name{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:20px;color:var(--ink)}.sk-brand-sub{font-size:11.5px;color:var(--ink-3)}.sk-hero{margin-top:24px}.sk-eyebrow{margin:0;font-size:12.5px;color:var(--gold)}.sk-title{margin:8px 0 10px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-weight:700;font-size:34px;line-height:1.3;color:var(--ink)}.sk-sub{margin:0 auto;max-width:30ch;font-size:13.5px;line-height:1.9;color:var(--ink-2)}.sk-hero-ring{margin:22px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}.sk-ring{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p) * 1turn),var(--track) 0);display:grid;place-items:center;box-shadow:0 8px 24px #96743e1f}.sk-ring-face{width:100px;height:100px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center}.sk-ring-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:17px;color:var(--ink);white-space:nowrap}.sk-marks{display:flex;align-items:flex-end;justify-content:center;gap:3px;max-width:300px;margin:4px auto 0;height:16px;flex-wrap:wrap}.sk-mark{width:3px;height:8px;border-radius:2px;background:var(--track);transition:height .3s ease,background .3s ease}.sk-mark.is-on{height:16px;background:var(--gold)}.sk-hero-ring-note{margin:0;font-size:12.5px;color:var(--ink-2)}.sk-primary{display:block;width:100%;max-width:340px;margin:22px auto 0;min-height:52px;border:0;border-radius:999px;background:linear-gradient(160deg,#3c4a3c,#2c362c);color:#fdf8ee;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 10px 22px #2c362c38;transition:transform .16s ease,box-shadow .16s ease}.sk-primary:active{transform:translateY(1px) scale(.995);box-shadow:0 6px 14px #2c362c33}.sk-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:340px;margin:12px auto 0}.sk-ghost{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#ffffff8c;color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}.sk-ghost:active{background:#ffffffd9}.sk-shelf{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;margin:14px auto 0;padding:12px 16px;border:1px dashed var(--line);border-radius:16px;background:#ffffffb3;color:var(--ink);font-family:inherit;text-align:right;cursor:pointer}.sk-shelf-main{flex:1 1 auto}.sk-shelf-title{display:block;font-size:14px}.sk-shelf-sub{display:block;margin-top:3px;font-size:11.5px;line-height:1.7;color:var(--ink-3)}.sk-shelf-arrow{width:18px;height:18px;flex:none;color:var(--gold);transform:scaleX(-1)}.sk-streak{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 16px;border-radius:999px;background:#fff9;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}.sk-streak-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:20px;color:var(--gold);line-height:1}.sk-foot{margin-top:24px}.sk-foot-line{margin:0;font-size:11.5px;line-height:1.8;color:var(--ink-3)}.sk-top{display:flex;align-items:center;gap:12px;padding:4px 0 14px}.sk-x{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;color:var(--ink-2);cursor:pointer}.sk-x svg{width:18px;height:18px}.sk-meter{flex:1 1 auto;height:2px;border-radius:2px;background:var(--track);overflow:hidden}.sk-meter span{display:block;height:100%;background:var(--gold);transition:width .4s ease}.sk-count{flex:0 0 auto;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}.sk-list{padding-bottom:24px}.sk-list-title{margin:6px 0 14px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;font-weight:700}.sk-search{width:100%;box-sizing:border-box;min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#ffffffbf;font-family:inherit;font-size:14px;color:var(--ink)}.sk-search::placeholder{color:var(--ink-3)}.sk-chapters{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.sk-chapter{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffffa8;color:var(--ink);font-family:inherit;text-align:right;cursor:pointer}.sk-chapter:active{background:#ffffffe6}.sk-chapter-main{flex:1 1 auto;min-width:0}.sk-chapter-title{display:inline;font-size:14.5px;line-height:1.7}.sk-chapter-sub{display:inline-block;margin-inline-start:8px;font-size:11px;color:var(--ink-3)}.sk-chapter-dot{flex:none;font-size:11px;color:var(--gold);font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}.sk-chapter-dot.is-full{background:var(--gold);color:#fffdf8;border-color:var(--gold)}.sk-empty{padding:24px 8px;text-align:center;font-size:13px;color:var(--ink-3)}.sk-chapter-view{padding-bottom:28px}.sk-chapter-heading{margin:2px 0 16px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:24px;line-height:1.5;font-weight:700;text-align:center}.sk-dcard{margin-bottom:12px;padding:18px 18px 12px;border-radius:18px;background:#ffffffb8;border:1px solid var(--line);box-shadow:0 6px 18px #8c6c3c0f;transition:border-color .3s ease,background .3s ease}.sk-dcard.is-active{border-color:#b8893c8c;background:#ffffffeb}.sk-dcard.is-done{background:#ffffff80}.sk-dcard-text{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19.5px;line-height:3.3;color:var(--ink);cursor:pointer;white-space:pre-wrap;-webkit-tap-highlight-color:transparent}.sk-dcard.is-done .sk-dcard-text{color:var(--ink-2)}.sk-dcard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.sk-counter{min-width:66px;height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:15px;color:var(--ink);display:grid;place-items:center}.sk-counter span{direction:ltr;unicode-bidi:isolate;font-size:15px}.sk-counter span i{font-style:normal;color:var(--ink-3);font-size:12px;margin:0 3px}.sk-counter.is-done{background:var(--gold);color:#fffdf8;box-shadow:none}.sk-counter svg{width:20px;height:20px}.sk-ref-toggle{border:0;background:none;padding:8px 4px;font-family:inherit;font-size:11.5px;color:var(--ink-3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.sk-ref{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.9;color:var(--ink-3)}.sk-tasbeeh{padding-bottom:20px;text-align:center}.sk-tasbeeh-label{flex:1 1 auto;text-align:start;font-size:13px;color:var(--ink-2)}.sk-tasbeeh-text{margin:20px 0 0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;color:var(--ink)}.sk-orb{position:relative;display:block;width:176px;height:176px;margin:18px auto 0;padding:0;border:0;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p, 0) * 1turn),var(--track) 0);cursor:pointer;-webkit-tap-highlight-color:transparent}.sk-orb-face{position:absolute;inset:7px;display:grid;place-items:center;border-radius:50%;background:var(--panel);box-shadow:inset 0 2px 10px #96743e14;color:var(--ink)}.sk-orb-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:64px;line-height:1}.sk-orb-cap{margin:12px 0 0;font-size:12.5px;color:var(--ink-2)}.sk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}.sk-chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff9;color:var(--ink);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:16px;cursor:pointer}.sk-chip.is-on{background:var(--gold);border-color:var(--gold);color:#fffdf8}.sk-chip.is-small{font-family:inherit;font-size:13px;min-height:36px;padding:0 12px}.sk-field{display:block;margin:16px auto 0;max-width:320px;text-align:start}.sk-field-label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:6px}.sk-field input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffffbf;font-family:inherit;font-size:14px;color:var(--ink)}.sk-targets{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}.sk-link{min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink-2);font-family:inherit;font-size:13px;cursor:pointer}.sk-link.is-center{display:block;margin:14px auto 0}@media(min-width:768px){.sk-app{margin:-36px;padding:44px 40px 28px;min-height:700px}.sk-wrap{max-width:560px}.sk-dcard-text{font-size:21px;line-height:2.9}.sk-session{min-height:600px}.sk-title{font-size:42px}.sk-sub{font-size:14.5px}}@media(max-width:340px){.sk-dcard-text{font-size:17.5px;line-height:2.8}.sk-title{font-size:29px}}@media(prefers-reduced-motion:reduce){.sk-sky-glow,.sk-primary,.sk-meter span,.sk-app{animation:none!important;transition:none!important}}.sk-session{display:flex;flex-direction:column;min-height:calc(100vh - 176px);padding-bottom:8px}.sk-stage{flex:1 1 auto;display:flex;align-items:center;min-height:0;margin:4px 0 10px}.sk-arch{position:relative;width:100%;box-sizing:border-box;padding:34px 30px 26px;border-radius:190px 190px 22px 22px;background:linear-gradient(180deg,#ffffffeb,#fffdf8db);box-shadow:0 18px 44px #8c6c3c1f,inset 0 1px #ffffffe6;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.sk-arch-frame{position:absolute;inset:7px;border:1px solid var(--line);border-radius:184px 184px 16px 16px;pointer-events:none}.sk-arch-frame:after{content:"";position:absolute;inset:5px;border:1px solid rgba(184,137,60,.13);border-radius:inherit}.sk-arch-body{position:relative;padding:4px 0;min-height:96px;max-height:52vh;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0));mask-image:linear-gradient(180deg,#000 calc(100% - 30px),#0000);overflow-y:auto;scrollbar-width:none}.sk-arch-body::-webkit-scrollbar{display:none}.sk-dhikr-title{margin:0 0 12px;text-align:center;font-size:12px;color:var(--gold)}.sk-dhikr{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;font-weight:700;line-height:2.1;text-align:center;color:var(--ink);word-spacing:.06em}.sk-dhikr.is-long{font-size:22px;line-height:2.15}.sk-dhikr.is-xlong{font-size:20px;line-height:2.2}.sk-dhikr-src{margin:14px 0 0;text-align:center;font-size:11px;line-height:1.9;color:var(--ink-3)}.sk-dhikr-benefit{margin:12px 0 0;text-align:justify;font-size:15px;line-height:1.9;color:var(--ink-2)}.sk-orb.is-wird{width:132px;height:132px;margin:2px auto 0}.sk-orb.is-wird .sk-orb-face{inset:6px}.sk-orb.is-wird .sk-orb-num{font-size:44px;direction:ltr;unicode-bidi:isolate}.sk-orb.is-wird .sk-orb-face svg{width:34px;height:34px;color:var(--gold)}.sk-orb-pulse{position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:sk-pulse .55s ease-out;pointer-events:none}@keyframes sk-pulse{0%{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.16)}}.sk-orb-hint{margin:10px 0 0;text-align:center;font-size:12px;color:var(--ink-3)}.sk-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding:0 4px}.sk-link:disabled{color:var(--ink-3);opacity:.45;cursor:default}.sk-signoff{margin:10px 0 2px;padding-bottom:2px;text-align:center;font-size:12.5px;line-height:1.9;color:#000;font-weight:700;opacity:1;letter-spacing:.01em}
+<style>:root{--gold-ink: #7a5c1f;--ds-page: #fdfcfb;--ds-ink: #251f21;--ds-ink-2: #585254;--ds-hairline: #eae9ea;color-scheme:only light}html,body{margin:0;padding:0;background:var(--ds-page);-webkit-text-size-adjust:100%}body{min-height:100%}.sk-card{box-sizing:border-box;max-width:1040px;min-height:100vh;margin:0 auto;padding:24px;background:var(--ds-page);color:var(--ds-ink);display:flex;flex-direction:column}.sk-card>.sk-app{flex:1 1 auto}.sk-card>.sk-closing{flex:0 0 auto}.sk-closing{margin:18px 0 4px;font-size:11.5px;line-height:1.9;color:var(--ds-ink-2);text-align:center}@media(min-width:768px){.sk-card{padding:36px}}@font-face{font-family:Amiri Sakina;src:url("./fonts/amiri-sakina-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:Amiri Sakina;src:url("./fonts/amiri-sakina-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}html,body,#root{margin:0;min-height:100%}body{background:var(--ds-page)}.sk-app{--ink: #2f2a24;--ink-2: #7b6b58;--ink-3: #7c7061;--gold: #b8893c;--gold-2: #e0c58d;--panel: #fffdf8;--line: rgba(184, 137, 60, .26);--track: rgba(47, 42, 36, .1);--sky-a: #fffaf2;--sky-b: #fdf0de;--sky-c: #f6dcc4;--glow: rgba(255, 224, 178, .85);position:relative;margin:-24px;padding:24px 20px 8px;min-height:620px;overflow:hidden;border-radius:4px;color:var(--ink);font-family:KMR Melange Grotesk,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(120% 70% at 78% 0%,var(--glow) 0%,transparent 62%),linear-gradient(178deg,var(--sky-a) 0%,var(--sky-b) 48%,var(--sky-c) 100%);transition:background 1.2s ease}.sk-app[data-period=evening]{--ink: #2b2533;--ink-2: #6d6478;--ink-3: #777080;--gold: #a98a52;--gold-ink: #876e41;--gold-2: #cdb794;--panel: #fffdfa;--line: rgba(169, 138, 82, .3);--sky-a: #fbf7f4;--sky-b: #efe4ea;--sky-c: #d9d2e6;--glow: rgba(255, 226, 205, .7)}.sk-sky{position:absolute;inset:0;pointer-events:none}.sk-sky-glow{position:absolute;inset-inline-start:-18%;top:-14%;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,246,228,.35) 45%,transparent 68%);animation:sk-drift 26s ease-in-out infinite alternate}.sk-sky-grain{position:absolute;inset:0;opacity:.22;background-image:radial-gradient(rgba(120,96,60,.16) .6px,transparent .6px);background-size:3px 3px;mix-blend-mode:multiply}@keyframes sk-drift{0%{transform:translateZ(0) scale(.92)}to{transform:translate3d(6%,4%,0) scale(1.08)}}.sk-wrap{position:relative;max-width:520px;margin:0 auto}.sk-ornament{width:30px;height:30px;color:var(--gold-ink);display:block}.sk-home{padding:6px 2px 20px;text-align:center}.sk-brand{display:flex;flex-direction:column;align-items:center;gap:6px}.sk-brand-name{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:20px;color:var(--ink)}.sk-brand-sub{font-size:11.5px;color:var(--ink-3)}.sk-hero{margin-top:24px}.sk-eyebrow{margin:0;font-size:12.5px;color:var(--gold-ink)}.sk-title{margin:8px 0 10px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-weight:700;font-size:34px;line-height:1.3;color:var(--ink)}.sk-sub{margin:0 auto;max-width:30ch;font-size:13.5px;line-height:1.9;color:var(--ink-2)}.sk-hero-ring{margin:22px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}.sk-ring{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p) * 1turn),var(--track) 0);display:grid;place-items:center;box-shadow:0 8px 24px #96743e1f}.sk-ring-face{width:100px;height:100px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center}.sk-ring-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:17px;color:var(--ink);white-space:nowrap}.sk-marks{display:flex;align-items:flex-end;justify-content:center;gap:3px;max-width:300px;margin:4px auto 0;height:16px;flex-wrap:wrap}.sk-mark{width:3px;height:8px;border-radius:2px;background:var(--track);transition:height .3s ease,background .3s ease}.sk-mark.is-on{height:16px;background:var(--gold)}.sk-hero-ring-note{margin:0;font-size:12.5px;color:var(--ink-2)}.sk-primary{display:block;width:100%;max-width:340px;margin:22px auto 0;min-height:52px;border:0;border-radius:999px;background:linear-gradient(160deg,#3c4a3c,#2c362c);color:#fdf8ee;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 10px 22px #2c362c38;transition:transform .16s ease,box-shadow .16s ease}.sk-primary:active{transform:translateY(1px) scale(.995);box-shadow:0 6px 14px #2c362c33}.sk-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:340px;margin:12px auto 0}.sk-ghost{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#ffffff8c;color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}.sk-ghost:active{background:#ffffffd9}.sk-shelf{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;margin:14px auto 0;padding:12px 16px;border:1px dashed var(--line);border-radius:16px;background:#ffffffb3;color:var(--ink);font-family:inherit;text-align:right;cursor:pointer}.sk-shelf-main{flex:1 1 auto}.sk-shelf-title{display:block;font-size:14px}.sk-shelf-sub{display:block;margin-top:3px;font-size:11.5px;line-height:1.7;color:var(--ink-3)}.sk-shelf-arrow{width:18px;height:18px;flex:none;color:var(--gold-ink);transform:scaleX(-1)}.sk-streak{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 16px;border-radius:999px;background:#fff9;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}.sk-streak-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:20px;color:var(--gold-ink);line-height:1}.sk-foot{margin-top:24px}.sk-foot-line{margin:0;font-size:11.5px;line-height:1.8;color:var(--ink-3)}.sk-top{display:flex;align-items:center;gap:12px;padding:4px 0 14px}.sk-x{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;color:var(--ink-2);cursor:pointer}.sk-x svg{width:18px;height:18px}.sk-meter{flex:1 1 auto;height:2px;border-radius:2px;background:var(--track);overflow:hidden}.sk-meter span{display:block;height:100%;background:var(--gold);transition:width .4s ease}.sk-count{flex:0 0 auto;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}.sk-list{padding-bottom:24px}.sk-list-title{margin:6px 0 14px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;font-weight:700}.sk-search{width:100%;box-sizing:border-box;min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#ffffffbf;font-family:inherit;font-size:14px;color:var(--ink)}.sk-search::placeholder{color:var(--ink-3)}.sk-chapters{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.sk-chapter{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffffa8;color:var(--ink);font-family:inherit;text-align:right;cursor:pointer}.sk-chapter:active{background:#ffffffe6}.sk-chapter-main{flex:1 1 auto;min-width:0}.sk-chapter-title{display:inline;font-size:14.5px;line-height:1.7}.sk-chapter-sub{display:inline-block;margin-inline-start:8px;font-size:11px;color:var(--ink-3)}.sk-chapter-dot{flex:none;font-size:11px;color:var(--gold-ink);font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}.sk-chapter-dot.is-full{background:var(--gold);color:#20180c;border-color:var(--gold-ink)}.sk-empty{padding:24px 8px;text-align:center;font-size:13px;color:var(--ink-3)}.sk-chapter-view{padding-bottom:28px}.sk-chapter-heading{margin:2px 0 16px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:24px;line-height:1.5;font-weight:700;text-align:center}.sk-dcard{margin-bottom:12px;padding:18px 18px 12px;border-radius:18px;background:#ffffffb8;border:1px solid var(--line);box-shadow:0 6px 18px #8c6c3c0f;transition:border-color .3s ease,background .3s ease}.sk-dcard.is-active{border-color:#b8893c8c;background:#ffffffeb}.sk-dcard.is-done{background:#ffffff80}.sk-dcard-text{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19.5px;line-height:3.3;color:var(--ink);cursor:pointer;white-space:pre-wrap;-webkit-tap-highlight-color:transparent}.sk-dcard.is-done .sk-dcard-text{color:var(--ink-2)}.sk-dcard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.sk-counter{min-width:66px;height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:15px;color:var(--ink);display:grid;place-items:center}.sk-counter span{direction:ltr;unicode-bidi:isolate;font-size:15px}.sk-counter span i{font-style:normal;color:var(--ink-3);font-size:12px;margin:0 3px}.sk-counter.is-done{background:var(--gold);color:#20180c;box-shadow:none}.sk-counter svg{width:20px;height:20px}.sk-ref-toggle{border:0;background:none;padding:8px 4px;font-family:inherit;font-size:11.5px;color:var(--ink-3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.sk-ref{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.9;color:var(--ink-3)}.sk-tasbeeh{padding-bottom:20px;text-align:center}.sk-tasbeeh-label{flex:1 1 auto;text-align:start;font-size:13px;color:var(--ink-2)}.sk-tasbeeh-text{margin:20px 0 0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;color:var(--ink)}.sk-orb{position:relative;display:block;width:176px;height:176px;margin:18px auto 0;padding:0;border:0;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p, 0) * 1turn),var(--track) 0);cursor:pointer;-webkit-tap-highlight-color:transparent}.sk-orb-face{position:absolute;inset:7px;display:grid;place-items:center;border-radius:50%;background:var(--panel);box-shadow:inset 0 2px 10px #96743e14;color:var(--ink)}.sk-orb-num{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:64px;line-height:1}.sk-orb-cap{margin:12px 0 0;font-size:12.5px;color:var(--ink-2)}.sk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}.sk-chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff9;color:var(--ink);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:16px;cursor:pointer}.sk-chip.is-on{background:var(--gold);border-color:var(--gold-ink);color:#20180c}.sk-chip.is-small{font-family:inherit;font-size:13px;min-height:36px;padding:0 12px}.sk-field{display:block;margin:16px auto 0;max-width:320px;text-align:start}.sk-field-label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:6px}.sk-field input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffffbf;font-family:inherit;font-size:14px;color:var(--ink)}.sk-targets{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}.sk-link{min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink-2);font-family:inherit;font-size:13px;cursor:pointer}.sk-link.is-center{display:block;margin:14px auto 0}@media(min-width:768px){.sk-app{margin:-36px;padding:44px 40px 28px;min-height:700px}.sk-wrap{max-width:560px}.sk-dcard-text{font-size:21px;line-height:2.9}.sk-session{min-height:600px}.sk-title{font-size:42px}.sk-sub{font-size:14.5px}}@media(max-width:340px){.sk-dcard-text{font-size:17.5px;line-height:2.8}.sk-title{font-size:29px}}@media(prefers-reduced-motion:reduce){.sk-sky-glow,.sk-primary,.sk-meter span,.sk-app{animation:none!important;transition:none!important}}.sk-session{display:flex;flex-direction:column;min-height:calc(100vh - 176px);padding-bottom:8px}.sk-stage{flex:1 1 auto;display:flex;align-items:center;min-height:0;margin:4px 0 10px}.sk-arch{position:relative;width:100%;box-sizing:border-box;padding:34px 30px 26px;border-radius:190px 190px 22px 22px;background:linear-gradient(180deg,#ffffffeb,#fffdf8db);box-shadow:0 18px 44px #8c6c3c1f,inset 0 1px #ffffffe6;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.sk-arch-frame{position:absolute;inset:7px;border:1px solid var(--line);border-radius:184px 184px 16px 16px;pointer-events:none}.sk-arch-frame:after{content:"";position:absolute;inset:5px;border:1px solid rgba(184,137,60,.13);border-radius:inherit}.sk-arch-body{position:relative;padding:4px 0;min-height:96px;max-height:52vh;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0));mask-image:linear-gradient(180deg,#000 calc(100% - 30px),#0000);overflow-y:auto;scrollbar-width:none}.sk-arch-body::-webkit-scrollbar{display:none}.sk-dhikr-title{margin:0 0 12px;text-align:center;font-size:12px;color:var(--gold-ink)}.sk-dhikr{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;font-weight:700;line-height:2.1;text-align:center;color:var(--ink);word-spacing:.06em}.sk-dhikr.is-long{font-size:22px;line-height:2.15}.sk-dhikr.is-xlong{font-size:20px;line-height:2.2}.sk-dhikr-src{margin:14px 0 0;text-align:center;font-size:11px;line-height:1.9;color:var(--ink-3)}.sk-dhikr-benefit{margin:12px 0 0;text-align:justify;font-size:15px;line-height:1.9;color:var(--ink-2)}.sk-orb.is-wird{width:132px;height:132px;margin:2px auto 0}.sk-orb.is-wird .sk-orb-face{inset:6px}.sk-orb.is-wird .sk-orb-num{font-size:44px;direction:ltr;unicode-bidi:isolate}.sk-orb.is-wird .sk-orb-face svg{width:34px;height:34px;color:var(--gold-ink)}.sk-orb-pulse{position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:sk-pulse .55s ease-out;pointer-events:none}@keyframes sk-pulse{0%{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.16)}}.sk-orb-hint{margin:10px 0 0;text-align:center;font-size:12px;color:var(--ink-3)}.sk-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding:0 4px}.sk-link:disabled{color:var(--ink-3);opacity:.45;cursor:default}.sk-signoff{margin:10px 0 2px;padding-bottom:2px;text-align:center;font-size:12.5px;line-height:1.9;color:#000;font-weight:700;opacity:1;letter-spacing:.01em}
 </style>
 <script>
 /* كل نصوص الرئيسية والشاشات في مكان واحد — عدّل من هنا بس */
@@ -322,7 +322,7 @@ html[data-sk-tp="1"] .sk-nav{display:none!important}
 /* نجمة المفضلة في شاشة القراءة */
 .sk-star{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff9;color:var(--ink-3);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sk-star svg{width:18px;height:18px}
-.sk-star.is-on{color:var(--gold)}
+.sk-star.is-on{color:var(--gold-ink)}
 .sk-star:active{background:#ffffffd9}
 
 /* حجم خط الأذكار */
@@ -344,7 +344,7 @@ html[data-skfs="small"] .skx-qtext{font-size:20px}
 .skx-title{margin:2px 0 12px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;font-weight:700;color:var(--ink)}
 .skx-note{margin:10px 0 0;font-size:11.5px;line-height:1.9;color:var(--ink-3)}
 .skx-card{margin-bottom:12px;padding:16px 18px;border-radius:18px;background:#ffffffb8;border:1px solid var(--line);box-shadow:0 6px 18px #8c6c3c0f}
-.skx-card-title{margin:0 0 10px;font-size:12.5px;color:var(--gold)}
+.skx-card-title{margin:0 0 10px;font-size:12.5px;color:var(--gold-ink)}
 .skx-rows{display:flex;flex-direction:column;gap:8px}
 .skx-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffffa8;color:var(--ink);font-family:inherit;font-size:14.5px;text-align:start;cursor:pointer}
 .skx-row:active{background:#ffffffe6}
@@ -352,11 +352,11 @@ html[data-skfs="small"] .skx-qtext{font-size:20px}
 .skx-row .skx-row-sub{display:block;margin-top:3px;font-size:11px;color:var(--ink-3)}
 .skx-row .skx-row-val{flex:none;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .skx-row.is-next{border-color:#b8893c8c;background:#ffffffeb}
-.skx-row.is-next .skx-row-val{color:var(--gold)}
-.skx-surah-num{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:13px;color:var(--gold)}
+.skx-row.is-next .skx-row-val{color:var(--gold-ink)}
+.skx-surah-num{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:13px;color:var(--gold-ink)}
 .skx-big{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .skx-big-name{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:22px;color:var(--ink)}
-.skx-big-time{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;color:var(--gold);direction:ltr;unicode-bidi:isolate}
+.skx-big-time{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:26px;color:var(--gold-ink);direction:ltr;unicode-bidi:isolate}
 .skx-count{font-size:12px;color:var(--ink-2);margin-top:6px}
 .skx-qibla{display:flex;align-items:center;gap:14px}
 .skx-compass{position:relative;width:86px;height:86px;flex:none;border-radius:50%;border:1px solid var(--line);background:#ffffffcc;display:grid;place-items:center}
@@ -369,16 +369,16 @@ html[data-skfs="small"] .skx-qtext{font-size:20px}
 .skx-field-label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:6px}
 .skx-field select,.skx-field input[type=time]{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#ffffffbf;font-family:inherit;font-size:14px;color:var(--ink)}
 .skx-inline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.skx-basmala{margin:0 0 14px;text-align:center;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19px;color:var(--gold)}
+.skx-basmala{margin:0 0 14px;text-align:center;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19px;color:var(--gold-ink)}
 .skx-qtext{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:22px;line-height:2.25;color:var(--ink);word-spacing:.04em;text-align:center}
-.skx-ayah{font-family:inherit;font-size:.72em;color:var(--gold);padding:0 2px;white-space:nowrap}
+.skx-ayah{font-family:inherit;font-size:.72em;color:var(--gold-ink);padding:0 2px;white-space:nowrap}
 .skx-surah-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .skx-empty{padding:22px 8px;text-align:center;font-size:13px;color:var(--ink-3)}
 .skx-src{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;line-height:1.9;color:var(--ink-3);text-align:center}
 .skx-fav-actions{display:flex;align-items:center;gap:6px;margin-top:12px}
 .skx-mini{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff9;color:var(--ink-2);cursor:pointer}
 .skx-mini svg{width:16px;height:16px}
-.skx-mini.is-on{color:var(--gold);border-color:#b8893c8c}
+.skx-mini.is-on{color:var(--gold-ink);border-color:#b8893c8c}
 .skx-fav-text{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19px;line-height:2.4;color:var(--ink);white-space:pre-wrap}
 .skx-fav-meta{margin-top:8px;font-size:11px;color:var(--ink-3)}
 
@@ -386,7 +386,7 @@ html[data-skfs="small"] .skx-qtext{font-size:20px}
 .skx-sub{margin:16px 4px 8px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .skx-hit{align-items:flex-start}
 .skx-hit .skx-row-main{display:block}
-.skx-hit-meta{display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.skx-hit-meta{display:block;font-size:11.5px;font-weight:700;color:var(--gold-ink);margin-bottom:4px}
 .skx-hit-text{display:block;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:19px;line-height:2;color:var(--ink)}
 .skx-qtext .skx-ay{border-radius:8px}
 .skx-qtext .skx-ay.is-flash{background:#b8893c2e;box-shadow:0 0 0 5px #b8893c2e;transition:background .4s}
@@ -399,13 +399,13 @@ html[data-skdark="1"]{color-scheme:dark;background:#12100e}
 html[data-skdark="1"] body{--ds-page:#12100e;background:#12100e}
 html[data-skdark="1"] .sk-app{
   --ink:#f4ecdf;--ink-2:#c9bcaa;--ink-3:#9c8f7e;
-  --gold:#dcae62;--gold-2:#8a6a34;--panel:#221d18;
+  --gold:#dcae62;--gold-ink: #dcae62;--gold-2:#8a6a34;--panel:#221d18;
   --line:rgba(220,174,98,.26);--track:rgba(244,236,223,.14);
   --sky-a:#171310;--sky-b:#1d1813;--sky-c:#271e16;--glow:rgba(220,174,98,.18);
 }
 html[data-skdark="1"] .sk-app[data-period=evening]{
-  --ink:#f1ecf6;--ink-2:#c3bcd0;--ink-3:#9a92a8;
-  --gold:#d7b273;--gold-2:#7d6a8f;--panel:#1d1a22;
+  --ink:#f1ecf6;--ink-2:#c3bcd0;--ink-3: #756e7f;
+  --gold:#d7b273;--gold-ink: #856e47;--gold-2:#7d6a8f;--panel:#1d1a22;
   --line:rgba(215,178,115,.26);--track:rgba(241,236,246,.14);
   --sky-a:#17151c;--sky-b:#1e1a24;--sky-c:#271f30;--glow:rgba(215,178,115,.16);
 }
@@ -423,7 +423,7 @@ html[data-skdark="1"] .sk-dcard{background:rgba(255,255,255,.05);box-shadow:none
 html[data-skdark="1"] .sk-dcard.is-active{background:rgba(255,255,255,.09);border-color:rgba(220,174,98,.5)}
 html[data-skdark="1"] .sk-dcard.is-done{background:rgba(255,255,255,.03)}
 html[data-skdark="1"] .sk-chip{background:rgba(255,255,255,.07)}
-html[data-skdark="1"] .sk-chip.is-on{background:var(--gold);border-color:var(--gold);color:#20180c}
+html[data-skdark="1"] .sk-chip.is-on{background:var(--gold);border-color:var(--gold-ink);color:#20180c}
 html[data-skdark="1"] .sk-field input{background:rgba(255,255,255,.07);color:var(--ink)}
 html[data-skdark="1"] .sk-field input::placeholder{color:var(--ink-3)}
 html[data-skdark="1"] .sk-arch{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035))}
@@ -458,21 +458,21 @@ html[data-skdark="1"] .skx-hit-text,html[data-skdark="1"] .sk-dhikr,html[data-sk
 .sk-wird-btn{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:linear-gradient(160deg,#3c4a3c,#2c362c);color:#fdf8ee;font-family:inherit;font-size:13px;cursor:pointer}
 .sk-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sk-qcard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 8px;border-radius:16px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-family:inherit}
-.sk-qic{width:24px;height:24px;color:var(--gold)}
+.sk-qic{width:24px;height:24px;color:var(--gold-ink)}
 .sk-qcard-t{font-size:13.5px;color:var(--ink)}
 .sk-qcard-s{font-size:11px;color:var(--ink-3)}
 .sk-now-card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:16px 16px 14px;text-align:right}
 .sk-now-text{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:18px;line-height:1.95;color:var(--ink)}
-.sk-now-ref{margin:8px 0 0;font-size:11px;color:var(--gold)}
+.sk-now-ref{margin:8px 0 0;font-size:11px;color:var(--gold-ink)}
 [data-skdark="1"] .sk-hero-arch{background:linear-gradient(180deg,#241f1a,#1b1712);box-shadow:none}
 [data-skdark="1"] .sk-wird-btn{background:linear-gradient(160deg,#33412f,#26301f)}
 [data-skdark="1"] .sk-prayer-pill{background:rgba(215,178,115,.10)}
 
 /* ================= شريط التنقل السفلي ================= */
 .sk-nav{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;justify-content:space-around;align-items:center;gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(60,45,20,.07)}
-.sk-nav-item{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;background:none;border:0;font-family:inherit;font-size:10.5px;color:var(--ink-3);cursor:pointer}
+.sk-nav-item{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;background:none;border:0;font-family:inherit;font-size:12px;color:var(--ink-3);cursor:pointer}
 .sk-nav-item svg{width:21px;height:21px}
-.sk-nav-item.is-on{color:var(--gold)}
+.sk-nav-item.is-on{color:var(--gold-ink)}
 .sk-nav-item.is-on::after{content:'';width:4px;height:4px;border-radius:999px;background:var(--gold);margin-top:-1px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .sk-wird-row .sk-ring{width:46px;height:46px;flex:0 0 46px;box-shadow:none;padding:0}
@@ -482,7 +482,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 /* الشريط السفلي: ألوان صريحة لأن --panel معرّفة جوّه .sk-app بس */
 .sk-nav{background:#fffdf8;border-top:1px solid rgba(184,137,60,.22);box-shadow:0 -8px 22px rgba(60,45,20,.08)}
 .sk-nav-item{color:#9c8d7a}
-.sk-nav-item.is-on{color:#b8893c}
+.sk-nav-item.is-on{color:#7a5c1f}html[data-skdark="1"] .sk-nav-item.is-on{color:#dcae62}
 html[data-skdark="1"] .sk-nav{background:#221d18;border-top:1px solid rgba(220,174,98,.26);box-shadow:0 -8px 22px rgba(0,0,0,.35)}
 html[data-skdark="1"] .sk-nav-item{color:#9c8f7e}
 html[data-skdark="1"] .sk-nav-item.is-on{color:#dcae62}
@@ -513,7 +513,7 @@ html[data-skdark="1"] .sk-ms-foot{color:#6f6252}
 .skx-row.is-time .skx-row-main{flex:0 0 auto;font-size:15px}
 .skx-lead{flex:1 1 auto;height:1px;min-width:12px;border-bottom:1px dotted rgba(184,137,60,.45);align-self:center;margin:0 4px}
 .skx-row.is-time .skx-row-val{flex:0 0 auto;font-size:14px;color:var(--ink-2);min-width:78px;text-align:left;white-space:nowrap}
-.skx-row.is-next .skx-row-val{color:var(--gold)}
+.skx-row.is-next .skx-row-val{color:var(--gold-ink)}
 .skx{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .skx-head .sk-x{width:34px;height:34px;flex:0 0 34px}
 html[data-skdark="1"] .skx-lead{border-bottom-color:rgba(220,174,98,.4)}
@@ -665,17 +665,17 @@ body.sk-in-chapter .sk-signoff{flex:0 0 auto;margin:2px 0 0;padding:0 0 calc(12p
 .skx-cnt-b{grid-column:1;grid-row:3;justify-self:start;text-align:start;padding-top:8px}
 .skx-cnt-lb{font-size:11px;color:var(--ink-3);white-space:nowrap}
 .skx-cnt-val{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:21px;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
-.skx-cnt-val b{color:var(--gold);font-weight:400}
+.skx-cnt-val b{color:var(--gold-ink);font-weight:400}
 .sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded]{border:1px solid var(--line);border-radius:999px;background:#fff9;padding:0 14px;min-height:38px;font-size:12.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
 .sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded]::after{content:"";width:6px;height:6px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg) translateY(-1px);transition:transform .2s ease}
 .sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px)}
-.sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded="true"]{background:var(--gold);border-color:var(--gold);color:#fffdf8}
+.sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded="true"]{background:var(--gold);border-color:var(--gold-ink);color:#20180c}
 .sk-app[data-screen="chapter"] .sk-session > :not(.sk-orb):not(.skx-cnt-side){grid-column:1 / -1}
 
 .skx-ref{position:fixed;left:0;right:0;bottom:0;z-index:81;margin:0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:22px 22px 0 0;background:var(--panel,#fffdf8);box-shadow:0 -14px 40px rgba(140,108,60,.22);max-height:56vh;overflow:auto;text-align:start;animation:skxSheet .22s ease-out}
 .skx-ref-bar{display:block;width:38px;height:4px;border-radius:99px;background:rgba(184,137,60,.28);margin:2px auto 10px}
 .skx-ref-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.skx-ref-head b{font-size:11.5px;color:var(--gold);font-weight:400}
+.skx-ref-head b{font-size:11.5px;color:var(--gold-ink);font-weight:400}
 .skx-ref-x{border:1px solid var(--line);background:#fff9;color:var(--ink-2);font-family:inherit;font-size:11.5px;border-radius:999px;padding:6px 12px;cursor:pointer}
 .skx-ref-txt{margin:0;font-size:12.5px;line-height:1.95;color:var(--ink-2)}
 .skx-ref-bg{position:fixed;inset:0;z-index:80;background:rgba(60,45,25,.22);animation:skxFade .18s ease-out}
@@ -688,9 +688,9 @@ html[data-skdark="1"] .skx-ref{background:#241f18;border-color:rgba(255,255,255,
 .sk-app[data-screen="home"] .sk-qcard{position:relative;display:grid;grid-template-rows:60% auto auto;justify-items:center;align-items:center;gap:0;width:auto;aspect-ratio:1/1.14;padding:0 5px 8px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf8 0%,#fdf4e6 100%);box-shadow:0 6px 16px rgba(140,108,60,.07);overflow:hidden;text-align:center}
 .sk-app[data-screen="home"] .sk-qcard::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:calc(60% - 8px);border-radius:44px 44px 8px 8px;background:linear-gradient(180deg,#fffaf1,#f6e4c8);border:1px solid rgba(184,137,60,.22)}
 .sk-app[data-screen="home"] .sk-qcard::after{content:"";position:absolute;left:12px;right:12px;top:10px;height:calc(60% - 16px);border-radius:40px 40px 5px 5px;border:1px solid rgba(184,137,60,.13);pointer-events:none}
-.sk-app[data-screen="home"] .sk-qic{grid-row:1;position:relative;z-index:1;width:27px;height:27px;color:var(--gold);align-self:center}
-.sk-app[data-screen="home"] .sk-qcard-t{grid-row:2;position:relative;z-index:1;font-size:9.6px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px;padding:0 3px;white-space:nowrap}
-.sk-app[data-screen="home"] .sk-qcard-s{grid-row:3;position:relative;z-index:1;font-size:8.8px;line-height:1.3;color:var(--ink-3);margin-top:1px;padding:0 1px}
+.sk-app[data-screen="home"] .sk-qic{grid-row:1;position:relative;z-index:1;width:27px;height:27px;color:var(--gold-ink);align-self:center}
+.sk-app[data-screen="home"] .sk-qcard-t{grid-row:2;position:relative;z-index:1;font-size:12px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px;padding:0 3px;white-space:nowrap}
+.sk-app[data-screen="home"] .sk-qcard-s{grid-row:3;position:relative;z-index:1;font-size:11px;line-height:1.3;color:var(--ink-3);margin-top:1px;padding:0 1px}
 html[data-skdark="1"] .sk-app[data-screen="home"] .sk-qcard{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
 html[data-skdark="1"] .sk-app[data-screen="home"] .sk-qcard::before{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
 
@@ -698,13 +698,13 @@ html[data-skdark="1"] .sk-app[data-screen="home"] .sk-qcard::before{background:l
 .skx-knz{margin-bottom:10px}
 .skx-knz-text{margin:0;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:16px;line-height:2;color:var(--ink)}
 .skx-knz-src{margin:8px 0 0;font-size:10.5px;color:var(--ink-3)}
-.skx-knz-badge{color:var(--gold)}
+.skx-knz-badge{color:var(--gold-ink)}
 
 /* الصلاة على النبي: عدّاد */
 .skx-salat{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 20px}
 .skx-salat-btn{width:188px;height:188px;border-radius:50%;border:1.5px solid #d9b877;background:radial-gradient(circle at 50% 34%,#fffdf8,#fbf2e3);box-shadow:0 10px 26px #8c6c3c14,inset 0 0 0 6px #ffffffcc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;transition:transform .12s ease}
 .skx-salat-btn:active{transform:scale(.98)}
-.skx-salat-n{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:54px;line-height:1.05;color:var(--gold)}
+.skx-salat-n{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:54px;line-height:1.05;color:var(--gold-ink)}
 .skx-salat-lab{font-size:11px;color:var(--ink-3)}
 .skx-salat-row{display:flex;align-items:center;gap:14px}
 .skx-salat-tot{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -755,7 +755,7 @@ html[data-sktone="sepia"]{background:#171208}
 html[data-sktone="sepia"] body{--ds-page:#171208;background:#171208}
 html[data-skdark="1"][data-sktone="sepia"] .sk-app{
   --ink:#f7ecd6;--ink-2:#d9c8a8;--ink-3:#ab9a7d;
-  --gold:#e0b46a;--gold-2:#8d6a33;--panel:#221a10;
+  --gold:#e0b46a;--gold-ink: #e0b46a;--gold-2:#8d6a33;--panel:#221a10;
   --line:rgba(224,180,106,.30);--track:rgba(247,236,214,.15);
   --sky-a:#181208;--sky-b:#20180c;--sky-c:#2b2010;--glow:rgba(224,180,106,.20);
 }
@@ -764,7 +764,7 @@ html[data-sktone="black"]{background:#000}
 html[data-sktone="black"] body{--ds-page:#000;background:#000}
 html[data-skdark="1"][data-sktone="black"] .sk-app{
   --ink:#f2ede4;--ink-2:#c4bcae;--ink-3:#8e8679;
-  --gold:#d9ad63;--gold-2:#7c6130;--panel:#0c0c0c;
+  --gold:#d9ad63;--gold-ink: #d9ad63;--gold-2:#7c6130;--panel:#0c0c0c;
   --line:rgba(217,173,99,.22);--track:rgba(242,237,228,.12);
   --sky-a:#000;--sky-b:#050505;--sky-c:#0b0b0b;--glow:rgba(217,173,99,.14);
 }
@@ -818,7 +818,7 @@ html[data-skdark="1"] .skx-play{color:#dcae62;border-color:rgba(220,174,98,.35);
 .skx-fast-t{font-size:13px;color:#8a6a34;font-weight:600}
 .skx-fast-s{font-size:12px;color:#7b6b58}
 .skx-day{margin:12px 0 0;padding:14px 14px 10px;border-radius:16px;border:1px solid rgba(184,137,60,.28);background:#fffdf8;box-shadow:0 8px 20px rgba(60,45,20,.06)}
-.skx-day-k{margin:0 0 8px;font-size:12px;color:#b8893c;letter-spacing:.2px}
+.skx-day-k{margin:0 0 8px;font-size:12px;color:#7a5c1f;letter-spacing:.2px}
 .skx-day-q{margin:0 0 8px;font-family:'Amiri Sakina',serif;font-size:17px;line-height:2;color:#2f2a24;text-align:center}
 .skx-day-f{margin:0 0 8px;font-size:12.5px;line-height:1.95;color:#7b6b58}
 .skx-day-b{width:100%;padding:9px 12px;border-radius:999px;border:1px solid rgba(184,137,60,.35);background:transparent;color:#8a6a34;font-family:inherit;font-size:12.5px;cursor:pointer}
@@ -832,7 +832,7 @@ html[data-skdark="1"] .skx-fast-s{color:#c9b79b}
 
 /* ===== أذكار حسب الحالة ===== */
 .skx-states{margin:14px 0 0}
-.skx-states-k{margin:0 0 8px;font-size:12px;color:#b8893c;letter-spacing:.2px}
+.skx-states-k{margin:0 0 8px;font-size:12px;color:#7a5c1f;letter-spacing:.2px}
 .skx-states-row{display:flex;flex-wrap:wrap;gap:8px}
 .skx-state{font-family:inherit;font-size:12.5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(184,137,60,.34);background:#fffdf8;color:#7b6b58;cursor:pointer}
 .skx-state:active{background:rgba(184,137,60,.1)}
@@ -1136,8 +1136,13 @@ document.documentElement.style.setProperty('--sk-hair',px+'px');
 document.documentElement.style.setProperty('--sk-hair-neg',(-px)+'px');}
 u();window.addEventListener('resize',u);window.addEventListener('orientationchange',u);})();
 </script>
+<style id="sk-r4-css">/* S-17: تسميات التبويب بلون النص الثانوي المتباين بدل الذهبي الفاتح */
+.sk-nav-item{color:var(--ink-3)}
+html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
+</style>
 </head>
 <body><div id="root"></div>
+<div id="sk-live" role="status" aria-live="polite" aria-atomic="true" style="position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0"></div>
 <script>
 /* ===== سكينة — إضافات النسخة الموسّعة =====
    شاشات جديدة بنفس هوية التطبيق: القرآن الكريم، مواقيت الصلاة والقبلة،
@@ -2749,6 +2754,8 @@ function nextPrayer(t) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var t = el('div', 'sk-rec-toast', msg);
     t.id = 'sk-rec-toast';
+    t.setAttribute('role', 'alert');
+    skAnnounce(msg);
     document.body.appendChild(t);
     window.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
   }
@@ -2882,6 +2889,8 @@ function nextPrayer(t) {
           REC.busy = false;
           if (!failed.length) {
             REC.lbl.textContent = T.recDlDone + ' ' + recName(s);
+            /* نطلب تخزين مستديم عشان المتصفح ما يمسحش التنزيل لو المساحة ضاقت */
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
             window.setTimeout(function () { if (REC.list[REC.i]) recShow(REC.list[REC.i]); }, 2800);
           } else {
             /* ما بنقولش "تم" غير لما كل الآيات تتحفظ فعلًا */
@@ -3586,13 +3595,56 @@ function nextPrayer(t) {
   }
 
   /* تسميات لقارئ الشاشة لكل زر مالوش اسم — بيشتغل بعد كل رسم */
+  var SK_OVERLAY_ESC = false;
+  function skDialogPass() {
+    try {
+      var app = document.querySelector('.sk-app');
+      if (app && app.getAttribute('role') !== 'main') {
+        app.setAttribute('role', 'main');
+        app.setAttribute('aria-label', 'سكينة');
+      }
+      /* الشاشات الممتدة والأغطية تبقى حوارات معلنة، والتركيز بيدخلها */
+      var layers = document.querySelectorAll('.skx, .sk-sheet, .sk-jump');
+      Array.prototype.forEach.call(layers, function (L) {
+        if (L.getAttribute('role') !== 'dialog') {
+          L.setAttribute('role', 'dialog');
+          L.setAttribute('aria-modal', 'true');
+          if (!L.getAttribute('aria-label')) {
+            var t = L.querySelector('.skx-head-title, .skx-title, h2, h3');
+            L.setAttribute('aria-label', t ? (t.textContent || '').trim().slice(0, 60) : 'نافذة');
+          }
+          L.setAttribute('tabindex', '-1');
+        }
+        if (L.classList.contains('is-open') && !L.__skFocused) {
+          L.__skFocused = true;
+          try { L.focus({ preventScroll: true }); } catch (e) {}
+        }
+      });
+      if (!SK_OVERLAY_ESC) {
+        SK_OVERLAY_ESC = true;
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          var open = document.querySelector('.skx.is-open, .sk-sheet.is-open, .sk-jump.is-open');
+          if (!open) return;
+          var x = open.querySelector('.sk-x, .skx-x, [aria-label="إغلاق"]');
+          if (x) { e.preventDefault(); x.click(); }
+        });
+      }
+    } catch (e) {}
+  }
+
   function ariaPass() {
     try {
+      skDialogPass();
       var nodes = document.querySelectorAll('button, a, [role="button"], input, select');
       Array.prototype.forEach.call(nodes, function (b) {
         if (b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.getAttribute('title')) return;
         var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
-        if (t) { b.setAttribute('aria-label', t.slice(0, 60)); return; }
+        if (t) {
+          /* فاصل بين الاسم والعدد بدل «الدعاء بعد التشهد١١ أذكار» */
+          b.setAttribute('aria-label', t.replace(/([^\s\d])(\d)/g, '$1، $2').slice(0, 120));
+          return;
+        }
         var cls = String(b.className || '');
         var nm = cls.indexOf('sk-nav-item') > -1 ? 'تبويب'
           : cls.indexOf('sk-x') > -1 ? 'إغلاق'
@@ -4438,9 +4490,19 @@ function nextPrayer(t) {
     try {
       var d = document.documentElement;
       var t = themeGet();
-      d.setAttribute('data-skdark', themeIsDark() ? '1' : '0');
+      var dark = themeIsDark();
+      d.setAttribute('data-skdark', dark ? '1' : '0');
       if (TONES[t]) d.setAttribute('data-sktone', t);
       else d.removeAttribute('data-sktone');
+      /* شريط الحالة وأدوات المتصفح يتبعوا ثيم التطبيق مش كريم ثابت */
+      d.style.colorScheme = dark ? 'dark' : 'light';
+      var bg = '';
+      try { bg = getComputedStyle(document.body).backgroundColor || ''; } catch (e) {}
+      if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = dark ? '#12100e' : '#fdf0de';
+      var mt = document.querySelector('meta[name="theme-color"]');
+      if (mt && mt.getAttribute('content') !== bg) mt.setAttribute('content', bg);
+      var ms = document.querySelector('meta[name="color-scheme"]');
+      if (ms) ms.setAttribute('content', dark ? 'dark' : 'light');
     } catch (e) {}
   }
 
@@ -5803,6 +5865,22 @@ function nextPrayer(t) {
     }
   }
 
+  /* المؤقّتات ما بتشتغلش والتطبيق في الخلفية: توفير بطارية وحرارة،
+     وكل واحد بيشتغل مرة فورًا أول ما التطبيق يرجع للشاشة. */
+  function skEvery(fn, ms) {
+    var run = function () { try { fn(); } catch (e) {} };
+    var t = window.setInterval(function () { if (document.visibilityState === 'visible') run(); }, ms);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') run(); });
+    return t;
+  }
+  /* إعلان لقرّاء الشاشة */
+  function skAnnounce(msg) {
+    var l = document.getElementById('sk-live');
+    if (!l || !msg) return;
+    l.textContent = '';
+    window.setTimeout(function () { l.textContent = msg; }, 40);
+  }
+
   function appVersion() {
     var m = document.querySelector('meta[name="sk-build"]');
     if (m && m.getAttribute('content')) return m.getAttribute('content');
@@ -5812,15 +5890,25 @@ function nextPrayer(t) {
   /* المقارنة على وسم الإصدار في الصفحة نفسها، مش على نص الكود:
      النمط القديم كان بيلاقي نفسه جوه السكربت فكان بيرجّع «فيه تحديث» دايمًا،
      وكان بيمسح كل الكاش (صفحات المصحف والتلاوات المنزّلة) مع كل ضغطة. */
+  /* فحص التحديث: طلب شرطي (ETag) على نفس المسار بدل تنزيل 665 كيلو كل مرة،
+     وبمهلة ٨ ثوانٍ عشان ما يعلّقش على شبكة بطيئة. */
   function checkUpdate() {
-    return fetch('./index.html?ts=' + Date.now(), { cache: 'no-store' })
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? window.setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 8000) : 0;
+    var done = function () { if (timer) { window.clearTimeout(timer); timer = 0; } };
+    return fetch('./index.html', {
+      cache: 'no-cache',
+      headers: { 'x-sk-update': '1' },
+      signal: ctl ? ctl.signal : undefined
+    })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
       .then(function (txt) {
+        done();
         var m = txt.match(/name="sk-build" content="([^"]+)"/);
         if (!m) return 'err';
         return m[1] === appVersion() ? 'same' : 'new';
       })
-      .catch(function () { return 'err'; });
+      .catch(function () { done(); return 'err'; });
   }
   function remStatus() {
     var c = remCfg();
@@ -6380,7 +6468,7 @@ function nextPrayer(t) {
     themeApply();
     APP = document.querySelector('.sk-app[data-screen]');
     paintNextPrayer();
-    window.setInterval(paintNextPrayer, 30000);
+    skEvery(paintNextPrayer, 30000);
   function paintPrayerCount() {
     var c = document.querySelector('.skx-count');
     if (!c) return;
@@ -6409,16 +6497,16 @@ function nextPrayer(t) {
       }
     } catch (err) {}
   }
-  setInterval(paintPrayerCount, 20000);
+  skEvery(paintPrayerCount, 20000);
   window.__skPaintPrayer = paintPrayerCount;
-    window.setInterval(checkReminders, 30000);
+    skEvery(checkReminders, 30000);
     ariaWatch();
     ariaPass();
     /* فحص فوري عند الفتح عشان التنبيه ميتأخرش */
     window.setTimeout(checkReminders, 1500);
     /* quran.json (1.37MB) بيتحمّل عند أول فتح للقرآن أو البحث، مش على الرئيسية */
-    window.setInterval(watchScreens, 700);
-    window.setInterval(themeApply, 60000);
+    skEvery(watchScreens, 700);
+    skEvery(themeApply, 60000);
     if (!ensureDhikr()) {
       var dhTries = 0;
       var dhTimer = window.setInterval(function () {
@@ -6428,7 +6516,7 @@ function nextPrayer(t) {
     }
     installInit();
     navInit();
-    window.setInterval(navPaint, 700);
+    skEvery(navPaint, 700);
     try { history.pushState({ skHome: 1 }, '', location.pathname); } catch (e) {}
     /* عمق التنقل: كل شاشة/طبقة بيفتحها التطبيق بتزوّد الخطوة، والرجوع بيقللها.
        شاشة الدعاء تظهر بس لما الرجوع يبقى من الرئيسية نفسها (خروج فعلي). */

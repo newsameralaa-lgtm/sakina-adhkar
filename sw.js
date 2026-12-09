@@ -20,7 +20,6 @@ const OPTIONAL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './quran.json',
   './pages.json',
   './topics.json',
   './fonts/amiri-sakina-400.woff2',
@@ -120,6 +119,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
+  /* فحص التحديث لازم يشوف الشبكة، مش نسخة الكاش */
+  if (request.headers.get('x-sk-update')) {
+    event.respondWith(fetch(request).catch(() => Response.error()));
+    return;
+  }
+
   /* التلاوة: بتتخزن أول ما تتشغّل كمان، مش بس لما المستخدم ينزّلها */
   if (url.hostname === 'cdn.islamic.network' && url.pathname.indexOf('/quran/audio/') === 0) {
     event.respondWith(cached(event, AUDIO));
@@ -139,17 +144,24 @@ self.addEventListener('fetch', (event) => {
     const shellRoute = url.pathname === '/' || url.pathname === '/index.html';
     const offline = /^\/privacy(\.html)?$/.test(url.pathname) ? './privacy' : './index.html';
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (shellRoute && response && response.ok) {
-          const cache = await caches.open(SHELL);
-          await cache.put('./index.html', response.clone()).catch(() => null);
+      const cache = await caches.open(SHELL);
+      const shell = (await cache.match(offline)) || (await cache.match('./')) || (await cache.match('./index.html'));
+      const net = fetch(request, { cache: 'no-store' }).catch(() => null);
+      if (shell) {
+        /* الهيكل محفوظ: بنستنى الشبكة ٨٠٠ مللي وبعدها بنقدّم المحفوظ فورًا،
+           والتحديث بيكمل في الخلفية. */
+        const raced = await Promise.race([net, new Promise((res) => setTimeout(() => res(null), 800))]);
+        if (raced && raced.ok) {
+          if (shellRoute) await cache.put('./index.html', raced.clone()).catch(() => null);
+          return raced;
         }
-        return response;
-      } catch (e) {
-        const cache = await caches.open(SHELL);
-        return (await cache.match(offline)) || (await cache.match('./')) || (await cache.match('./index.html')) || Response.error();
+        keep(event, net.then((r) => (shellRoute && r && r.ok ? cache.put('./index.html', r.clone()) : null)).catch(() => null));
+        return shell;
       }
+      const response = await net;
+      if (!response) return Response.error();
+      if (shellRoute && response.ok) await cache.put('./index.html', response.clone()).catch(() => null);
+      return response;
     })());
     return;
   }

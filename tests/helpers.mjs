@@ -17,7 +17,13 @@ export function serve(dir = ROOT) {
     if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
     fs.readFile(f, (err, buf) => {
       if (err) { res.writeHead(404); res.end('not found'); return; }
-      res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      res.writeHead(200, {
+        'content-type': TYPES[path.extname(f)] || 'application/octet-stream',
+        'cache-control': 'no-store',
+        /* نفس رؤوس الإنتاج في _headers عشان الاختبار يمسك أي كسر من CSP */
+        'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://verses.quran.foundation; connect-src 'self' https://api.quran.com https://verses.quran.foundation https://cdn.islamic.network https://everyayah.com; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        'x-content-type-options': 'nosniff',
+      });
       res.end(buf);
     });
   });
