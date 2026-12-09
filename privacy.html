@@ -80,7 +80,7 @@ footer{margin-top:26px;text-align:center;font-size:12px;color:var(--ink-3)}
 <p>المحتوى بيتقسّم حاجتين:</p>
     <ul>
       <li><b>جوّه التطبيق نفسه، وبيشتغل أوفلاين من أول مرة:</b> الأذكار والأحاديث وتخريجها، والتسبيح وعدّاد الصلاة على النبي، وفهرس المواضيع، وفهرس القرآن وأرقام الصفحات، وواجهة التطبيق. دي بتتحمّل مع التطبيق وقت التثبيت، ومش محتاجة نت ولا مرة واحدة.</li>
-      <li><b>بيتحمّل أول مرة تستخدمه بس، وبعد كده بيفضل محفوظ على جهازك وبيشتغل أوفلاين:</b> نصوص صفحات المصحف وخطوطها، والتفسير (ملف لكل سورة)، والكنوز، والتدبر، والتلاوة.</li>
+      <li><b>بيتحمّل أول مرة تفتح التطبيق (التدبّر) أو أول مرة تستخدمه (الباقي)، وبعد كده بيفضل محفوظ على جهازك وبيشتغل أوفلاين:</b> نصوص صفحات المصحف وخطوطها، والتفسير (ملف لكل سورة)، والكنوز، والتدبر، والتلاوة.</li>
     </ul>
     <p>التحميل من برّه بيحصل من أربع جهات بس: نص صفحة المصحف من <span dir="ltr">api.quran.com</span>، وخط الصفحة من <span dir="ltr">verses.quran.foundation</span>، والتلاوة من <span dir="ltr">cdn.islamic.network</span> ولو مش متاح من <span dir="ltr">everyayah.com</span>. طلب الصفحة والخط فيه رقم الصفحة وبس. التفسير والكنوز والتدبر وباقي ملفات التطبيق بتيجي من نفس موقع التطبيق على <span dir="ltr">sakina-adhkar.pages.dev</span>.</p>
     <p>مفيش أي بيانات شخصية في أي طلب من دول: مفيش معرّف للجهاز، ولا إعداداتك، ولا موقعك، ولا عدّاداتك. لكن زي أي طلب على الإنترنت، الخادم اللي بيخدم الملف بيشوف عنوان IP بتاعك ووقت الطلب، ودي طبيعة الاتصال نفسه.</p>
@@ -113,9 +113,10 @@ footer{margin-top:26px;text-align:center;font-size:12px;color:var(--ink-3)}
       <li><b>الورد والتقدّم:</b> <span dir="ltr">sakina.wird.log.v1</span>، <span dir="ltr">sakina.streak.v3</span>، <span dir="ltr">sakina.progress.v3</span>، <span dir="ltr">sakina.khatma.v1</span>، <span dir="ltr">sakina.kahf.v1</span>.</li>
       <li><b>المصحف:</b> <span dir="ltr">sakina.mushaf.last</span>، <span dir="ltr">sakina.mushaf.marks</span>، <span dir="ltr">sakina.quran.bookmark.v1</span>، <span dir="ltr">sakina.mushaf.hint</span>، <span dir="ltr">sakina.last.chapter.v1</span>، <span dir="ltr">sakina.splashAt</span>.</li>
       <li><b>تذكير الأذكار:</b> <span dir="ltr">sakina.rem.v1</span>، <span dir="ltr">sakina.rem.fired.v1</span>.</li>
-      <li><b>مؤقت في الجلسة بس:</b> <span dir="ltr">sakina.bye</span>، <span dir="ltr">sk.swreload</span>، وبيتمسحوا لوحدهم.</li>
+      <li><b>مؤقت في الجلسة بس:</b> <span dir="ltr">sakina.bye</span>، <span dir="ltr">sk.swreload</span>، <span dir="ltr">sk.bk.pending</span> (بيتحط لحظة استرجاع نسخة احتياطية وبيتشال أول ما الصفحة تحمّل)، وبيتمسحوا لوحدهم.</li>
     </ul>
-    <p>وفيه ملفات متخزّنة في كاش المتصفح (Cache Storage) عشان تشتغل أوفلاين: <span dir="ltr">sakina-v35</span> (هيكل التطبيق وملفاته)، <span dir="ltr">sakina-qcf-v1</span> (خطوط ونصوص صفحات المصحف)، <span dir="ltr">sakina-audio-v1</span> (التلاوات اللي نزّلتها).</p>
+    <p><b>النسخة الاحتياطية:</b> لو ضغطت «نسخة احتياطية على جهازك» التطبيق بيعمل ملف على جهازك فيه إعداداتك (الثيم وحجم الخط والمدينة وطريقة الحساب)، ومفضلتك، وتقدمك (الورد والختمة والتسبيح والعدّادات)، والمصحف وآخر موضع، وتذكير الأذكار. ولو كنت اخترت «موقعي الحالي» في مواقيت الصلاة، النسخة بتشمل كمان خطوط الطول والعرض المحفوظين، عشان المواقيت ترجع صح على جهاز جديد. الملف بيتعمل بس لما تضغط الزرار، وبيتحفظ على جهازك، والتطبيق مش بيرفعه على أي سيرفر. الاسترجاع بيستبدل اللي على الجهاز باللي في الملف، ولو الملف مش سليم أو فيه مفاتيح مش معروفة بيرفضه كله وبياناتك بتفضل زي ما هي.</p>
+    <p>وفيه ملفات متخزّنة في كاش المتصفح (Cache Storage) عشان تشتغل أوفلاين: <span dir="ltr">sakina-v36</span> (هيكل التطبيق وملفاته)، <span dir="ltr">sakina-content-v1</span> (اللي نزّلته أو فتحته: تفسير وكنوز وتدبر وصفحات المصحف وخطوطه)، <span dir="ltr">sakina-qcf-v1</span> (خطوط ونصوص صفحات المصحف)، <span dir="ltr">sakina-audio-v1</span> (التلاوات اللي نزّلتها).</p>
     <p>لو مسحت بيانات الموقع من المتصفح، أو مسحت بيانات التطبيق في أندرويد، كل ده بيتمسح مع بعضه.</p>
   </section>
 
@@ -172,7 +173,7 @@ footer{margin-top:26px;text-align:center;font-size:12px;color:var(--ink-3)}
 <p>The content falls into two groups:</p>
     <ul>
       <li><b>Inside the app, offline from the first launch:</b> adhkar, hadith and their sourcing, the tasbeeh and salawat counters, the topic index, the Quran index and page numbers, and the app interface. These are downloaded with the app at install time and never need a connection, not even once.</li>
-      <li><b>Downloaded on first use only, then kept on your device and offline afterwards:</b> mushaf page text and fonts, tafsir (one file per surah), the treasures (knuz), the daily contemplation (tadabbur), and recitation.</li>
+      <li><b>Downloaded on first launch (the daily contemplation) or on first use (the rest), then kept on your device and offline afterwards:</b> mushaf page text and fonts, tafsir (one file per surah), the treasures (knuz), the daily contemplation (tadabbur), and recitation.</li>
     </ul>
     <p>Only four outside sources are used: the mushaf page text from <span dir="ltr">api.quran.com</span>, the page font from <span dir="ltr">verses.quran.foundation</span>, and recitation from <span dir="ltr">cdn.islamic.network</span> with <span dir="ltr">everyayah.com</span> as a fallback. The page and font requests carry the page number and nothing else. Tafsir, knuz, tadabbur and the app's other data files are served from the app's own origin at <span dir="ltr">sakina-adhkar.pages.dev</span>.</p>
     <p>None of these requests carries personal data: no device identifier, no settings, no location, no counters. But as with any request on the internet, the server that serves the file sees your IP address and the time of the request.</p>
@@ -205,9 +206,10 @@ footer{margin-top:26px;text-align:center;font-size:12px;color:var(--ink-3)}
       <li><b>Wird and progress:</b> <span dir="ltr">sakina.wird.log.v1</span>, <span dir="ltr">sakina.streak.v3</span>, <span dir="ltr">sakina.progress.v3</span>, <span dir="ltr">sakina.khatma.v1</span>, <span dir="ltr">sakina.kahf.v1</span>.</li>
       <li><b>Mushaf:</b> <span dir="ltr">sakina.mushaf.last</span>, <span dir="ltr">sakina.mushaf.marks</span>, <span dir="ltr">sakina.quran.bookmark.v1</span>, <span dir="ltr">sakina.mushaf.hint</span>, <span dir="ltr">sakina.last.chapter.v1</span>, <span dir="ltr">sakina.splashAt</span>.</li>
       <li><b>Dhikr reminders:</b> <span dir="ltr">sakina.rem.v1</span>, <span dir="ltr">sakina.rem.fired.v1</span>.</li>
-      <li><b>Session only:</b> <span dir="ltr">sakina.bye</span>, <span dir="ltr">sk.swreload</span>, cleared automatically.</li>
+      <li><b>Session only:</b> <span dir="ltr">sakina.bye</span>, <span dir="ltr">sk.swreload</span>, <span dir="ltr">sk.bk.pending</span> (set for the moment of a backup restore and removed as soon as the page loads), cleared automatically.</li>
     </ul>
-    <p>Files are also kept in the browser's Cache Storage so the app works offline: <span dir="ltr">sakina-v35</span> (the app shell and its files), <span dir="ltr">sakina-qcf-v1</span> (mushaf fonts and page text), <span dir="ltr">sakina-audio-v1</span> (recitation you downloaded).</p>
+    <p><b>Backup file:</b> if you tap "backup on your device", the app writes a file on your device containing your settings (theme, font size, city and calculation method), favourites, progress (wird, khatma, tasbeeh and counters), mushaf bookmarks and last position, and dhikr reminders. If you picked "my current location" for prayer times, the file also carries the stored latitude and longitude, so the times come back correctly on a new device. The file is only created when you tap the button, it stays on your device, and the app never uploads it to any server. Restoring replaces what is on the device with what is in the file; an invalid file, or one with unknown keys, is rejected as a whole and your data stays as it was.</p>
+    <p>Files are also kept in the browser's Cache Storage so the app works offline: <span dir="ltr">sakina-v36</span> (the app shell and its files), <span dir="ltr">sakina-content-v1</span> (what you downloaded or opened: tafsir, treasures, reflection, mushaf pages and their fonts), <span dir="ltr">sakina-qcf-v1</span> (mushaf fonts and page text), <span dir="ltr">sakina-audio-v1</span> (recitation you downloaded).</p>
     <p>Clearing the site data in your browser, or clearing the app data on Android, deletes all of it.</p>
   </section>
 
