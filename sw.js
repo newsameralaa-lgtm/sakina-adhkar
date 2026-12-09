@@ -1,4 +1,4 @@
-const CACHE = 'sakina-v23';
+const CACHE = 'sakina-v24';
 const AUDIO = 'sakina-audio-v1';
 const QCF = 'sakina-qcf-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './quran.json', './pages.json'];
@@ -7,7 +7,8 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png'
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE)
-            .then((cache) => cache.addAll(ASSETS))
+            /* ملف واحد فشل (أيقونة مثلًا) ما يوقفش التثبيت كله */
+            .then((cache) => Promise.all(ASSETS.map((a) => cache.add(a).catch(() => null))))
             .then(() => self.skipWaiting()),
     );
 });
@@ -58,8 +59,11 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request, { cache: 'no-store' })
                 .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                    /* صفحة خطأ ٥٠٠ ما تتخزّنش وتتقدّم أوفلاين */
+                    if (response && response.ok) {
+                        const copy = response.clone();
+                        caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                    }
                     return response;
                 })
                 .catch(() => caches.match('./index.html')),
