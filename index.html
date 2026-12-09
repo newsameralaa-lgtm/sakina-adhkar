@@ -991,6 +991,145 @@ html[data-skdark="1"] .skx-state{border-color:transparent;box-shadow:inset 0 0 0
 .sk-arch-body[data-skscroll="1"]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 100%)}
 .skx-rep{margin:10px auto 0;max-width:34ch;text-align:center;font-size:11.5px;line-height:1.7;color:var(--ink-3)}
 </style>
+<script id="sk-test-guard">
+/* حارس الـselftest: الهارنس اللي جوه البندل بيشتغل لو الـhash فيه "selftest" وبيلعب
+   في بيانات المستخدم الحقيقية. في الإنتاج بنشيل الـhash قبل ما البندل يقراه،
+   فمحدش يقدر يشغّله بلينك. الاختبارات بتشغّله من localhost بـ?sk_test=1 بس. */
+(function () {
+  try {
+    var h = location.hash || '';
+    if (h.indexOf('selftest') === -1) return;
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    var optIn = /[?&]sk_test=1(&|$)/.test(location.search || '');
+    if (local && optIn) return;
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
+})();
+</script>
+<script id="sk-backup-core">
+/* ===== قلب النسخة الاحتياطية =====
+   التصدير مقفول على قائمة مفاتيح معروفة، والاستيراد بيتحقق من الملف كله قبل أي
+   كتابة، ولو أي مفتاح فشل بيرفض الملف كله. مفيش نص مستورد بيتنفّذ ككود.
+   الكتابة نفسها بتحصل هنا في أول تحميل للصفحة (قبل ما التطبيق يقوم) من القيم
+   اللي backupIn حطّها في sessionStorage. */
+(function () {
+  var APP = 'sakina', VERSION = 2, MAX_BYTES = 512 * 1024, MAX_KEYS = 40, MAX_VALUE = 64 * 1024;
+  /* sakina.splashAt وsk.p مش هنا: الأولى توقيت تشغيل والتانية فحص لحظي. */
+  var SPEC = {
+    'sakina.theme.v1': 'string',
+    'sakina.fs.v1': 'string',
+    'sakina.prayer.v1': 'object',
+    'sakina.keepon.v1': 'any',
+    'sakina.install.hide.v1': 'any',
+    'sakina.favs.v1': 'array',
+    'sakina.tasbeeh.v3': 'object',
+    'sakina.tas.v1': 'object',
+    'sakina.tas.hist.v1': 'object',
+    'sakina.wird.log.v1': 'object',
+    'sakina.streak.v3': 'any',
+    'sakina.progress.v3': 'object',
+    'sakina.khatma.v1': 'object',
+    'sakina.kahf.v1': 'any',
+    'sakina.mushaf.last': 'object',
+    'sakina.mushaf.marks': 'any',
+    'sakina.mushaf.hint': 'any',
+    'sakina.quran.bookmark.v1': 'object',
+    'sakina.last.chapter.v1': 'number',
+    'sakina.salat.v1': 'object',
+    'sakina.rem.v1': 'object',
+    'sakina.rem.fired.v1': 'object'
+  };
+  function typeOf(v) { if (Array.isArray(v)) return 'array'; if (v === null) return 'null'; return typeof v; }
+  function shapeOk(v, depth) {
+    if (depth > 5) return false;
+    var t = typeOf(v);
+    if (t === 'string') return v.length <= 8000;
+    if (t === 'number') return isFinite(v) && Math.abs(v) <= 1e12;
+    if (t === 'boolean' || t === 'null') return true;
+    if (t === 'array') {
+      if (v.length > 2000) return false;
+      for (var i = 0; i < v.length; i++) if (!shapeOk(v[i], depth + 1)) return false;
+      return true;
+    }
+    if (t === 'object') {
+      var ks = Object.keys(v);
+      if (ks.length > 500) return false;
+      for (var j = 0; j < ks.length; j++) {
+        if (ks[j].length > 64) return false;
+        if (!shapeOk(v[ks[j]], depth + 1)) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+  function valueOk(key, raw) {
+    if (typeof raw !== 'string' || raw.length > MAX_VALUE) return false;
+    var v;
+    try { v = JSON.parse(raw); } catch (e) { return false; }
+    var want = SPEC[key], t = typeOf(v);
+    if (want === 'string' && t !== 'string') return false;
+    if (want === 'number' && t !== 'number') return false;
+    if (want === 'array' && t !== 'array') return false;
+    if (want === 'object' && t !== 'object') return false;
+    if (!shapeOk(v, 0)) return false;
+    if (key === 'sakina.prayer.v1' && t === 'object') {
+      if (v.lat !== undefined && v.lat !== null && (typeof v.lat !== 'number' || !isFinite(v.lat) || v.lat < -90 || v.lat > 90)) return false;
+      if (v.lon !== undefined && v.lon !== null && (typeof v.lon !== 'number' || !isFinite(v.lon) || v.lon < -180 || v.lon > 180)) return false;
+      if (v.city !== undefined && v.city !== null && (typeof v.city !== 'string' || v.city.length > 80)) return false;
+    }
+    return true;
+  }
+  function parse(text) {
+    if (typeof text !== 'string' || text.length > MAX_BYTES) return { ok: false, why: 'الملف أكبر من اللازم' };
+    var j;
+    try { j = JSON.parse(text); } catch (e) { return { ok: false, why: 'الملف مش مقروء' }; }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false, why: 'الملف مش نسخة سكينة' };
+    if (j.app !== APP) return { ok: false, why: 'الملف مش نسخة سكينة' };
+    if (j.v !== undefined && j.v !== 1 && j.v !== VERSION) return { ok: false, why: 'النسخة دي مش مدعومة' };
+    var d = j.data;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return { ok: false, why: 'الملف ناقص' };
+    var keys = Object.keys(d);
+    if (!keys.length || keys.length > MAX_KEYS) return { ok: false, why: 'عدد المفاتيح غلط' };
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(SPEC, keys[i])) return { ok: false, why: 'المفتاح ' + keys[i] + ' مش مسموح' };
+      if (!valueOk(keys[i], d[keys[i]])) return { ok: false, why: 'قيمة غير صالحة في ' + keys[i] };
+    }
+    return { ok: true, values: d, at: typeof j.at === 'string' ? j.at : '' };
+  }
+  function apply(values) {
+    var prev = {}, i, k;
+    try {
+      for (k in SPEC) if (Object.prototype.hasOwnProperty.call(SPEC, k)) prev[k] = localStorage.getItem(k);
+      for (k in values) if (Object.prototype.hasOwnProperty.call(values, k)) localStorage.setItem(k, values[k]);
+      for (k in SPEC) {
+        if (!Object.prototype.hasOwnProperty.call(SPEC, k)) continue;
+        if (!Object.prototype.hasOwnProperty.call(values, k) && prev[k] !== null) localStorage.removeItem(k);
+      }
+      return true;
+    } catch (e) {
+      try {
+        for (k in prev) if (Object.prototype.hasOwnProperty.call(prev, k)) {
+          if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]);
+        }
+      } catch (e2) {}
+      return false;
+    }
+  }
+  window.__skBackup = { spec: SPEC, version: VERSION, maxBytes: MAX_BYTES, parse: parse, apply: apply, valueOk: valueOk };
+  /* التنفيذ الفعلي للاسترجاع: قبل ما التطبيق يقرا أي حاجة */
+  try {
+    var pending = sessionStorage.getItem('sk.bk.pending');
+    if (pending) {
+      sessionStorage.removeItem('sk.bk.pending');
+      var vals = JSON.parse(pending);
+      var okAll = true, kk;
+      for (kk in vals) if (Object.prototype.hasOwnProperty.call(vals, kk) && (!SPEC[kk] || !valueOk(kk, vals[kk]))) okAll = false;
+      if (okAll) window.__skBkRestored = apply(vals) ? 1 : 0;
+    }
+  } catch (e) {}
+})();
+</script>
 <script id="sk-hair-init">
 (function(){function u(){var d=window.devicePixelRatio||1;var px=Math.round(d)/d;
 document.documentElement.style.setProperty('--sk-hair',px+'px');
@@ -4513,46 +4652,6 @@ function nextPrayer(t) {
     return n;
   }
 
-  function backupOut() {
-    var out = {};
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sakina.') === 0) out[k] = localStorage.getItem(k); } } catch (e) {}
-    var blob = new Blob([JSON.stringify({ app: 'sakina', at: new Date().toISOString(), data: out }, null, 1)], { type: 'application/json' });
-    var name = 'sakina-backup-' + todayKey() + '.json';
-    var save = function () {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.rel = 'noopener';
-      a.target = '_blank';
-      document.body.appendChild(a);
-      a.click();
-      window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('اتنزلت النسخة الاحتياطية');
-    };
-    var file = null;
-    try { file = new File([blob], name, { type: 'application/json' }); } catch (err) { file = null; }
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'نسخة سكينة الاحتياطية' }).then(function () { toast('اتنزلت النسخة الاحتياطية'); }, save);
-      return;
-    }
-    save();
-  }
-  function backupIn(file) {
-    var fr = new FileReader();
-    fr.onload = function () {
-      try {
-        var j = JSON.parse(String(fr.result));
-        var d = j && j.data ? j.data : null;
-        if (!d) { toast('الملف مش نسخة سكينة'); return; }
-        if (j.app && j.app !== 'sakina') { toast('الملف مش نسخة سكينة'); return; }
-        Object.keys(d).forEach(function (k) { if (k.indexOf('sakina.') === 0) localStorage.setItem(k, d[k]); });
-        toast('اترجعت البيانات — بيعيد التحميل');
-        window.setTimeout(function () { location.reload(); }, 900);
-      } catch (e) { toast('الملف مش مقروء'); }
-    };
-    fr.readAsText(file);
-  }
-
   var wakeLock = null, wakePending = false, wakeWant = false;
   /* إعداد المستخدم: الشاشة تفضل منورة وقت الورد والسبحة بس — افتراضيًا مقفول */
   function keepOnGet() { return lsGet('sakina.keepon.v1', 0) ? 1 : 0; }
@@ -4815,10 +4914,24 @@ function nextPrayer(t) {
   }
 
 
+  /* رسالة الاسترجاع لازم تفضل ظاهرة في الكارت نفسه، مش توست بيختفي بعد ثانية */
+  function bkSay(msg) {
+    var el2 = document.querySelector('.skx-bk-msg');
+    if (el2) el2.textContent = msg;
+    toast(msg);
+  }
   function backupOut() {
-    var out = {};
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sakina.') === 0) out[k] = localStorage.getItem(k); } } catch (e) {}
-    var blob = new Blob([JSON.stringify({ app: 'sakina', at: new Date().toISOString(), data: out }, null, 1)], { type: 'application/json' });
+    var BK = window.__skBackup;
+    if (!BK) { toast('النسخة الاحتياطية مش متاحة دلوقتي'); return; }
+    var out = {}, skipped = 0;
+    Object.keys(BK.spec).forEach(function (k) {
+      var v = null;
+      try { v = localStorage.getItem(k); } catch (e) { v = null; }
+      if (v === null) return;
+      if (!BK.valueOk(k, v)) { skipped++; return; }
+      out[k] = v;
+    });
+    var blob = new Blob([JSON.stringify({ app: 'sakina', v: BK.version, at: new Date().toISOString(), data: out }, null, 1)], { type: 'application/json' });
     var name = 'sakina-backup-' + todayKey() + '.json';
     var save = function () {
       var a = document.createElement('a');
@@ -4829,7 +4942,7 @@ function nextPrayer(t) {
       document.body.appendChild(a);
       a.click();
       window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('اتنزلت النسخة الاحتياطية');
+      toast(skipped ? 'اتنزلت النسخة — ' + skipped + ' إعداد مش سليم اتشال' : 'اتنزلت النسخة الاحتياطية');
     };
     var file = null;
     try { file = new File([blob], name, { type: 'application/json' }); } catch (err) { file = null; }
@@ -4839,17 +4952,25 @@ function nextPrayer(t) {
     }
     save();
   }
+  /* الاستيراد بيتحقق من الملف كله الأول، وبعدين بيحط القيم المتفحّصة في sessionStorage
+     ويعيد التحميل فورًا. الكتابة بتحصل في أول لحظة قبل ما التطبيق يقوم، عشان التطبيق
+     ما يقدرش يكتب فوق القيم المسترجعة بحالته القديمة اللي في الذاكرة (ده اللي كان
+     بيحصل قبل كده: الثيم كان بيرجع لقيمته القديمة بعد الاسترجاع). */
   function backupIn(file) {
+    var BK = window.__skBackup;
+    if (!BK) { bkSay('الاسترجاع مش متاح دلوقتي'); return; }
+    if (!file) { bkSay('الملف مش مقروء'); return; }
+    if (file.size && file.size > BK.maxBytes) { bkSay('مرفوض: الملف أكبر من اللازم — بياناتك زي ما هي'); return; }
     var fr = new FileReader();
+    fr.onerror = function () { bkSay('الملف مش مقروء'); };
     fr.onload = function () {
-      try {
-        var j = JSON.parse(String(fr.result));
-        var d = j && j.data ? j.data : null;
-        if (!d) { toast('الملف مش نسخة سكينة'); return; }
-        Object.keys(d).forEach(function (k) { if (k.indexOf('sakina.') === 0) localStorage.setItem(k, d[k]); });
-        toast('اترجعت البيانات — بيعيد التحميل');
-        window.setTimeout(function () { location.reload(); }, 900);
-      } catch (e) { toast('الملف مش مقروء'); }
+      var res = BK.parse(String(fr.result));
+      if (!res.ok) { bkSay('مرفوض: ' + res.why + ' — بياناتك زي ما هي'); return; }
+      var n = Object.keys(res.values).length;
+      if (!window.confirm('هيتم استبدال بياناتك الحالية باللي في الملف (' + n + ' عنصر). متابعة؟')) return;
+      try { sessionStorage.setItem('sk.bk.pending', JSON.stringify(res.values)); }
+      catch (e) { bkSay('مش قادر أجهّز الاسترجاع'); return; }
+      location.reload();
     };
     fr.readAsText(file);
   }
@@ -5945,6 +6066,11 @@ function nextPrayer(t) {
     rs.addEventListener('click', function () { fi.click(); });
     c4.appendChild(rs);
     c4.appendChild(fi);
+    var bkMsg = el('p', 'skx-src skx-bk-msg', '');
+    bkMsg.setAttribute('role', 'status');
+    bkMsg.setAttribute('aria-live', 'polite');
+    c4.appendChild(bkMsg);
+    c4.appendChild(el('p', 'skx-src', 'النسخة فيها إعداداتك ومفضلتك وتقدمك، والمدينة وطريقة الحساب، وإحداثيات موقعك لو كنت اخترت «موقعي الحالي». بتتحفظ على جهازك بس، ومفيش نسخة منها على أي سيرفر. الاسترجاع بيستبدل اللي على الجهاز باللي في الملف، ولو الملف مش سليم بيترفض كله وبياناتك بتفضل زي ما هي.'));
 
     var sm2 = el('button', 'sk-ghost', 'شارك ملخص يومك كصورة');
     sm2.type = 'button';
