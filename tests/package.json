@@ -1,15 +1,7 @@
 {
-  "name": "tests",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "puppeteer-core": "^26.1.0"
-  }
+  "name": "sakina-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs" },
+  "devDependencies": { "puppeteer-core": "^26.1.0" }
 }
