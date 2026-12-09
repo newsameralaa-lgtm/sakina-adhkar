@@ -1,0 +1,44 @@
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate
+
+/*.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/*.png
+  Cache-Control: public, max-age=86400
+
+/*.webmanifest
+  Cache-Control: no-cache, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=300, must-revalidate
+
+/privacy.html
+  Cache-Control: public, max-age=300, must-revalidate
+
+/fonts/*
+  Cache-Control: public, max-age=86400
+
+/sakina-1.0.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="sakina-1.0.apk"
+  Cache-Control: public, max-age=300
+
+/sakina-1.0-oldpkg.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="sakina-1.0-oldpkg.apk"
+  Cache-Control: public, max-age=300
+
+/sakina-1.1.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="sakina-1.1.apk"
+  Cache-Control: public, max-age=300
