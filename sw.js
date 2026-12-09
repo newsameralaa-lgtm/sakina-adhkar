@@ -1,8 +1,9 @@
-const CACHE = 'sakina-v33';
+const CACHE = 'sakina-v34';
 const AUDIO = 'sakina-audio-v1';
 const QCF = 'sakina-qcf-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './quran.json', './pages.json'];
 ASSETS.push('./topics.json');
+ASSETS.push('./privacy.html');
 
 /* a new build takes over at once instead of waiting for every tab to close */
 self.addEventListener('install', (event) => {
@@ -57,17 +58,21 @@ self.addEventListener('fetch', (event) => {
 
     const isHTML = request.mode === 'navigate' || /\.html?$/i.test(url.pathname) || url.pathname === '/';
     if (isHTML) {
+        /* خانة الـapp-shell بتتكتب من مسار التطبيق نفسه بس. فتح /privacy أو أي
+           صفحة HTML تانية مابيستبدلش النسخة الأوفلاين من التطبيق. */
+        const shell = url.pathname === '/' || url.pathname === '/index.html';
+        const offline = /^\/privacy(\.html)?$/.test(url.pathname) ? './privacy.html' : './index.html';
         event.respondWith(
             fetch(request, { cache: 'no-store' })
                 .then((response) => {
                     /* صفحة خطأ ٥٠٠ ما تتخزّنش وتتقدّم أوفلاين */
-                    if (response && response.ok) {
+                    if (shell && response && response.ok) {
                         const copy = response.clone();
                         caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
                     }
                     return response;
                 })
-                .catch(() => caches.match('./index.html')),
+                .catch(() => caches.match(offline).then((hit) => hit || caches.match('./index.html'))),
         );
         return;
     }
