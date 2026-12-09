@@ -125,8 +125,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* التلاوة: بتتخزن أول ما تتشغّل كمان، مش بس لما المستخدم ينزّلها */
-  if (url.hostname === 'cdn.islamic.network' && url.pathname.indexOf('/quran/audio/') === 0) {
+  /* التلاوة: بتتخزن أول ما تتشغّل كمان، مش بس لما المستخدم ينزّلها.
+     S-28: البديل (everyayah) كان بيعدّي من غير ما يتخزن، فالصوت اللي اتشغّل منه
+     ما كانش بيفتح أوفلاين. بنخزنه هو كمان بنفس مساره. */
+  if ((url.hostname === 'cdn.islamic.network' && url.pathname.indexOf('/quran/audio/') === 0) ||
+      (url.hostname === 'everyayah.com' && /\.mp3$/i.test(url.pathname))) {
     event.respondWith(cached(event, AUDIO));
     return;
   }

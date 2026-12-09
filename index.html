@@ -5449,23 +5449,25 @@ function nextPrayer(t) {
     var render = function () {
       body.innerHTML = '';
       if (!TP) { body.appendChild(el('p', 'skx-empty', 'بنجهّز الفهرس…')); return; }
+      /* C-07: ٣٩ موضوع في الملف من غير أي آية — ما بنعرضهمش عشان ما يدوّسوش على اللي ليه آيات */
+      var rows = TP.t.filter(function (x) { return x && x[2] && x[2].length; });
       var q = skNorm(inp.value || '');
       var i, j;
       if (q) {
         var hits = 0;
-        for (i = 0; i < TP.t.length && hits < 80; i++) {
-          if (skNorm(TP.t[i][0]).indexOf(q) === -1) continue;
+        for (i = 0; i < rows.length && hits < 80; i++) {
+          if (skNorm(rows[i][0]).indexOf(q) === -1) continue;
           hits++;
-          body.appendChild(tpTopicRow(TP.t[i], body));
+          body.appendChild(tpTopicRow(rows[i], body));
         }
         if (!hits) body.appendChild(el('p', 'skx-empty', 'مفيش موضوع بالاسم ده.'));
         return;
       }
       var groups = {}, order = [];
-      for (i = 0; i < TP.t.length; i++) {
-        var g = TP.t[i][1] || 'موضوعات';
+      for (i = 0; i < rows.length; i++) {
+        var g = rows[i][1] || 'موضوعات';
         if (!groups[g]) { groups[g] = []; order.push(g); }
-        groups[g].push(TP.t[i]);
+        groups[g].push(rows[i]);
       }
       for (i = 0; i < order.length; i++) {
         (function (gname) {
