@@ -13,6 +13,8 @@ export function serve(dir = ROOT) {
     const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let f = path.join(dir, u);
     if (u === '/' || u.endsWith('/')) f = path.join(dir, 'index.html');
+    /* زي الإنتاج: المسار النظيف /privacy بيخدم privacy.html من غير تحويل */
+    if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
     fs.readFile(f, (err, buf) => {
       if (err) { res.writeHead(404); res.end('not found'); return; }
       res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
