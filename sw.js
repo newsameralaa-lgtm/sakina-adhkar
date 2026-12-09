@@ -1,4 +1,4 @@
-const CACHE = 'sakina-v29';
+const CACHE = 'sakina-v30';
 const AUDIO = 'sakina-audio-v1';
 const QCF = 'sakina-qcf-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './quran.json', './pages.json'];
