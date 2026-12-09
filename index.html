@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <!-- رقم الإصدار: مصدر واحد لفحص التحديث وللعرض في الإعدادات. يتغيّر مع كل نشر. -->
-<meta name="sk-build" content="v21">
+<meta name="sk-build" content="v22">
 <!-- SK_BOOT_GUARD v1 -->
 <style id="sk-boot-css">
 /* يترسم من أول كيلوبايت: خلفية كريمي وسطر واحد، قبل ما الـCSS التقيل يوصل */
@@ -36,6 +36,40 @@ word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
 #sk-boot.skb-fail .skb-ring{display:none}
 #sk-boot.skb-fail .skb-msg{font-weight:700;font-size:19px;color:#3a2f22;margin-top:2px}
 #sk-boot.skb-fail .skb-mark:after{content:"";display:block;width:40px;height:3px;background:#b4884a;margin:12px auto 0;border-radius:2px}
+</style>
+<style id="skx-extra-css">
+.skx-tp-entry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:16px;border:1px solid rgba(184,137,60,.28);background:rgba(184,137,60,.07);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}
+.skx-tp-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.skx-tp-h .skx-card-title{margin:0;flex:1}
+.skx-tp-x{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer}
+.skx-tp-search{width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;font-size:13px}
+.skx-tp-g{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px;color:var(--gold);cursor:pointer}
+.skx-tp-g:first-child{border-top:0}
+.skx-tp-n{flex:1;min-width:0}
+.skx-tp-c{font-size:11.5px;color:var(--ink-3);flex:none}
+.skx-tp-t{padding:9px 2px 9px 16px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);cursor:pointer;display:flex;gap:8px}
+.skx-tp-a{padding:10px 2px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.skx-tp-a .skx-tp-c{margin-inline-start:auto}
+html[data-sk-tp="1"] .sk-nav{display:none!important}
+/* ===== شاشة آخر ٧ أيام ===== */
+.sk-wk-row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink);line-height:1.8}
+.sk-wk-row:first-of-type{border-top:0}
+.sk-wk-day{flex:0 0 96px;color:var(--gold);font-size:12px}
+.sk-wk-items{flex:1;min-width:0;color:var(--ink-2)}
+.sk-wk-none{color:var(--ink-3);font-size:12px}
+/* ===== بطاقة المناسبة القادمة ===== */
+.sk-occ{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(198,160,74,.10),rgba(198,160,74,.04));border:1px solid rgba(184,137,60,.28);cursor:pointer}
+.sk-occ-ic{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Amiri Sakina,serif;font-size:15px;line-height:1}
+.sk-occ-txt{flex:1;min-width:0;font-size:13px;color:var(--ink);line-height:1.7}
+.sk-occ-sub{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+/* ===== متابعة الورد: نظرة الأسبوع ===== */
+.sk-ward{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:#fff9;border:1px solid var(--line)}
+.sk-ward-txt{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.sk-ward-b{color:var(--gold);font-weight:600}
+.sk-ward-days{display:flex;gap:6px;flex:none}
+.sk-ward-d{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold);opacity:.42}
+.sk-ward-d.on{background:var(--gold);opacity:1}
+.sk-ward-d.today{box-shadow:0 0 0 2px rgba(198,160,74,.28)}
 </style>
 <script>
 /* سكينة — حارس الإقلاع. لازم يفضل ES5 خام: بيشتغل حتى على متصفح قديم. */
@@ -3590,7 +3624,10 @@ function nextPrayer(t) {
     row.appendChild(close);
     card.appendChild(row);
     wrap.appendChild(card);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    var closeWk = function () { wrap.remove(); document.documentElement.removeAttribute('data-sk-tp'); };
+    btn.addEventListener('click', function () { closeWk(); });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeWk(); });
+    document.documentElement.setAttribute('data-sk-tp', '1');
     document.body.appendChild(wrap);
     vib(10);
     tafsirLoad(surahN).then(function (j) {
@@ -4546,6 +4583,609 @@ function nextPrayer(t) {
     }
   }
 
+  /* ===== متابعة الورد: إيه اللي فاضل النهاردة + آخر ٧ أيام ===== */
+  function wardWeek() {
+    var d = wlogGet(), out = [], i, k, n;
+    for (i = 6; i >= 0; i--) {
+      k = yKey(-i); n = (d[k] && d[k].length) ? d[k].length : 0;
+      out.push({ key: k, n: n });
+    }
+    return out;
+  }
+  function wardLeft() {
+    var num = document.querySelector('.sk-ring-num');
+    if (!num) return null;
+    var m = String(num.textContent).match(/([٠-٩]+)\s*من\s*([٠-٩]+)/);
+    if (!m) return null;
+    var f = function (x) { return parseInt(String(x).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), 10); };
+    var done = f(m[1]), tot = f(m[2]);
+    if (!(tot > 0)) return null;
+    return { done: done, tot: tot, left: Math.max(0, tot - done) };
+  }
+  function paintWird() {
+    var app = document.querySelector('.sk-app');
+    if (!app) return;
+    var hero = app.querySelector('.sk-hero') || app.querySelector('.sk-quick');
+    if (!hero || !hero.parentNode) return;
+    var box = document.getElementById('skx-wird-week');
+    if (!box || !app.contains(box)) {
+      box = el('div', 'sk-ward');
+      box.id = 'skx-wird-week';
+      box.setAttribute('role', 'button');
+      box.addEventListener('click', function () { try { wirdWeekOpen(); } catch (e) {} });
+      var txt = el('div', 'sk-ward-txt');
+      var days = el('div', 'sk-ward-days');
+      box.appendChild(txt); box.appendChild(days);
+      hero.parentNode.insertBefore(box, hero.nextSibling);
+    }
+    var wk = wardWeek(), d0 = wk[6], stk = wlogStreak();
+    var line = 'ورد النهاردة: ' + ar(d0.n) + ' ذكر';
+    if (stk > 0) line += ' · ' + ar(stk) + ' يوم على التوالي';
+    var txt = box.querySelector('.sk-ward-txt');
+    if (txt && txt.textContent !== line) txt.textContent = line;
+    var wrap = box.querySelector('.sk-ward-days');
+    if (wrap && wrap.getAttribute('data-sig') !== wk.map(function (x) { return x.n; }).join(',')) {
+      wrap.setAttribute('data-sig', wk.map(function (x) { return x.n; }).join(','));
+      wrap.innerHTML = '';
+      for (var i = 0; i < wk.length; i++) {
+        var dot = el('span', 'sk-ward-d' + (wk[i].n ? ' on' : '') + (i === wk.length - 1 ? ' today' : ''));
+        dot.title = wk[i].key;
+        wrap.appendChild(dot);
+      }
+    }
+  }
+
+
+  function backupOut() {
+    var out = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sakina.') === 0) out[k] = localStorage.getItem(k); } } catch (e) {}
+    var blob = new Blob([JSON.stringify({ app: 'sakina', at: new Date().toISOString(), data: out }, null, 1)], { type: 'application/json' });
+    var name = 'sakina-backup-' + todayKey() + '.json';
+    var save = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.rel = 'noopener';
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('اتنزلت النسخة الاحتياطية');
+    };
+    var file = null;
+    try { file = new File([blob], name, { type: 'application/json' }); } catch (err) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'نسخة سكينة الاحتياطية' }).then(function () { toast('اتنزلت النسخة الاحتياطية'); }, save);
+      return;
+    }
+    save();
+  }
+  function backupIn(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var j = JSON.parse(String(fr.result));
+        var d = j && j.data ? j.data : null;
+        if (!d) { toast('الملف مش نسخة سكينة'); return; }
+        Object.keys(d).forEach(function (k) { if (k.indexOf('sakina.') === 0) localStorage.setItem(k, d[k]); });
+        toast('اترجعت البيانات — بيعيد التحميل');
+        window.setTimeout(function () { location.reload(); }, 900);
+      } catch (e) { toast('الملف مش مقروء'); }
+    };
+    fr.readAsText(file);
+  }
+
+  var LAST_KEY = 'sakina.last.chapter.v1';
+
+  /* ---------------- الرئيسية: التاريخ الهجري، النسبة، أقسام سريعة، ذكر الآن ---------------- */
+  function shelfByTitle(t) {
+    var all = document.querySelectorAll('.sk-shelf');
+    for (var i = 0; i < all.length; i++) {
+      var ti = all[i].querySelector('.sk-shelf-title');
+      if (ti && skNorm(ti.textContent) === skNorm(t)) return all[i];
+    }
+    return null;
+  }
+  function openChapter(title) {
+    var target = chByTitle(title);
+    if (!target) { toast('القسم مش موجود'); return; }
+    function clearSearch() {
+      var inp = document.querySelector('.sk-app[data-screen="list"] .sk-search');
+      if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    function tryClick() {
+      var rows = document.querySelectorAll('.sk-chapter');
+      for (var i = 0; i < rows.length; i++) {
+        var tt = rows[i].querySelector('.sk-chapter-title');
+        if (tt && skNorm(tt.textContent) === skNorm(target.title)) { rows[i].click(); return true; }
+      }
+      return false;
+    }
+    var appEl = document.querySelector('.sk-app[data-screen]');
+    var scr = appEl ? appEl.getAttribute('data-screen') : '';
+    if (scr === 'list' || scr === 'chapter') {
+      clearSearch();
+      window.setTimeout(function () { if (!tryClick()) toast('القسم مش موجود'); }, 220);
+      return;
+    }
+    var nb = document.querySelector('.sk-nav-item[data-nav="list"]');
+    if (nb) nb.click();
+    else if (typeof window.__skNav === 'function') window.__skNav('list');
+    window.setTimeout(function () {
+      clearSearch();
+      window.setTimeout(function () { if (!tryClick()) toast('القسم مش موجود'); }, 300);
+    }, 380);
+  }
+
+  function homeExtra() {
+    var home = document.querySelector('.sk-app[data-screen="home"] .sk-home');
+    if (!home) return;
+    if (document.getElementById('skx-home-extra')) { paintHomeBits(); return; }
+
+    /* التاريخ الهجري تحت الهيدر */
+    var stk = wlogStreak();
+    var dTxt = hijri() + (stk > 0 ? ' · وردك ' + ar(stk) + ' يوم على التوالي' : '');
+    var dateEl = document.getElementById('sk-date');
+    if (dateEl && dateEl.textContent !== dTxt) dateEl.textContent = dTxt;
+
+    /* الأقسام السريعة + ذكر الآن */
+    var wrap = el('div');
+    wrap.id = 'skx-home-extra';
+    var sb2 = el('button', 'sk-shelf');
+    sb2.type = 'button';
+    var sm = el('span', 'sk-shelf-main');
+    sm.appendChild(el('span', 'sk-shelf-title', 'بحث شامل'));
+    sm.appendChild(el('span', 'sk-shelf-sub', 'كلمة واحدة — ندوّر في الأذكار والقرآن مع بعض'));
+    sb2.appendChild(sm);
+    var sa = el('span', 'sk-shelf-arrow');
+    sa.appendChild(svg([{ d: 'M9 6l6 6-6 6', strokeWidth: '1.6' }]));
+    sb2.appendChild(sa);
+    sb2.addEventListener('click', function () { mount(); X.stack = ['search']; render(); X.root.classList.add('is-open'); X.root.scrollTop = 0; if (!X.open) { X.open = true; document.documentElement.style.overflow = 'hidden'; try { history.pushState({ skx: 1 }, '', location.pathname); } catch (e) {} } });
+    wrap.appendChild(sb2);
+
+    var lastT = lsGet(LAST_KEY, '');
+    if (lastT && chByTitle(lastT)) {
+      var lb = el('button', 'sk-shelf');
+      lb.type = 'button';
+      var lm = el('span', 'sk-shelf-main');
+      lm.appendChild(el('span', 'sk-shelf-title', 'كمّل من حيث وقفت'));
+      lm.appendChild(el('span', 'sk-shelf-sub', lastT));
+      lb.appendChild(lm);
+      var la = el('span', 'sk-shelf-arrow');
+      la.appendChild(svg([{ d: 'M9 6l6 6-6 6', strokeWidth: '1.6' }]));
+      lb.appendChild(la);
+      lb.addEventListener('click', function () { openChapter(lastT); });
+      wrap.appendChild(lb);
+    }
+
+    var hist = histGet(), wl = wlogGet();
+    var week = el('div', 'skx-card');
+    week.style.marginTop = '14px';
+    week.appendChild(el('p', 'skx-card-title', 'آخر ٧ أيام'));
+    var bars = el('div', 'sk-marks');
+    bars.style.margin = '2px auto 0';
+    bars.style.height = '34px';
+    var maxv = 1, days = [];
+    for (var di = 6; di >= 0; di--) {
+      var kk = yKey(-di);
+      var v = (hist[kk] || 0) + ((wl[kk] || []).length * 33);
+      days.push(v);
+      if (v > maxv) maxv = v;
+    }
+    days.forEach(function (v) {
+      var mk = el('span', 'sk-mark');
+      mk.style.height = Math.max(6, Math.round((v / maxv) * 30)) + 'px';
+      if (v > 0) mk.style.background = 'var(--gold)';
+      bars.appendChild(mk);
+    });
+    week.appendChild(bars);
+    var sum = 0; days.forEach(function (v) { sum += v; });
+    week.appendChild(el('p', 'skx-note', sum ? 'فيه نشاط في ' + ar(days.filter(function (v) { return v > 0; }).length) + ' أيام من آخر ٧' : 'لسه مفيش نشاط — ابدأ وردك النهاردة'));
+    wrap.appendChild(week);
+
+    var nb = el('button', 'sk-ghost', 'ذكر آخر');
+    nb.type = 'button';
+    nb.style.width = '100%';
+    nb.style.maxWidth = '340px';
+    nb.style.margin = '10px auto 0';
+    nb.style.display = 'block';
+    nb.addEventListener('click', function () { pickNow(); paintHomeBits(); vib(8); });
+    wrap.appendChild(nb);
+
+    var anchorNode = home.querySelector('.sk-now-card') || home.querySelector('.sk-quick');
+    if (anchorNode && anchorNode.parentNode) anchorNode.parentNode.insertBefore(wrap, anchorNode.nextSibling);
+    else home.appendChild(wrap);
+    paintHomeBits();
+  }
+
+  function paintHomeBits() {
+    var nt = document.querySelector('.sk-now-text');
+    if (nt) {
+      var d0 = nowPick || pickNow();
+      if (d0) {
+        nt.textContent = d0.text;
+        var r0 = document.querySelector('.sk-now-ref');
+        if (r0 && d0.ref) r0.textContent = d0.ref;
+      }
+    }
+    var stq = document.querySelector('.sk-quick .sk-qcard:nth-child(4) .sk-qcard-s');
+    if (stq) { var stx = 'سبّحت ' + ar(tasStats().today) + ' النهاردة'; if (stq.textContent !== stx) stq.textContent = stx; }
+    var t = document.getElementById('skx-now-text');
+    if (t) {
+      var d = nowPick || pickNow();
+      if (d) {
+        t.textContent = d.text;
+        var r = document.getElementById('skx-now-ref');
+        if (r) r.textContent = (d.ref ? d.ref + ' • ' : '') + d.chapter;
+      }
+    }
+    /* نسبة تقدم الورد بجانب الحالة */
+    var note = document.querySelector('.sk-hero-ring-note');
+    var num = document.querySelector('.sk-ring-num');
+    if (note && num) {
+      var m = String(num.textContent).match(/([٠-٩]+)\s*من\s*([٠-٩]+)/);
+      if (m) {
+        var done = parseInt(m[1].replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), 10);
+        var tot = parseInt(m[2].replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), 10);
+        if (tot > 0) {
+          var pct = Math.round((done / tot) * 100);
+          var base = String(note.textContent).split(' · ')[0];
+          note.textContent = base + ' · ' + ar(pct) + '٪';
+        }
+      }
+    }
+    try { paintWird(); } catch (e) {}
+    try { paintOccasion(); } catch (e) {}
+    try { paintTopicsEntry(); } catch (e) {}
+    /* عدد تسبيح اليوم على زرار المسبحة */
+    var st = tasStats();
+    var duo = document.querySelectorAll('.sk-duo button');
+    for (var i = 0; i < duo.length; i++) {
+      if (skNorm(duo[i].textContent).indexOf('المسبحه') > -1) {
+        var label = 'المسبحة (' + ar(st.today) + ')';
+        if (duo[i].textContent !== label) duo[i].textContent = label;
+      }
+    }
+  }
+
+
+
+  /* ===== نظرة الأسبوع: آخر ٧ أيام وتفاصيل كل يوم ===== */
+  function wirdWeekOpen() {
+    var dk = themeIsDark();
+    var wrap = el('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:237;background:rgba(20,16,10,.45);display:flex;align-items:flex-end;justify-content:center';
+    var card = el('div');
+    card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:80vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(96px + env(safe-area-inset-bottom));'
+      + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
+      + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
+    var ttl = el('p', 'skx-card-title', 'آخر ٧ أيام');
+    ttl.style.color = dk ? '#dcae62' : '#b8893c';
+    card.appendChild(ttl);
+    var d = wlogGet(), wk = wardWeek();
+    for (var i = 0; i < wk.length; i++) {
+      var row = el('div', 'sk-wk-row');
+      var dt = new Date(wk[i].key + 'T12:00:00');
+      var lbl = '';
+      try { lbl = new Intl.DateTimeFormat('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }).format(dt); } catch (e) { lbl = wk[i].key; }
+      row.appendChild(el('span', 'sk-wk-day', lbl));
+      var items = d[wk[i].key] || [];
+      row.appendChild(el('span', 'sk-wk-items' + (items.length ? '' : ' sk-wk-none'), items.length ? items.join(' · ') : 'مفيش ورد'));
+      card.appendChild(row);
+    }
+    var stk = wlogStreak();
+    var foot = el('p', 'skx-note', stk > 0 ? ('سلسلتك: ' + ar(stk) + ' يوم على التوالي') : 'لسه مفيش سلسلة — ابدأ ذكر النهاردة');
+    foot.style.margin = '12px 0 0';
+    card.appendChild(foot);
+    var btn = el('button', null, 'إغلاق');
+    btn.type = 'button';
+    btn.style.cssText = 'margin-top:14px;min-height:42px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;font-size:13.5px;cursor:pointer';
+    btn.addEventListener('click', function () { wrap.remove(); });
+    card.appendChild(btn);
+    wrap.appendChild(card);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    document.body.appendChild(wrap);
+  }
+
+  /* ===== بطاقة المناسبة القادمة: أسماء وتواريخ فقط، من تقويم أم القرى نفسه اللي التطبيق بيستخدمه ===== */
+  var OCC = [
+    { name: 'رمضان', m: 9, d: 1 },
+    { name: 'عيد الفطر', m: 10, d: 1 },
+    { name: 'يوم عرفة', m: 12, d: 9 },
+    { name: 'عيد الأضحى', m: 12, d: 10 },
+    { name: 'عاشوراء', m: 1, d: 10 }
+  ];
+  function hijriParts(dt) {
+    try {
+      var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      var p = f.formatToParts(dt), o = {};
+      for (var i = 0; i < p.length; i++) if (p[i].type !== 'literal') o[p[i].type] = p[i].value;
+      if (!o.day || !o.month) return null;
+      return { d: parseInt(o.day, 10), m: parseInt(o.month, 10), y: parseInt(o.year, 10) };
+    } catch (e) { return null; }
+  }
+  function nextOccasion() {
+    var base = new Date(); base.setHours(12, 0, 0, 0);
+    for (var i = 0; i < 420; i++) {
+      var dt = new Date(base.getTime() + i * 86400000);
+      var h = hijriParts(dt);
+      if (!h) return null;
+      for (var j = 0; j < OCC.length; j++) {
+        if (h.m === OCC[j].m && h.d === OCC[j].d) return { name: OCC[j].name, days: i, dt: dt, h: h };
+      }
+    }
+    return null;
+  }
+  function occLabel(o) {
+    if (o.days === 0) return 'النهاردة';
+    if (o.days === 1) return 'بكرة';
+    if (o.days === 2) return 'بعد يومين';
+    if (o.days <= 10) return 'بعد ' + ar(o.days) + ' أيام';
+    return 'بعد ' + ar(o.days) + ' يوم';
+  }
+
+  /* ===== بطاقة مشاركة المناسبة: رسم خاص بيها (الاسم أكبر) من غير لمس drawCard المشترك ===== */
+  function shareOccasion(o) {
+    var W = 1080, H = 1080;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var body = o.name + ' · ' + occLabel(o) + ' — ' + hijriLine(o);
+    var draw = function () {
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#fffaf2'); g.addColorStop(0.5, '#fdf0de'); g.addColorStop(1, '#f6dcc4');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(184,137,60,.55)'; ctx.lineWidth = 3;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.strokeStyle = 'rgba(184,137,60,.22)'; ctx.lineWidth = 1;
+      ctx.strokeRect(46, 46, W - 92, H - 92);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b8893c';
+      ctx.font = '700 46px "Amiri Sakina", serif';
+      ctx.fillText('سكينة', W / 2, 112);
+      /* اسم المناسبة — أكبر */
+      ctx.fillStyle = '#2f2a24';
+      ctx.font = '700 84px "Amiri Sakina", serif';
+      ctx.fillText(o.name, W / 2, 232);
+      ctx.fillStyle = '#b8893c';
+      ctx.font = '400 30px "Amiri Sakina", serif';
+      ctx.fillText(occLabel(o), W / 2, 296);
+      /* التفاصيل */
+      ctx.fillStyle = '#7b6b58';
+      var fs = 40, lines = [], lh = 0;
+      for (var guard = 0; guard < 12; guard++) {
+        ctx.font = '400 ' + fs + 'px "Amiri Sakina", serif';
+        lines = wrapLines(ctx, hijriLine(o), W - 240);
+        lh = Math.round(fs * 1.7);
+        if (lines.length * lh <= 260) break;
+        fs -= 3;
+      }
+      var startY = 470;
+      for (var i = 0; i < Math.min(lines.length, 4); i++) ctx.fillText(lines[i], W / 2, startY + i * lh);
+      ctx.fillStyle = '#b8893c';
+      ctx.font = '400 24px "Amiri Sakina", serif';
+      ctx.fillText('حصن المسلم • ' + APP_URL.replace('https://', ''), W / 2, H - 74);
+    };
+    var send = function () {
+      c.toBlob(function (blob) {
+        if (!blob) { shareText(o.name, body); return; }
+        var file = null;
+        try { file = new File([blob], 'sakina.png', { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'سكينة' }).catch(function () {});
+        } else {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sakina-' + Date.now() + '.png';
+          document.body.appendChild(a);
+          a.click();
+          window.setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 3000);
+        }
+      });
+    };
+    try { draw(); send(); } catch (e) { shareText(o.name, body); }
+  }
+
+
+  /* ===== الفهرس الموضوعي: بيانات Quranpedia.net (إصدار من الملف) ===== */
+  var TP = null, TPloading = false;
+  function tpLoad() {
+    if (TP) return Promise.resolve(TP);
+    if (TPloading) return new Promise(function (res) { var t = window.setInterval(function () { if (TP || !TPloading) { window.clearInterval(t); res(TP); } }, 120); });
+    TPloading = true;
+    return fetch('./topics.json', { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('tp'); return r.json(); })
+      .then(function (j) { TP = j; TPloading = false; return j; })
+      .catch(function () { TPloading = false; return null; });
+  }
+  function tpSurahName(vk) {
+    var n = parseInt(String(vk).split(':')[0], 10);
+    if (TP && TP.sn && TP.sn[n - 1]) return TP.sn[n - 1];
+    return 'سورة ' + ar(n);
+  }
+  function tpOpenPage(vk) {
+    var pg = (TP && TP.pg) ? TP.pg[vk] : null;
+    if (!pg) return;
+    try { localStorage.setItem('sakina.mushaf.last', JSON.stringify(pg)); } catch (e) {}
+    var ov = document.getElementById('skx-tp-ov');
+    if (ov) ov.remove();
+    document.documentElement.removeAttribute('data-sk-tp');
+    if (typeof window.__skOpen === 'function') window.__skOpen('mushaf');
+  }
+  function topicsOpen() {
+    var dk = themeIsDark();
+    var old = document.getElementById('skx-tp-ov');
+    if (old) old.remove();
+    var ov = el('div');
+    ov.id = 'skx-tp-ov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:238;background:' + (dk ? '#191510' : '#fdf7ee') + ';display:flex;flex-direction:column';
+    var bar = el('div');
+    bar.style.cssText = 'flex:none;padding:14px 16px 8px;border-bottom:1px solid ' + (dk ? 'rgba(220,174,98,.2)' : 'rgba(184,137,60,.18)') + ';background:' + (dk ? '#221d18' : '#fffdf8');
+    var head = el('div', 'skx-tp-h');
+    head.appendChild(el('p', 'skx-card-title', 'الفهرس الموضوعي'));
+    var x = el('button', 'skx-tp-x', '×');
+    x.type = 'button';
+    x.addEventListener('click', function () { closeOv(); });
+    head.appendChild(x);
+    bar.appendChild(head);
+    var inp = document.createElement('input');
+    inp.className = 'skx-tp-search';
+    inp.type = 'search';
+    inp.placeholder = 'دوّر على موضوع';
+    bar.appendChild(inp);
+    ov.appendChild(bar);
+    var body = el('div');
+    body.style.cssText = 'flex:1;overflow:auto;padding:10px 16px calc(90px + env(safe-area-inset-bottom));background:inherit;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    ov.appendChild(body);
+    document.body.appendChild(ov);
+    document.documentElement.setAttribute('data-sk-tp', '1');
+    var closeOv = function () { ov.remove(); document.documentElement.removeAttribute('data-sk-tp'); };
+
+    var render = function () {
+      body.innerHTML = '';
+      if (!TP) { body.appendChild(el('p', 'skx-empty', 'بنجهّز الفهرس…')); return; }
+      var q = skNorm(inp.value || '');
+      var i, j;
+      if (q) {
+        var hits = 0;
+        for (i = 0; i < TP.t.length && hits < 80; i++) {
+          if (skNorm(TP.t[i][0]).indexOf(q) === -1) continue;
+          hits++;
+          body.appendChild(tpTopicRow(TP.t[i], body));
+        }
+        if (!hits) body.appendChild(el('p', 'skx-empty', 'مفيش موضوع بالاسم ده.'));
+        return;
+      }
+      var groups = {}, order = [];
+      for (i = 0; i < TP.t.length; i++) {
+        var g = TP.t[i][1] || 'موضوعات';
+        if (!groups[g]) { groups[g] = []; order.push(g); }
+        groups[g].push(TP.t[i]);
+      }
+      for (i = 0; i < order.length; i++) {
+        (function (gname) {
+          var list = groups[gname];
+          var row = el('div', 'skx-tp-g');
+          row.appendChild(el('span', 'skx-tp-n', gname));
+          row.appendChild(el('span', 'skx-tp-c', ar(list.length) + ' موضوع'));
+          body.appendChild(row);
+          var holder = el('div');
+          var open = false;
+          row.addEventListener('click', function () {
+            open = !open;
+            if (open) {
+              for (var k = 0; k < list.length; k++) holder.appendChild(tpTopicRow(list[k], holder));
+              body.insertBefore(holder, row.nextSibling);
+            } else { holder.innerHTML = ''; holder.remove(); }
+          });
+        })(order[i]);
+      }
+    };
+    var tpTopicRow = function (t, host) {
+      var row = el('div', 'skx-tp-t');
+      row.appendChild(el('span', 'skx-tp-n', t[0]));
+      row.appendChild(el('span', 'skx-tp-c', ar(t[2].length) + ' آية'));
+      row.addEventListener('click', function () {
+        body.innerHTML = '';
+        var back = el('button', 'skx-tp-x', '‹');
+        back.type = 'button';
+        back.style.transform = 'scaleX(-1)';
+        var h = el('div', 'skx-tp-h');
+        h.appendChild(el('p', 'skx-card-title', t[0]));
+        h.appendChild(back);
+        body.appendChild(h);
+        back.addEventListener('click', function () { render(); });
+        for (var k = 0; k < t[2].length; k++) {
+          (function (vk) {
+            var a = el('div', 'skx-tp-a');
+            a.appendChild(el('span', 'skx-tp-n', tpSurahName(vk) + ' · آية ' + ar(parseInt(vk.split(':')[1], 10))));
+            a.appendChild(el('span', 'skx-tp-c', 'صفحة ' + ar(TP.pg[vk] || 0)));
+            a.addEventListener('click', function () { tpOpenPage(vk); });
+            body.appendChild(a);
+          })(t[2][k]);
+        }
+        body.scrollTop = 0;
+      });
+      return row;
+    };
+    inp.addEventListener('input', render);
+    render();
+    tpLoad().then(function (j) { if (j) render(); });
+  }
+  function paintTopicsEntry() {
+    var app = document.querySelector('.sk-app');
+    if (!app) return;
+    if (document.getElementById('skx-tp-entry')) return;
+    var anchor = document.getElementById('skx-occ') || document.getElementById('skx-wird-week') || app.querySelector('.sk-hero');
+    if (!anchor || !anchor.parentNode) return;
+    var b = el('button', 'skx-tp-entry', 'الفهرس الموضوعي للآيات');
+    b.type = 'button';
+    b.id = 'skx-tp-entry';
+    b.addEventListener('click', function () { topicsOpen(); });
+    anchor.parentNode.insertBefore(b, anchor.nextSibling);
+  }
+
+  function paintOccasion() {
+    var app = document.querySelector('.sk-app');
+    if (!app) return;
+    var o = nextOccasion();
+    if (!o) return;
+    var ward = document.getElementById('skx-wird-week');
+    var anchor = ward || app.querySelector('.sk-hero') || app.querySelector('.sk-quick');
+    if (!anchor || !anchor.parentNode) return;
+    var box = document.getElementById('skx-occ');
+    if (!box || !app.contains(box)) {
+      box = el('div', 'sk-occ');
+      box.id = 'skx-occ';
+      box.setAttribute('role', 'button');
+      box.appendChild(el('span', 'sk-occ-ic', ''));
+      var t = el('span', 'sk-occ-txt');
+      box.appendChild(t);
+      box.addEventListener('click', function () {
+        var cur = nextOccasion();
+        if (!cur) return;
+        shareOccasion(cur);
+      });
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    var ic = box.querySelector('.sk-occ-ic');
+    if (ic) { var icv = ar(o.h.d); if (ic.textContent !== icv) ic.textContent = icv; }
+    var txt = box.querySelector('.sk-occ-txt');
+    var line = o.name + ' · ' + occLabel(o);
+    var sub = hijriLine(o);
+    if (txt && txt.getAttribute('data-sig') !== line + sub) {
+      txt.setAttribute('data-sig', line + sub);
+      txt.innerHTML = '';
+      txt.appendChild(document.createTextNode(line));
+      txt.appendChild(el('span', 'sk-occ-sub', sub));
+    }
+  }
+  function hijriLine(o) {
+    var months = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+    var g = ar(o.dt.getDate()) + ' ' + ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][o.dt.getMonth()];
+    return ar(o.h.d) + ' ' + (months[o.h.m - 1] || '') + ' ' + ar(o.h.y) + ' هـ · ' + g;
+  }
+
+
+  /* ===== تشغيل الكروت الجديدة: أول تحميل + مع كل تحديث للهوم ===== */
+  (function () {
+    var paintAll = function () {
+      try { paintWird(); } catch (e) {}
+      try { paintOccasion(); } catch (e) {}
+      try { paintTopicsEntry(); } catch (e) {}
+    };
+    window.__skExtraPaint = paintAll;
+    var boot = function () { window.setTimeout(paintAll, 700); };
+    if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
+    var hook = function () {
+      var app = document.querySelector('.sk-app');
+      if (!app || !window.MutationObserver) return;
+      var mo = new MutationObserver(function () { paintAll(); });
+      mo.observe(app, { childList: true });
+    };
+    if (document.readyState !== 'loading') hook(); else document.addEventListener('DOMContentLoaded', hook);
+  })();
+
   /* ---------------- المسبحة: أهداف وإحصاءات ---------------- */
   var TAS_KEY = 'sakina.tas.v1';
   function tasGet() {
@@ -5071,6 +5711,7 @@ function nextPrayer(t) {
     p.textContent = 'سكينة — أذكار الصباح والمساء وكل أبواب حصن المسلم، مع القرآن الكريم كاملًا ومواقيت الصلاة والقبلة. كل حاجة بتشتغل على الموبايل من غير إنترنت بعد أول فتح.';
     c4.appendChild(p);
     c4.appendChild(el('p', 'skx-src', 'الأذكار من «حصن المسلم من أذكار الكتاب والسنة» • القرآن بالرسم العثماني والتجويد من Quran.com (Quran Foundation) • تخطيط صفحات المصحف وأسطره من مشروع mushaf-layout (المصحف المدني، حفص) • خطوط المصحف من Quran Foundation • التفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف • المواقيت محسوبة فلكيًا على جهازك، ومقرّبة لأقرب دقيقة لفوق — فممكن تفرق دقيقة عن المواقع التانية في اتجاه الأمان.'));
+    c4.appendChild(el('p', 'skx-src', 'الموضوعات من Quranpedia.net — إصدار 2026-12-05'));
     c4.appendChild(el('p', 'skx-src', 'الإصدار ' + appVersion()));
 
     var ub = el('button', 'sk-ghost', 'التحقق من وجود تحديث');
@@ -5576,7 +6217,7 @@ return p.default.createElement("div",{className:"sk-home"},
     _nowIt.ref?p.default.createElement("p",{className:"sk-now-ref"},_nowIt.ref):null),
   n.days>0&&p.default.createElement("p",{className:"sk-streak"},p.default.createElement("span",{className:"sk-streak-num"},W(n.days))," \u064A\u0648\u0645 \u0645\u062A\u062A\u0627\u0628\u0639"),
   p.default.createElement("div",{className:"sk-foot"},p.default.createElement("p",{className:"sk-foot-line"},"\u062A\u0642\u062F\u0651\u0645\u0643 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u062F\u0647 \u0644\u0648\u062D\u062F\u0647\u060C \u0648\u0628\u064A\u062A\u0635\u0641\u0651\u0631 \u0645\u0639 \u0643\u0644 \u064A\u0648\u0645 \u062C\u062F\u064A\u062F.")));
-}function _p({progress:e,onOpen:t,onClose:n}){let[r,i]=(0,p.useState)(""),l=Zo(r),o=(0,p.useMemo)(()=>l?$e.filter(u=>Zo(u.title).includes(l)||u.items.some(s=>Zo(s.text).includes(l))):$e,[l]);return p.default.createElement("div",{className:"sk-list"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:n,"aria-label":"\u0631\u062C\u0648\u0639"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("span",{className:"sk-count"},W($e.length)," \u0628\u0627\u0628\u0627\u064B")),p.default.createElement("h2",{className:"sk-list-title"},"\u0643\u0644 \u0627\u0644\u0623\u0630\u0643\u0627\u0631"),p.default.createElement("input",{className:"sk-search",type:"search",value:r,onChange:u=>i(u.target.value),placeholder:"\u062F\u0648\u0631 \u0639\u0644\u0649 \u0630\u0643\u0631 \u0623\u0648 \u0628\u0627\u0628\u2026","aria-label":"\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0623\u0630\u0643\u0627\u0631"}),p.default.createElement("ul",{className:"sk-chapters"},o.map(u=>{let s=u.items.filter((c,h)=>(e.counts[or(u.id,h)]||0)>=c.count).length;return p.default.createElement("li",{key:u.id},p.default.createElement("button",{type:"button",className:"sk-chapter",onClick:()=>t(u.id)},p.default.createElement("span",{className:"sk-chapter-main"},p.default.createElement("span",{className:"sk-chapter-title"},u.title),p.default.createElement("span",{className:"sk-chapter-sub"},W(u.items.length)," ",u.items.length===1?"\u0630\u0643\u0631":"\u0623\u0630\u0643\u0627\u0631")),s>0&&p.default.createElement("span",{className:`sk-chapter-dot ${s>=u.items.length?"is-full":""}`},W(s))))})),o.length===0&&p.default.createElement("p",{className:"sk-empty"},"\u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u064A\u062C \u0644\u0644\u0643\u0644\u0645\u0629 \u062F\u064A."))}var SKBENEFIT={"26:0":"من قالها حين يصبح أجير من الجن حتى يمسى ومن قالها حين يمسى أجير من الجن حتى يصبح.","26:1":"من قالها حين يصبح وحين يمسى كفته من كل شىء (الإخلاص والمعوذتين).","26:4":"من قالها موقنا بها حين يمسى ومات من ليلته دخل الجنة وكذلك حين يصبح.","26:5":"من قالها أعتقه الله من النار.","26:6":"من قالها حين يصبح أدى شكر يومه.","26:8":"من قالها كفاه الله ما أهمه من أمر الدنيا والأخرة.","26:11":"لم يضره من الله شيء.","26:12":"من قالها حين يصبح وحين يمسى كان حقا على الله أن يرضيه يوم القيامة.","26:16":"حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ. لَمْ يَأْتِ أَحَدٌ يَوْمَ الْقِيَامَةِ بِأَفْضَلَ مِمَّا جَاءَ بِهِ إِلَّا أَحَدٌ قَالَ مِثْلَ مَا قَالَ أَوْ زَادَ عَلَيْهِ.","26:18":"من قالها 100 مرة في يوم كانت له عدل عشر رقاب، وكتبت له مئة حسنة، ومحيت عنه مئة سيئة، وكانت له حرزا من الشيطان في يومه ذلك حتى يمسي ولم يأتي أحد بأفضل مما جاء به إلا احد عمل أكثر من ذلك","27:0":"من قالها حين يصبح أجير من الجن حتى يمسى ومن قالها حين يمسى أجير من الجن حتى يصبح.","27:1":"من قالها حين يصبح وحين يمسى كفته من كل شىء (الإخلاص والمعوذتين).","27:4":"من قالها موقنا بها حين يمسى ومات من ليلته دخل الجنة وكذلك حين يصبح.","27:5":"من قالها أعتقه الله من النار.","27:6":"من قالها حين يمسى أدى شكر يومه.","27:8":"من قالها كفاه الله ما أهمه من أمر الدنيا والأخرة.","27:11":"لم يضره من الله شيء.","27:12":"من قالها حين يصبح وحين يمسى كان حقا على الله أن يرضيه يوم القيامة.","27:16":"حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ. لَمْ يَأْتِ أَحَدٌ يَوْمَ الْقِيَامَةِ بِأَفْضَلَ مِمَّا جَاءَ بِهِ إِلَّا أَحَدٌ قَالَ مِثْلَ مَا قَالَ أَوْ زَادَ عَلَيْهِ.","28:2":"من قرأ آيتين من آخر سورة البقرة في ليلة كفتاه.","26:22":"من صلى على حين يصبح وحين يمسى ادركته شفاعتى يوم القيامة.","27:20":"من صلى على حين يصبح وحين يمسى ادركته شفاعتى يوم القيامة."};function zp({chapter:e,progress:t,onTap:n,onClose:r}){let i=e.items.length,l=e.items.map((f,g)=>t.counts[or(e.id,g)]||0),o=e.items.filter((f,g)=>l[g]>=f.count).length,u=l.findIndex((f,g)=>f<e.items[g].count),[s,c]=(0,p.useState)(u<0?0:u),[h,v]=(0,p.useState)(!1),m=e.items[Math.min(s,i-1)],x=l[Math.min(s,i-1)]||0,k=Math.max(0,m.count-x),w=k===0,T=m.count?Math.min(1,x/m.count):1,d=m.text.length>700?"is-xlong":m.text.length>260?"is-long":"";(0,p.useEffect)(()=>{v(!1)},[s]);let a=()=>{w||(Hc(),n(s),k===1&&s+1<i&&window.setTimeout(()=>c(f=>f===s?s+1:f),560))};return p.default.createElement("div",{className:"sk-session"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:r,"aria-label":"\u0631\u062C\u0648\u0639"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("div",{className:"sk-meter",role:"presentation"},p.default.createElement("span",{style:{width:`${i?o/i*100:0}%`}})),p.default.createElement("button",{type:"button",className:"sk-star"+(window.__skFavHas(e.id,s)?" is-on":""),onClick:function(ev){window.__skFavToggle(e.id,s,ev.currentTarget)},"aria-label":"حفظ في المفضلة"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",fill:window.__skFavHas(e.id,s)?"currentColor":"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}))),p.default.createElement("span",{className:"sk-count"},W(o)," \u0645\u0646 ",W(i))),p.default.createElement("div",{className:"sk-stage"},p.default.createElement("div",{className:"sk-arch",onClick:a,role:"button",tabIndex:0,"aria-label":"\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651"},p.default.createElement("div",{className:"sk-arch-frame","aria-hidden":"true"}),p.default.createElement("div",{className:"sk-arch-body"},p.default.createElement("p",{className:"sk-dhikr-title"},e.title),p.default.createElement("p",{className:`sk-dhikr ${d}`},m.text),SKBENEFIT[e.id+":"+s]&&p.default.createElement("p",{className:"sk-dhikr-benefit"},"["+SKBENEFIT[e.id+":"+s]+"]"),h&&p.default.createElement("p",{className:"sk-dhikr-src"},m.ref||"\u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645")))),p.default.createElement("button",{type:"button",className:`sk-orb is-wird ${w?"is-done":""}`,onClick:a,style:{"--p":T},"aria-label":w?"\u062A\u0645\u0651":`\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651\u060C \u0628\u0627\u0642\u064A ${W(k)}`},p.default.createElement("span",{className:"sk-orb-pulse",key:x,"aria-hidden":"true"}),p.default.createElement("span",{className:"sk-orb-face"},p.default.createElement("span",{className:"sk-orb-num"},w?p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M5 13l4 4 10-11",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round"})):W(k)))),p.default.createElement("p",{className:"sk-orb-hint"},w?s+1<i?"\u062A\u0645\u0651\u060C \u0628\u0646\u0646\u062A\u0642\u0644 \u0644\u0644\u0630\u0643\u0631 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647":"\u062A\u0645\u0651 \u0627\u0644\u0648\u0631\u062F \u0643\u0644\u0647":x===0?`\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651 \xB7 ${W(m.count)} \u0645\u0631\u0629`:`\u0628\u0627\u0642\u064A ${W(k)} \u0645\u0646 ${W(m.count)}`),p.default.createElement("div",{className:"sk-actions"},p.default.createElement("button",{type:"button",className:"sk-link",disabled:s===0,onClick:()=>c(Math.max(0,s-1))},"\u0627\u0644\u0633\u0627\u0628\u0642"),p.default.createElement("button",{type:"button",className:"sk-link",onClick:()=>v(f=>!f),"aria-expanded":h},h?"\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u062A\u062E\u0631\u064A\u062C":"\u0627\u0644\u062A\u062E\u0631\u064A\u062C"),p.default.createElement("button",{type:"button",className:"sk-link",disabled:s===i-1,onClick:()=>c(Math.min(i-1,s+1))},"\u0627\u0644\u062A\u0627\u0644\u064A")))}function Pp({value:e,onChange:t,onClose:n}){let[r,i]=(0,p.useState)(""),[l,o]=(0,p.useState)(!1),u=e.target>0?Math.max(0,e.target-e.count):0,s=()=>{Hc();let c=e.count+1;e.target>0&&c>=e.target?t({...e,count:0,rounds:e.rounds+1}):t({...e,count:c})};return p.default.createElement("div",{className:"sk-tasbeeh"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:n,"aria-label":"\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0645\u0633\u0628\u062D\u0629"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("span",{className:"sk-tasbeeh-label"},"\u0627\u0644\u0645\u0633\u0628\u062D\u0629"),p.default.createElement("span",{className:"sk-count"},W(e.rounds)," \u062F\u0648\u0631\u0629")),p.default.createElement("p",{className:"sk-tasbeeh-text"},e.text),p.default.createElement("button",{type:"button",className:"sk-orb is-big",onClick:s,"aria-label":"\u0639\u062F\u0651"},p.default.createElement("span",{className:"sk-orb-face"},p.default.createElement("span",{className:"sk-orb-num"},W(e.count)))),p.default.createElement("p",{className:"sk-orb-cap"},e.target>0?`\u0641\u0627\u0636\u0644 ${W(u)} \u0644\u0644\u062F\u0648\u0631\u0629`:"\u0628\u0644\u0627 \u062D\u062F"),p.default.createElement("div",{className:"sk-chips"},Rc.map(c=>p.default.createElement("button",{key:c,type:"button",className:`sk-chip ${e.text===c?"is-on":""}`,onClick:()=>t({...e,text:c})},c))),p.default.createElement("label",{className:"sk-field"},p.default.createElement("span",{className:"sk-field-label"},"\u0623\u0648 \u0630\u0643\u0631 \u0645\u0646 \u0639\u0646\u062F\u0643"),p.default.createElement("input",{value:r,onChange:c=>i(c.target.value),onKeyDown:c=>{c.key==="Enter"&&r.trim()&&t({...e,text:r.trim()})},placeholder:"\u0627\u0643\u062A\u0628 \u0630\u0643\u0631\u0643 \u0647\u0646\u0627\u2026"})),p.default.createElement("div",{className:"sk-targets"},[33,99,100,0].map(c=>p.default.createElement("button",{key:c,type:"button",className:`sk-chip is-small ${e.target===c?"is-on":""}`,onClick:()=>t({...e,target:c,count:0})},c===0?"\u0628\u0644\u0627 \u062D\u062F":W(c)))),p.default.createElement("button",{type:"button",className:"sk-link is-center",onClick:()=>{if(!l){o(!0),window.setTimeout(()=>o(!1),3e3);return}o(!1),t({...e,count:0,rounds:0})}},l?"\u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u0644\u062A\u0635\u0641\u064A\u0631":"\u0635\u0641\u0651\u0631"))}var Tp="v21",Qc=typeof location!="undefined"?new URLSearchParams(location.search):new URLSearchParams,qo=Qc.get("screen")||"home",bo=Number(Qc.get("chapter")),eu=Number.isFinite(bo)&&bo>=0?bo:26,tu=(e,t)=>{if(e==="home")return location.pathname;let n=new URLSearchParams({screen:e});return e==="chapter"&&n.set("chapter",String(t)),`${location.pathname}?${n.toString()}`},nu=e=>{if(!e||typeof e!="object")return null;let t=e;return t.screen!=="home"&&t.screen!=="list"&&t.screen!=="chapter"&&t.screen!=="tasbeeh"?null:{screen:t.screen,chapter:typeof t.chapter=="number"?t.chapter:26,depth:typeof t.depth=="number"?t.depth:0}};function Kc(){let[e,t]=(0,p.useState)(wp()),[n,r]=(0,p.useState)(qo),[i,l]=(0,p.useState)(eu),o=(a,f)=>{var C,N;let g=f!=null?f:i,E=((N=(C=nu(history.state))==null?void 0:C.depth)!=null?N:0)+1;try{history.pushState({screen:a,chapter:g,depth:E},"",tu(a,g))}catch{}r(a),f!==void 0&&l(f)},u=()=>{var a,f;if(((f=(a=nu(history.state))==null?void 0:a.depth)!=null?f:0)>0){history.back();return}try{history.replaceState({screen:"home",chapter:i,depth:0},"",tu("home",i))}catch{}r("home")};(0,p.useEffect)(()=>{try{history.replaceState({screen:qo,chapter:eu,depth:0},"",tu(qo,eu))}catch{}let a=f=>{let g=nu(f.state);if(!g){r("home");return}r(g.screen),l(g.chapter)};return window.addEventListener("popstate",a),()=>window.removeEventListener("popstate",a)},[]);let[s,c]=Jo("sakina.progress.v3",Wc()),[h,v]=Jo("sakina.streak.v3",{last:"",days:0}),[m,x]=Jo("sakina.tasbeeh.v3",{text:"\u0633\u0628\u062D\u0627\u0646 \u0627\u0644\u0644\u0647",target:33,count:0,rounds:0}),k=(0,p.useMemo)(()=>s.date===iu()?s:Wc(),[s]),w=()=>{let a=iu();if(h.last===a)return;let f=new Date;f.setDate(f.getDate()-1);let g=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;v({last:a,days:h.last===g?h.days+1:1})},T=(a,f)=>{let g=$e.find(P=>P.id===a);if(!g)return;let E=g.items[f],C=or(a,f),N=k.counts[C]||0;if(N>=E.count)return;let _={...k.counts,[C]:N+1};c({date:k.date,counts:_}),g.items.every((P,Oe)=>(_[or(a,Oe)]||0)>=P.count)&&(a===26||a===27)&&w()},d=$e.find(a=>a.id===i)||$e[0];return p.default.createElement($c,{lang:"ar",dir:"rtl"},p.default.createElement("div",{className:"sk-app","data-period":e,"data-screen":n,"data-build":Tp},p.default.createElement("div",{className:"sk-sky","aria-hidden":"true"},p.default.createElement("span",{className:"sk-sky-glow"}),p.default.createElement("span",{className:"sk-sky-grain"})),p.default.createElement("div",{className:"sk-wrap"},n==="home"&&p.default.createElement(Np,{onNav:o,period:e,progress:k,streak:h,onWird:()=>o("chapter",e==="morning"?26:27),onChapters:()=>o("list"),onTasbeeh:()=>o("tasbeeh"),onSwitch:()=>t(a=>a==="morning"?"evening":"morning")}),n==="list"&&p.default.createElement(_p,{progress:k,onOpen:a=>o("chapter",a),onClose:u}),n==="chapter"&&p.default.createElement(zp,{chapter:d,progress:k,onTap:a=>T(d.id,a),onClose:u}),n==="tasbeeh"&&p.default.createElement(Pp,{value:m,onChange:x,onClose:u})),p.default.createElement("p",{className:"sk-signoff"},"\u0644\u0627 \u062A\u0646\u0633\u0648\u0627 \u0623\u062E\u0627\u0643\u0645 \u0633\u0627\u0645\u0631 \u0639\u0644\u0627\u0621\u0627\u0644\u062F\u064A\u0646 \u0645\u0646 \u0635\u0627\u0644\u062D \u062F\u0639\u0627\u0626\u0643\u0645")))}var Lp=(0,Xc.createRoot)(document.getElementById("root"));Lp.render(Yc.default.createElement(Kc,null));if(location.protocol.startsWith("http")&&"serviceWorker"in navigator){let e=!1;navigator.serviceWorker.addEventListener("controllerchange",()=>{try{if(sessionStorage.getItem("sk.swreload"))return;sessionStorage.setItem("sk.swreload","1")}catch(x){}e||(e=!0,window.location.reload())});let t=async()=>{try{let n=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}),r=()=>{n.update().catch(()=>{})};r(),window.setTimeout(r,2500),window.setInterval(r,900*1e3),window.addEventListener("focus",r),document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&r()})}catch{}};document.readyState==="complete"?t():window.addEventListener("load",t)}if(window.location.hash.includes("selftest")){let e=n=>new Promise(r=>window.setTimeout(r,n)),t=n=>Array.from(document.querySelectorAll("button")).find(r=>(r.textContent||"").trim()===n);(async()=>{var i,l,o,u,s,c,h,v,m,x,k,w,T;let n={};await e(400),n.homeTitle=(i=document.querySelector(".sk-title"))==null?void 0:i.textContent,(l=t("\u0627\u0628\u062F\u0623 \u0627\u0644\u0648\u0631\u062F"))==null||l.click(),await e(400),n.sessionTitle=(o=document.querySelector(".sk-dhikr-title"))==null?void 0:o.textContent,(u=document.querySelector(".sk-orb"))==null||u.click(),await e(1600),n.afterTap=(s=document.querySelector(".sk-count"))==null?void 0:s.textContent,n.nextTitle=(c=document.querySelector(".sk-dhikr-title"))==null?void 0:c.textContent,(h=document.querySelector(".sk-x"))==null||h.click(),await e(400),n.ringAfter=(v=document.querySelector(".sk-ring-num"))==null?void 0:v.textContent,(m=t("\u0627\u0644\u0645\u0633\u0628\u062D\u0629"))==null||m.click(),await e(400);let r=()=>document.querySelector(".sk-orb.is-big");(x=r())==null||x.click(),await e(120),(k=r())==null||k.click(),await e(120),(w=r())==null||w.click(),await e(300),n.tasbeehCount=(T=document.querySelector(".sk-orb.is-big .sk-orb-num"))==null?void 0:T.textContent,n.dhikrCount=document.querySelectorAll(".sk-dhikr").length,n.resourcesLoaded=performance.getEntriesByType("resource").length,n.onLine=navigator.onLine,document.body.dataset.selftest=JSON.stringify(n)})()}})();
+}function _p({progress:e,onOpen:t,onClose:n}){let[r,i]=(0,p.useState)(""),l=Zo(r),o=(0,p.useMemo)(()=>l?$e.filter(u=>Zo(u.title).includes(l)||u.items.some(s=>Zo(s.text).includes(l))):$e,[l]);return p.default.createElement("div",{className:"sk-list"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:n,"aria-label":"\u0631\u062C\u0648\u0639"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("span",{className:"sk-count"},W($e.length)," \u0628\u0627\u0628\u0627\u064B")),p.default.createElement("h2",{className:"sk-list-title"},"\u0643\u0644 \u0627\u0644\u0623\u0630\u0643\u0627\u0631"),p.default.createElement("input",{className:"sk-search",type:"search",value:r,onChange:u=>i(u.target.value),placeholder:"\u062F\u0648\u0631 \u0639\u0644\u0649 \u0630\u0643\u0631 \u0623\u0648 \u0628\u0627\u0628\u2026","aria-label":"\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0623\u0630\u0643\u0627\u0631"}),p.default.createElement("ul",{className:"sk-chapters"},o.map(u=>{let s=u.items.filter((c,h)=>(e.counts[or(u.id,h)]||0)>=c.count).length;return p.default.createElement("li",{key:u.id},p.default.createElement("button",{type:"button",className:"sk-chapter",onClick:()=>t(u.id)},p.default.createElement("span",{className:"sk-chapter-main"},p.default.createElement("span",{className:"sk-chapter-title"},u.title),p.default.createElement("span",{className:"sk-chapter-sub"},W(u.items.length)," ",u.items.length===1?"\u0630\u0643\u0631":"\u0623\u0630\u0643\u0627\u0631")),s>0&&p.default.createElement("span",{className:`sk-chapter-dot ${s>=u.items.length?"is-full":""}`},W(s))))})),o.length===0&&p.default.createElement("p",{className:"sk-empty"},"\u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u064A\u062C \u0644\u0644\u0643\u0644\u0645\u0629 \u062F\u064A."))}var SKBENEFIT={"26:0":"من قالها حين يصبح أجير من الجن حتى يمسى ومن قالها حين يمسى أجير من الجن حتى يصبح.","26:1":"من قالها حين يصبح وحين يمسى كفته من كل شىء (الإخلاص والمعوذتين).","26:4":"من قالها موقنا بها حين يمسى ومات من ليلته دخل الجنة وكذلك حين يصبح.","26:5":"من قالها أعتقه الله من النار.","26:6":"من قالها حين يصبح أدى شكر يومه.","26:8":"من قالها كفاه الله ما أهمه من أمر الدنيا والأخرة.","26:11":"لم يضره من الله شيء.","26:12":"من قالها حين يصبح وحين يمسى كان حقا على الله أن يرضيه يوم القيامة.","26:16":"حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ. لَمْ يَأْتِ أَحَدٌ يَوْمَ الْقِيَامَةِ بِأَفْضَلَ مِمَّا جَاءَ بِهِ إِلَّا أَحَدٌ قَالَ مِثْلَ مَا قَالَ أَوْ زَادَ عَلَيْهِ.","26:18":"من قالها 100 مرة في يوم كانت له عدل عشر رقاب، وكتبت له مئة حسنة، ومحيت عنه مئة سيئة، وكانت له حرزا من الشيطان في يومه ذلك حتى يمسي ولم يأتي أحد بأفضل مما جاء به إلا احد عمل أكثر من ذلك","27:0":"من قالها حين يصبح أجير من الجن حتى يمسى ومن قالها حين يمسى أجير من الجن حتى يصبح.","27:1":"من قالها حين يصبح وحين يمسى كفته من كل شىء (الإخلاص والمعوذتين).","27:4":"من قالها موقنا بها حين يمسى ومات من ليلته دخل الجنة وكذلك حين يصبح.","27:5":"من قالها أعتقه الله من النار.","27:6":"من قالها حين يمسى أدى شكر يومه.","27:8":"من قالها كفاه الله ما أهمه من أمر الدنيا والأخرة.","27:11":"لم يضره من الله شيء.","27:12":"من قالها حين يصبح وحين يمسى كان حقا على الله أن يرضيه يوم القيامة.","27:16":"حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ. لَمْ يَأْتِ أَحَدٌ يَوْمَ الْقِيَامَةِ بِأَفْضَلَ مِمَّا جَاءَ بِهِ إِلَّا أَحَدٌ قَالَ مِثْلَ مَا قَالَ أَوْ زَادَ عَلَيْهِ.","28:2":"من قرأ آيتين من آخر سورة البقرة في ليلة كفتاه.","26:22":"من صلى على حين يصبح وحين يمسى ادركته شفاعتى يوم القيامة.","27:20":"من صلى على حين يصبح وحين يمسى ادركته شفاعتى يوم القيامة."};function zp({chapter:e,progress:t,onTap:n,onClose:r}){let i=e.items.length,l=e.items.map((f,g)=>t.counts[or(e.id,g)]||0),o=e.items.filter((f,g)=>l[g]>=f.count).length,u=l.findIndex((f,g)=>f<e.items[g].count),[s,c]=(0,p.useState)(u<0?0:u),[h,v]=(0,p.useState)(!1),m=e.items[Math.min(s,i-1)],x=l[Math.min(s,i-1)]||0,k=Math.max(0,m.count-x),w=k===0,T=m.count?Math.min(1,x/m.count):1,d=m.text.length>700?"is-xlong":m.text.length>260?"is-long":"";(0,p.useEffect)(()=>{v(!1)},[s]);let a=()=>{w||(Hc(),n(s),k===1&&s+1<i&&window.setTimeout(()=>c(f=>f===s?s+1:f),560))};return p.default.createElement("div",{className:"sk-session"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:r,"aria-label":"\u0631\u062C\u0648\u0639"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("div",{className:"sk-meter",role:"presentation"},p.default.createElement("span",{style:{width:`${i?o/i*100:0}%`}})),p.default.createElement("button",{type:"button",className:"sk-star"+(window.__skFavHas(e.id,s)?" is-on":""),onClick:function(ev){window.__skFavToggle(e.id,s,ev.currentTarget)},"aria-label":"حفظ في المفضلة"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",fill:window.__skFavHas(e.id,s)?"currentColor":"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}))),p.default.createElement("span",{className:"sk-count"},W(o)," \u0645\u0646 ",W(i))),p.default.createElement("div",{className:"sk-stage"},p.default.createElement("div",{className:"sk-arch",onClick:a,role:"button",tabIndex:0,"aria-label":"\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651"},p.default.createElement("div",{className:"sk-arch-frame","aria-hidden":"true"}),p.default.createElement("div",{className:"sk-arch-body"},p.default.createElement("p",{className:"sk-dhikr-title"},e.title),p.default.createElement("p",{className:`sk-dhikr ${d}`},m.text),SKBENEFIT[e.id+":"+s]&&p.default.createElement("p",{className:"sk-dhikr-benefit"},"["+SKBENEFIT[e.id+":"+s]+"]"),h&&p.default.createElement("p",{className:"sk-dhikr-src"},m.ref||"\u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645")))),p.default.createElement("button",{type:"button",className:`sk-orb is-wird ${w?"is-done":""}`,onClick:a,style:{"--p":T},"aria-label":w?"\u062A\u0645\u0651":`\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651\u060C \u0628\u0627\u0642\u064A ${W(k)}`},p.default.createElement("span",{className:"sk-orb-pulse",key:x,"aria-hidden":"true"}),p.default.createElement("span",{className:"sk-orb-face"},p.default.createElement("span",{className:"sk-orb-num"},w?p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M5 13l4 4 10-11",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round"})):W(k)))),p.default.createElement("p",{className:"sk-orb-hint"},w?s+1<i?"\u062A\u0645\u0651\u060C \u0628\u0646\u0646\u062A\u0642\u0644 \u0644\u0644\u0630\u0643\u0631 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647":"\u062A\u0645\u0651 \u0627\u0644\u0648\u0631\u062F \u0643\u0644\u0647":x===0?`\u0627\u0636\u063A\u0637 \u0644\u0644\u0639\u062F\u0651 \xB7 ${W(m.count)} \u0645\u0631\u0629`:`\u0628\u0627\u0642\u064A ${W(k)} \u0645\u0646 ${W(m.count)}`),p.default.createElement("div",{className:"sk-actions"},p.default.createElement("button",{type:"button",className:"sk-link",disabled:s===0,onClick:()=>c(Math.max(0,s-1))},"\u0627\u0644\u0633\u0627\u0628\u0642"),p.default.createElement("button",{type:"button",className:"sk-link",onClick:()=>v(f=>!f),"aria-expanded":h},h?"\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u062A\u062E\u0631\u064A\u062C":"\u0627\u0644\u062A\u062E\u0631\u064A\u062C"),p.default.createElement("button",{type:"button",className:"sk-link",disabled:s===i-1,onClick:()=>c(Math.min(i-1,s+1))},"\u0627\u0644\u062A\u0627\u0644\u064A")))}function Pp({value:e,onChange:t,onClose:n}){let[r,i]=(0,p.useState)(""),[l,o]=(0,p.useState)(!1),u=e.target>0?Math.max(0,e.target-e.count):0,s=()=>{Hc();let c=e.count+1;e.target>0&&c>=e.target?t({...e,count:0,rounds:e.rounds+1}):t({...e,count:c})};return p.default.createElement("div",{className:"sk-tasbeeh"},p.default.createElement("div",{className:"sk-top"},p.default.createElement("button",{type:"button",className:"sk-x",onClick:n,"aria-label":"\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0645\u0633\u0628\u062D\u0629"},p.default.createElement("svg",{viewBox:"0 0 24 24","aria-hidden":"true",focusable:"false"},p.default.createElement("path",{d:"M6 6l12 12M18 6L6 18",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round"}))),p.default.createElement("span",{className:"sk-tasbeeh-label"},"\u0627\u0644\u0645\u0633\u0628\u062D\u0629"),p.default.createElement("span",{className:"sk-count"},W(e.rounds)," \u062F\u0648\u0631\u0629")),p.default.createElement("p",{className:"sk-tasbeeh-text"},e.text),p.default.createElement("button",{type:"button",className:"sk-orb is-big",onClick:s,"aria-label":"\u0639\u062F\u0651"},p.default.createElement("span",{className:"sk-orb-face"},p.default.createElement("span",{className:"sk-orb-num"},W(e.count)))),p.default.createElement("p",{className:"sk-orb-cap"},e.target>0?`\u0641\u0627\u0636\u0644 ${W(u)} \u0644\u0644\u062F\u0648\u0631\u0629`:"\u0628\u0644\u0627 \u062D\u062F"),p.default.createElement("div",{className:"sk-chips"},Rc.map(c=>p.default.createElement("button",{key:c,type:"button",className:`sk-chip ${e.text===c?"is-on":""}`,onClick:()=>t({...e,text:c})},c))),p.default.createElement("label",{className:"sk-field"},p.default.createElement("span",{className:"sk-field-label"},"\u0623\u0648 \u0630\u0643\u0631 \u0645\u0646 \u0639\u0646\u062F\u0643"),p.default.createElement("input",{value:r,onChange:c=>i(c.target.value),onKeyDown:c=>{c.key==="Enter"&&r.trim()&&t({...e,text:r.trim()})},placeholder:"\u0627\u0643\u062A\u0628 \u0630\u0643\u0631\u0643 \u0647\u0646\u0627\u2026"})),p.default.createElement("div",{className:"sk-targets"},[33,99,100,0].map(c=>p.default.createElement("button",{key:c,type:"button",className:`sk-chip is-small ${e.target===c?"is-on":""}`,onClick:()=>t({...e,target:c,count:0})},c===0?"\u0628\u0644\u0627 \u062D\u062F":W(c)))),p.default.createElement("button",{type:"button",className:"sk-link is-center",onClick:()=>{if(!l){o(!0),window.setTimeout(()=>o(!1),3e3);return}o(!1),t({...e,count:0,rounds:0})}},l?"\u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u0644\u062A\u0635\u0641\u064A\u0631":"\u0635\u0641\u0651\u0631"))}var Tp="v22",Qc=typeof location!="undefined"?new URLSearchParams(location.search):new URLSearchParams,qo=Qc.get("screen")||"home",bo=Number(Qc.get("chapter")),eu=Number.isFinite(bo)&&bo>=0?bo:26,tu=(e,t)=>{if(e==="home")return location.pathname;let n=new URLSearchParams({screen:e});return e==="chapter"&&n.set("chapter",String(t)),`${location.pathname}?${n.toString()}`},nu=e=>{if(!e||typeof e!="object")return null;let t=e;return t.screen!=="home"&&t.screen!=="list"&&t.screen!=="chapter"&&t.screen!=="tasbeeh"?null:{screen:t.screen,chapter:typeof t.chapter=="number"?t.chapter:26,depth:typeof t.depth=="number"?t.depth:0}};function Kc(){let[e,t]=(0,p.useState)(wp()),[n,r]=(0,p.useState)(qo),[i,l]=(0,p.useState)(eu),o=(a,f)=>{var C,N;let g=f!=null?f:i,E=((N=(C=nu(history.state))==null?void 0:C.depth)!=null?N:0)+1;try{history.pushState({screen:a,chapter:g,depth:E},"",tu(a,g))}catch{}r(a),f!==void 0&&l(f)},u=()=>{var a,f;if(((f=(a=nu(history.state))==null?void 0:a.depth)!=null?f:0)>0){history.back();return}try{history.replaceState({screen:"home",chapter:i,depth:0},"",tu("home",i))}catch{}r("home")};(0,p.useEffect)(()=>{try{history.replaceState({screen:qo,chapter:eu,depth:0},"",tu(qo,eu))}catch{}let a=f=>{let g=nu(f.state);if(!g){r("home");return}r(g.screen),l(g.chapter)};return window.addEventListener("popstate",a),()=>window.removeEventListener("popstate",a)},[]);let[s,c]=Jo("sakina.progress.v3",Wc()),[h,v]=Jo("sakina.streak.v3",{last:"",days:0}),[m,x]=Jo("sakina.tasbeeh.v3",{text:"\u0633\u0628\u062D\u0627\u0646 \u0627\u0644\u0644\u0647",target:33,count:0,rounds:0}),k=(0,p.useMemo)(()=>s.date===iu()?s:Wc(),[s]),w=()=>{let a=iu();if(h.last===a)return;let f=new Date;f.setDate(f.getDate()-1);let g=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;v({last:a,days:h.last===g?h.days+1:1})},T=(a,f)=>{let g=$e.find(P=>P.id===a);if(!g)return;let E=g.items[f],C=or(a,f),N=k.counts[C]||0;if(N>=E.count)return;let _={...k.counts,[C]:N+1};c({date:k.date,counts:_}),g.items.every((P,Oe)=>(_[or(a,Oe)]||0)>=P.count)&&(a===26||a===27)&&w()},d=$e.find(a=>a.id===i)||$e[0];return p.default.createElement($c,{lang:"ar",dir:"rtl"},p.default.createElement("div",{className:"sk-app","data-period":e,"data-screen":n,"data-build":Tp},p.default.createElement("div",{className:"sk-sky","aria-hidden":"true"},p.default.createElement("span",{className:"sk-sky-glow"}),p.default.createElement("span",{className:"sk-sky-grain"})),p.default.createElement("div",{className:"sk-wrap"},n==="home"&&p.default.createElement(Np,{onNav:o,period:e,progress:k,streak:h,onWird:()=>o("chapter",e==="morning"?26:27),onChapters:()=>o("list"),onTasbeeh:()=>o("tasbeeh"),onSwitch:()=>t(a=>a==="morning"?"evening":"morning")}),n==="list"&&p.default.createElement(_p,{progress:k,onOpen:a=>o("chapter",a),onClose:u}),n==="chapter"&&p.default.createElement(zp,{chapter:d,progress:k,onTap:a=>T(d.id,a),onClose:u}),n==="tasbeeh"&&p.default.createElement(Pp,{value:m,onChange:x,onClose:u})),p.default.createElement("p",{className:"sk-signoff"},"\u0644\u0627 \u062A\u0646\u0633\u0648\u0627 \u0623\u062E\u0627\u0643\u0645 \u0633\u0627\u0645\u0631 \u0639\u0644\u0627\u0621\u0627\u0644\u062F\u064A\u0646 \u0645\u0646 \u0635\u0627\u0644\u062D \u062F\u0639\u0627\u0626\u0643\u0645")))}var Lp=(0,Xc.createRoot)(document.getElementById("root"));Lp.render(Yc.default.createElement(Kc,null));if(location.protocol.startsWith("http")&&"serviceWorker"in navigator){let e=!1;navigator.serviceWorker.addEventListener("controllerchange",()=>{try{if(sessionStorage.getItem("sk.swreload"))return;sessionStorage.setItem("sk.swreload","1")}catch(x){}e||(e=!0,window.location.reload())});let t=async()=>{try{let n=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}),r=()=>{n.update().catch(()=>{})};r(),window.setTimeout(r,2500),window.setInterval(r,900*1e3),window.addEventListener("focus",r),document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&r()})}catch{}};document.readyState==="complete"?t():window.addEventListener("load",t)}if(window.location.hash.includes("selftest")){let e=n=>new Promise(r=>window.setTimeout(r,n)),t=n=>Array.from(document.querySelectorAll("button")).find(r=>(r.textContent||"").trim()===n);(async()=>{var i,l,o,u,s,c,h,v,m,x,k,w,T;let n={};await e(400),n.homeTitle=(i=document.querySelector(".sk-title"))==null?void 0:i.textContent,(l=t("\u0627\u0628\u062F\u0623 \u0627\u0644\u0648\u0631\u062F"))==null||l.click(),await e(400),n.sessionTitle=(o=document.querySelector(".sk-dhikr-title"))==null?void 0:o.textContent,(u=document.querySelector(".sk-orb"))==null||u.click(),await e(1600),n.afterTap=(s=document.querySelector(".sk-count"))==null?void 0:s.textContent,n.nextTitle=(c=document.querySelector(".sk-dhikr-title"))==null?void 0:c.textContent,(h=document.querySelector(".sk-x"))==null||h.click(),await e(400),n.ringAfter=(v=document.querySelector(".sk-ring-num"))==null?void 0:v.textContent,(m=t("\u0627\u0644\u0645\u0633\u0628\u062D\u0629"))==null||m.click(),await e(400);let r=()=>document.querySelector(".sk-orb.is-big");(x=r())==null||x.click(),await e(120),(k=r())==null||k.click(),await e(120),(w=r())==null||w.click(),await e(300),n.tasbeehCount=(T=document.querySelector(".sk-orb.is-big .sk-orb-num"))==null?void 0:T.textContent,n.dhikrCount=document.querySelectorAll(".sk-dhikr").length,n.resourcesLoaded=performance.getEntriesByType("resource").length,n.onLine=navigator.onLine,document.body.dataset.selftest=JSON.stringify(n)})()}})();
 /*! Bundled license information:
 
 react/cjs/react.production.min.js:
