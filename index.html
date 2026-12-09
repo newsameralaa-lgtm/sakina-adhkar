@@ -4741,18 +4741,44 @@ function nextPrayer(t) {
     var app = document.querySelector('.sk-app[data-screen]');
     return app ? app.getAttribute('data-screen') : null;
   }
+  /* F-26: لو النظام رفض قفل الشاشة، ما نفضلش نطلب كل ٧٠٠ مللي للأبد.
+     انتظار متزايد (٢، ٤، ٨، ١٦، ٣٢ ثانية)، وبعد ٥ محاولات بنوقف وبنقول للمستخدم مرة واحدة. */
+  var wakeFails = 0, wakeNextTry = 0, wakeTold = false;
+  function wakeSay(msg) {
+    try {
+      skAnnounce(msg);
+      var t = el('div', 'sk-rec-toast', msg);
+      t.setAttribute('role', 'alert');
+      document.body.appendChild(t);
+      window.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4000);
+    } catch (e) { if (window.console) console.warn('wake notice failed', e); }
+  }
   function wakeOn() {
     if (!navigator.wakeLock || !navigator.wakeLock.request) return;
     wakeWant = true;
     if (wakeLock || wakePending) return;
+    if (wakeFails >= 5) return;
+    var now = Date.now();
+    if (now < wakeNextTry) return;
     wakePending = true;
     navigator.wakeLock.request('screen').then(function (s) {
       wakePending = false;
+      wakeFails = 0;
+      wakeNextTry = 0;
       /* لو اتقفل في نفس اللحظة اللي الطلب فيها شغّال، ما نسيبهاش معلّقة */
-      if (!wakeWant) { try { s.release(); } catch (e) {} return; }
+      if (!wakeWant) { try { s.release(); } catch (e) { if (window.console) console.warn('wake release failed', e); } return; }
       wakeLock = s;
       s.addEventListener('release', function () { if (wakeLock === s) wakeLock = null; });
-    }).catch(function () { wakePending = false; });
+    }).catch(function (err) {
+      wakePending = false;
+      wakeFails++;
+      wakeNextTry = Date.now() + Math.min(60000, 2000 * Math.pow(2, wakeFails - 1));
+      if (window.console && wakeFails === 1) console.warn('wakeLock refused', err && err.name);
+      if (wakeFails >= 5 && !wakeTold) {
+        wakeTold = true;
+        wakeSay('مش قادر يمنع إطفاء الشاشة على الجهاز ده. التطبيق شغال عادي، بس الشاشة ممكن تقفل لوحدها.');
+      }
+    });
   }
   function wakeOff() {
     wakeWant = false;
@@ -4766,7 +4792,7 @@ function nextPrayer(t) {
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') wakeOff();
-    else wakeSync();
+    else { wakeFails = 0; wakeNextTry = 0; wakeSync(); }
   });
 
   var LAST_KEY = 'sakina.last.chapter.v1';
