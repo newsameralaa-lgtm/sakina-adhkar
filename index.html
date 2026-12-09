@@ -870,6 +870,21 @@ html[data-skfs="small"] .sk-arch-body .sk-dhikr-benefit{font-size:11.5px}
  .sk-app[data-screen="chapter"] .sk-signoff{font-size:10px}
 }
 </style>
+<style id="sk-hairline">
+/* حلّ الحواف على DPR غير صحيح: الحدّ الرفيع بيتـرسم بعرض عدد صحيح من بكسل
+   الجهاز عن طريق ظل داخلي، فيبقى متساوي على الجهات الأربع والزوايا تتقابل نضيف. */
+:root{--sk-hair:1px;--sk-hair-on:0}
+.skx-row,.skx-card,.sk-now-card,.sk-chapter,.sk-prayer-pill,.sk-chip,.skx-tp-t,.skx-tp-a{border-color:transparent!important;box-shadow:inset 0 0 0 var(--sk-hair) var(--line)!important}
+.skx-card{box-shadow:0 6px 18px #8c6c3c0f,inset 0 0 0 var(--sk-hair) var(--line)!important}
+.skx-row.is-next{border-color:transparent!important;box-shadow:inset 0 0 0 var(--sk-hair) #b8893c8c!important}
+</style>
+<script id="sk-hair-init">
+(function(){function u(){var d=window.devicePixelRatio||1;var dev=Math.round(d);var w=dev/d;
+var whole=Math.abs(w-1)<0.001;
+document.documentElement.style.setProperty('--sk-hair',(Math.round(w*10000)/10000)+'px');
+document.documentElement.setAttribute('data-sk-hair',whole?'1':'f');}
+u();window.addEventListener('resize',u);window.addEventListener('orientationchange',u);})();
+</script>
 </head>
 <body><div id="root"></div>
 <script>
