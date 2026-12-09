@@ -1084,8 +1084,11 @@ html[data-skdark="1"] .skx-state{border-color:transparent;box-shadow:inset 0 0 0
     'sakina.last.chapter.v1': 'number',
     'sakina.salat.v1': 'object',
     'sakina.rem.v1': 'object',
-    'sakina.rem.fired.v1': 'object'
+    'sakina.rem.fired.v1': 'object',
+    'sakina.journal.v1': 'array'
   };
+  /* مفاتيح جديدة: نسخة قديمة مفيهاش المفتاح ده متمسحش بيانات المستخدم الحالية */
+  var KEEP_IF_MISSING = { 'sakina.journal.v1': 1 };
   function typeOf(v) { if (Array.isArray(v)) return 'array'; if (v === null) return 'null'; return typeof v; }
   function shapeOk(v, depth) {
     if (depth > 5) return false;
@@ -4039,6 +4042,67 @@ function nextPrayer(t) {
     return box;
   }
 
+  /* ---------------- دفتر التأملات (آيات محفوظة محليًا) ---------------- */
+  var JRN = 'sakina.journal.v1';
+  function jrGet() { var a = lsGet(JRN, null); return Array.isArray(a) ? a : []; }
+  function jrHas(sn, an) {
+    return jrGet().some(function (x) { return x && x.s === sn && x.a === an; });
+  }
+  function jrToggle(sn, name, an, text) {
+    var a = jrGet(), i = -1;
+    for (var k = 0; k < a.length; k++) if (a[k] && a[k].s === sn && a[k].a === an) { i = k; break; }
+    if (i > -1) { a.splice(i, 1); lsSet(JRN, a); return false; }
+    a.unshift({ s: sn, n: String(name || ''), a: an, t: String(text || '').slice(0, 1200), at: new Date().toISOString() });
+    while (a.length > 300) a.pop();
+    lsSet(JRN, a);
+    return true;
+  }
+  function journalSheet() {
+    var dk = themeIsDark();
+    var wrap = el('div', 'sk-taf-sheet');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:237;background:rgba(20,16,10,.45);display:flex;align-items:flex-end;justify-content:center';
+    var card = el('div');
+    card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(104px + env(safe-area-inset-bottom));'
+      + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
+      + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
+    var ttl = el('p', 'skx-card-title', 'دفتر التأملات');
+    ttl.style.color = dk ? '#dcae62' : '#b8893c';
+    card.appendChild(ttl);
+    var list = jrGet();
+    if (!list.length) {
+      var em = el('p', 'skx-taf-gap', 'مفيش آيات محفوظة. من تفسير أي آية اضغط «حفظ في دفتر التأملات».');
+      em.style.cssText = 'font-size:13px;line-height:1.9;color:' + (dk ? '#a99b88' : '#8a7c69');
+      card.appendChild(em);
+    } else {
+      list.forEach(function (it) {
+        var row = el('div', 'sk-jr-row');
+        row.style.cssText = 'padding:10px 0;border-bottom:1px solid ' + (dk ? 'rgba(220,174,98,.16)' : 'rgba(184,137,60,.14)');
+        var h = el('p', 'sk-jr-t', 'سورة ' + (it.n || '') + ' — آية ' + ar(it.a));
+        h.style.cssText = 'margin:0 0 4px;font-size:13px;font-weight:700;color:' + (dk ? '#dcae62' : '#b8893c');
+        var t = el('p', 'sk-jr-x', it.t || '');
+        t.style.cssText = 'margin:0 0 6px;font-size:14px;line-height:1.9;max-height:9em;overflow:auto';
+        var open = el('button', null, 'افتح التفسير');
+        open.type = 'button';
+        open.style.cssText = 'padding:6px 12px;border-radius:999px;font-family:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (dk ? 'rgba(220,174,98,.30)' : 'rgba(184,137,60,.30)') + ';background:transparent;color:' + (dk ? '#f4ecdf' : '#7b6b58');
+        open.addEventListener('click', function () { wrap.remove(); tafsirOpen(it.s, it.n, it.a, it.t); });
+        var del = el('button', null, 'حذف');
+        del.type = 'button';
+        del.style.cssText = open.style.cssText;
+        del.addEventListener('click', function () { jrToggle(it.s, it.n, it.a, it.t); wrap.remove(); journalSheet(); });
+        row.appendChild(h); row.appendChild(t); row.appendChild(open); row.appendChild(del);
+        card.appendChild(row);
+      });
+    }
+    var close = el('button', 'sk-primary', 'إغلاق');
+    close.type = 'button';
+    close.style.cssText = 'margin-top:12px;width:100%';
+    close.addEventListener('click', function () { wrap.remove(); });
+    card.appendChild(close);
+    wrap.appendChild(card);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    document.body.appendChild(wrap);
+  }
+
   /* ---------------- التفسير الميسر ---------------- */
   var TAF = {};
   function tafsirLoad(n) {
@@ -4055,18 +4119,38 @@ function nextPrayer(t) {
     card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(104px + env(safe-area-inset-bottom));'
       + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
       + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
-    var ttl = el('p', 'skx-card-title', 'التفسير الميسر • سورة ' + surahName + ' — آية ' + ar(ayahN));
+    var ttl = el('p', 'skx-card-title', 'فهم الآية • سورة ' + surahName + ' — آية ' + ar(ayahN));
     ttl.style.color = dk ? '#dcae62' : '#b8893c';
     card.appendChild(ttl);
-    var srcNote = el('p', 'skx-src', 'النص من التفسير الميسر بصيغة معدّلة تعديلًا طفيفًا (اختصار أو توضيح)، مش نسخة حرفية.');
+    var lbl = function (t) {
+      var q = el('p', 'skx-taf-lbl', t);
+      q.style.cssText = 'margin:12px 0 4px;font-size:11.5px;font-weight:700;color:' + (dk ? '#dcae62' : '#b8893c');
+      return q;
+    };
+    var gap = function (t) {
+      var q = el('p', 'skx-taf-gap', t);
+      q.style.cssText = 'margin:0 0 4px;font-size:12.5px;line-height:1.9;color:' + (dk ? '#a99b88' : '#8a7c69');
+      return q;
+    };
+    /* ١) نص الآية كما هو من المصحف — مش بنعيد كتابته ولا نعدّله */
+    card.appendChild(lbl('نص الآية'));
+    var ay = el('p', 'skx-qtext', ayahText);
+    ay.style.cssText = 'max-height:20vh;overflow:auto;margin:0 0 4px;font-size:17px;line-height:1.9;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    card.appendChild(ay);
+    /* ٢) التفسير: مصدره وهويته مكتوبين، والنص من الملف المحفوظ */
+    card.appendChild(lbl('التفسير الميسر'));
+    var srcNote = el('p', 'skx-src', 'المصدر: التفسير الميسر. النص بصيغة معدّلة تعديلًا طفيفًا (اختصار أو توضيح)، مش نسخة حرفية.');
     srcNote.style.color = dk ? '#c9bcaa' : '#6f6250';
     card.appendChild(srcNote);
-    var ay = el('p', 'skx-qtext', ayahText);
-    ay.style.cssText = 'max-height:20vh;overflow:auto;margin:0 0 12px;font-size:17px;line-height:1.9;color:' + (dk ? '#f4ecdf' : '#2f2a24');
-    card.appendChild(ay);
     var body = el('p', 'skx-taf-text', 'بنجهّز التفسير…');
-    body.style.cssText = 'margin:0 0 12px;font-size:14.5px;line-height:2;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    body.style.cssText = 'margin:6px 0 4px;font-size:14.5px;line-height:2;color:' + (dk ? '#f4ecdf' : '#2f2a24');
     card.appendChild(body);
+    /* ٣) و٤) معاني الكلمات والروابط الموضوعية: مكانهم ظاهر وفاضي لحد ما المصدر
+       المعتمد يبقى موجود — مش بنكتب معاني ولا روابط من عندنا. */
+    card.appendChild(lbl('معاني الكلمات'));
+    card.appendChild(gap('لسه مفيش مصدر معتمد لمعاني الكلمات في التطبيق. السطر ده هيفضل فاضي لحد ما المصدر يتراجع ويتضاف.'));
+    card.appendChild(lbl('روابط موضوعية'));
+    card.appendChild(gap('الروابط الموضوعية محتاجة محرر مؤهل ومصدر معتمد، ولسه مش موجودة.'));
     var row = el('div');
     row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
     var ghost = function (label) {
@@ -4081,6 +4165,19 @@ function nextPrayer(t) {
     var play = ghost('تلاوة الآية');
     play.addEventListener('click', function () { recPlayList([{ s: surahN, a: ayahN }], 0); });
     row.appendChild(play);
+    var saveBtn = ghost('حفظ في دفتر التأملات');
+    var paintSave = function () {
+      var has = jrHas(surahN, ayahN);
+      saveBtn.textContent = has ? 'محفوظة في دفتر التأملات ✓' : 'حفظ في دفتر التأملات';
+      saveBtn.setAttribute('aria-pressed', has ? 'true' : 'false');
+    };
+    saveBtn.addEventListener('click', function () {
+      var on = jrToggle(surahN, surahName, ayahN, ayahText);
+      paintSave();
+      toast(on ? 'اتحفظت في دفتر التأملات' : 'اتشالت من دفتر التأملات');
+    });
+    paintSave();
+    row.appendChild(saveBtn);
     var share = el('button', 'sk-primary', 'مشاركة التفسير');
     share.type = 'button';
     share.style.flex = '1 1 140px';
@@ -4094,6 +4191,9 @@ function nextPrayer(t) {
     close.setAttribute('aria-label', 'إغلاق');
     close.addEventListener('click', function () { wrap.remove(); });
     row.appendChild(share);
+    var jrBtn = ghost('دفتر التأملات (' + ar(jrGet().length) + ')');
+    jrBtn.addEventListener('click', function () { journalSheet(); });
+    row.appendChild(jrBtn);
     row.appendChild(close);
     card.appendChild(row);
     wrap.appendChild(card);
