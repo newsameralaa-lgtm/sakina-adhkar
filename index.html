@@ -839,6 +839,36 @@ html[data-skdark="1"] .skx-fast-s{color:#c9b79b}
 html[data-skdark="1"] .skx-state{background:#221d18;border-color:rgba(220,174,98,.28);color:#c9b79b}
 html[data-skdark="1"] .skx-states-k{color:#dcae62}
 
+
+/* ===== شاشة الأذكار: محراب أكبر + سطر الفضل ظاهر كامل + ضبط مقاس النص ===== */
+.sk-app[data-screen="chapter"]{box-sizing:border-box;height:100vh;height:100dvh;min-height:0;max-height:100vh;max-height:100dvh;padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}
+.sk-app[data-screen="chapter"]>.sk-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:auto;max-height:none;padding-bottom:0;overflow:hidden}
+.sk-app[data-screen="chapter"] .sk-session{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:hidden}
+.sk-app[data-screen="chapter"] .sk-arch{padding:22px 18px 14px;border-radius:200px 200px 24px 24px}
+.sk-app[data-screen="chapter"] .sk-arch-body{flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;padding:10px 2px 6px;display:flex;flex-direction:column;justify-content:flex-start;-webkit-mask-image:none;mask-image:none}
+.sk-app[data-screen="chapter"] .sk-arch-body>:first-child{margin-top:0}
+.sk-app[data-screen="chapter"] .sk-arch-body>:last-child{margin-bottom:0}
+.sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-title{flex:0 0 auto;margin-bottom:8px}
+.sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr{flex:0 1 auto;min-height:0;overflow:hidden;margin-top:auto;margin-bottom:auto}
+.sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-src{flex:0 0 auto}
+.sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-benefit{flex:0 0 auto;margin:12px 0 0;padding-top:9px;border-top:1px solid rgba(184,137,60,.2);font-size:12.5px;line-height:1.8;text-align:center;color:var(--ink-3)}
+html[data-skfs="large"] .sk-arch-body .sk-dhikr-benefit{font-size:14px}
+html[data-skfs="small"] .sk-arch-body .sk-dhikr-benefit{font-size:11.5px}
+.sk-app[data-screen="chapter"] .sk-orb.is-wird{width:126px;height:126px;margin:6px 0 0}
+.sk-app[data-screen="chapter"] .sk-orb.is-wird .sk-orb-face{inset:7px}
+.sk-app[data-screen="chapter"] .sk-orb.is-wird .sk-orb-num{font-size:46px}
+.sk-app[data-screen="chapter"] .sk-actions{margin-top:2px}
+.sk-app[data-screen="chapter"] .sk-signoff{margin-top:2px}
+@media (max-height:720px){
+ .sk-app[data-screen="chapter"] .sk-arch{padding:14px 14px 10px}
+ .sk-app[data-screen="chapter"] .sk-arch-body{padding:6px 2px 4px}
+ .sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-title{font-size:11px;margin-bottom:5px}
+ .sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-benefit{font-size:11.5px;line-height:1.7;margin-top:8px;padding-top:6px}
+ .sk-app[data-screen="chapter"] .sk-orb.is-wird{width:104px;height:104px;margin:4px 0 0}
+ .sk-app[data-screen="chapter"] .sk-orb.is-wird .sk-orb-num{font-size:38px}
+ .sk-app[data-screen="chapter"] .sk-actions{font-size:12px}
+ .sk-app[data-screen="chapter"] .sk-signoff{font-size:10px}
+}
 </style>
 </head>
 <body><div id="root"></div>
@@ -6253,6 +6283,66 @@ react-dom/cjs/react-dom.production.min.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
+</script>
+<script id="sk-fit-dhikr">
+/* محراب الأذكار: النص بيتظبّط على المساحة المتاحة جوه القوس، بحيث الذكر + سطر
+   الفضل يبانوا كاملين من غير سكرول. الأذكار القصيرة تفضل على مقاسها، والطويلة
+   تنزل بالتدريج لحد ما تدخل، مع الحفاظ على إن مقاس "كبير" أكبر من المقاس
+   الافتراضي بنفس النسبة. */
+(function () {
+  var pend = 0, lastKey = '', lastPx = 0, FLOOR = 12;
+  function baseFor(mode) {
+    var html = document.documentElement, d = document.querySelector('.sk-arch-body .sk-dhikr');
+    if (!d) return 0;
+    var prev = html.getAttribute('data-skfs');
+    if (prev !== mode) html.setAttribute('data-skfs', mode);
+    d.style.fontSize = '';
+    var px = parseFloat(getComputedStyle(d).fontSize) || 26;
+    if (prev !== mode) { if (prev === null) html.removeAttribute('data-skfs'); else html.setAttribute('data-skfs', prev); }
+    return px;
+  }
+  function fit() {
+    var app = document.querySelector('.sk-app');
+    if (!app || app.getAttribute('data-screen') !== 'chapter') return;
+    var body = app.querySelector('.sk-arch-body');
+    if (!body) return;
+    var d = body.querySelector('.sk-dhikr');
+    if (!d) return;
+    var ben = body.querySelector('.sk-dhikr-benefit');
+    var mode = document.documentElement.getAttribute('data-skfs') || 'medium';
+    var key = [d.textContent.length, body.clientHeight, mode, d.className, ben ? ben.textContent.length : 0].join('|');
+    if (key === lastKey && lastPx) { if (d.style.fontSize !== lastPx + 'px') d.style.fontSize = lastPx + 'px'; return; }
+    var largeBase = Math.round(baseFor('large'));
+    var curBase = Math.round(baseFor(mode));
+    if (!largeBase || !curBase) return;
+    function over() {
+      if (d.scrollHeight > d.clientHeight + 1) return true;
+      if (ben) {
+        var br = body.getBoundingClientRect(), nr = ben.getBoundingClientRect();
+        if (nr.bottom > br.bottom + 1 || nr.top < br.top - 1) return true;
+      }
+      return false;
+    }
+    var pxL = largeBase, guard = 0;
+    d.style.fontSize = pxL + 'px';
+    while (pxL > FLOOR && over() && guard++ < 60) { pxL -= 1; d.style.fontSize = pxL + 'px'; }
+    var px = mode === 'large' ? pxL : Math.min(curBase, Math.round(pxL * curBase / largeBase));
+    if (px < FLOOR) px = FLOOR;
+    d.style.fontSize = px + 'px';
+    lastKey = key; lastPx = px;
+    d.setAttribute('data-skfit', px + '/' + curBase + ' L' + pxL);
+  }
+  function queue() { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; try { fit(); } catch (e) {} }); }
+  function hook() {
+    var app = document.querySelector('.sk-app');
+    if (!app) { setTimeout(hook, 400); return; }
+    new MutationObserver(queue).observe(app, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('orientationchange', queue);
+    queue();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
 </script>
 </body>
 </html>
