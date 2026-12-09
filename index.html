@@ -2821,7 +2821,8 @@ function nextPrayer(t) {
     for (var j = 0; j < hit.length; j++) hit[j].classList.add('is-rec');
   }
   function recShow(it) {
-    recBar().classList.add('is-on');
+    /* F-05: الشريط مالوش لازمة بره المصحف */
+    if (curScreen() === 'mushaf') recBar().classList.add('is-on');
     if (!REC.busy) REC.lbl.textContent = recT().surah + ' ' + recName(it.s) + ' — آية ' + ar(it.a);
     recIcon(false);
   }
@@ -5870,11 +5871,24 @@ function nextPrayer(t) {
   }
 
   /* ---------------- مراقبة الشاشات ---------------- */
+  var LAST_SCREEN = null;
   function watchScreens() {
     veilGuard();
     paintOrbNum();
     var app = document.querySelector('.sk-app[data-screen]');
     var scr = app ? app.getAttribute('data-screen') : null;
+    if (scr !== LAST_SCREEN) {
+      LAST_SCREEN = scr;
+      /* F-04: سطر الصلاة القادمة بيترسم فاضي مع كل mount للرئيسية، فبنعيد حسابه أول ما نرجع ليها */
+      if (scr === 'home') { try { paintNextPrayer(); } catch (e) { if (window.console) console.warn('next prayer paint failed', e); } }
+      /* F-05: شريط التلاوة ثابت فوق كل الشاشات — يظهر بس في المصحف */
+      try {
+        if (REC.bar) {
+          if (scr === 'mushaf' && REC.list.length) REC.bar.classList.add('is-on');
+          else REC.bar.classList.remove('is-on');
+        }
+      } catch (e) { if (window.console) console.warn('rec bar sync failed', e); }
+    }
     /* دفاعي: ما يفضلش الرئيسية مرسومة تحت أي شاشة تانية */
     var homes = document.querySelectorAll('.sk-home');
     for (var hi = 0; hi < homes.length; hi++) {
