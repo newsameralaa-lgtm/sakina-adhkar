@@ -1160,7 +1160,54 @@ html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* F-10: لو المساحة اتملت بنقلّم أقدم السجلات ونحاول تاني، ولو فشل برضه بنقول للمستخدم
+     بدل ما نبلع الخطأ في صمت. */
+  function lsPruneOldest() {
+    var pruned = 0;
+    var w = lsGet(WLOG, null);
+    if (w && typeof w === 'object') {
+      var keys = Object.keys(w).sort();
+      while (keys.length > 30) { delete w[keys.shift()]; pruned++; }
+      if (pruned) { try { localStorage.setItem(WLOG, JSON.stringify(w)); } catch (e) { if (window.console) console.warn('wird log prune failed', e); } }
+    }
+    var hst = lsGet('sakina.tas.hist.v1', null);
+    if (hst && typeof hst === 'object') {
+      var hk = Object.keys(hst).sort();
+      while (hk.length > 90) { delete hst[hk.shift()]; pruned++; }
+      if (pruned) { try { localStorage.setItem('sakina.tas.hist.v1', JSON.stringify(hst)); } catch (e) { if (window.console) console.warn('tasbeeh history prune failed', e); } }
+    }
+    var rf = lsGet('sakina.rem.fired.v1', null);
+    if (rf && typeof rf === 'object') {
+      var rk = Object.keys(rf).sort();
+      while (rk.length > 60) { delete rf[rk.shift()]; pruned++; }
+      if (pruned) { try { localStorage.setItem('sakina.rem.fired.v1', JSON.stringify(rf)); } catch (e) { if (window.console) console.warn('reminders prune failed', e); } }
+    }
+    return pruned;
+  }
+  var QUOTA_TOLD = false;
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) {
+      var full = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+      if (window.console) console.warn('storage write failed', k, e && e.name);
+      if (!full) return false;
+      /* مساحة مليانة: نقلّم أقدم السجلات ونحاول تاني */
+      if (lsPruneOldest()) {
+        try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e2) { if (window.console) console.warn('storage write failed after prune', k, e2 && e2.name); }
+      }
+      if (!QUOTA_TOLD) {
+        QUOTA_TOLD = true;
+        try {
+          skAnnounce('مساحة التخزين على الجهاز قربت تخلص. التطبيق شغال، بس ممكن ما يقدرش يحفظ تقدّم جديد.');
+          var t = el('div', 'sk-rec-toast', 'مساحة التخزين قربت تخلص — التطبيق شغال بس الحفظ ممكن يتوقف');
+          t.setAttribute('role', 'alert');
+          document.body.appendChild(t);
+          window.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 5000);
+        } catch (e3) { if (window.console) console.warn('quota notice failed', e3); }
+      }
+      return false;
+    }
+  }
   function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -4640,7 +4687,13 @@ function nextPrayer(t) {
 
   /* ---------------- إحصاء آخر ٧ أيام ---------------- */
   function histGet() { var d = lsGet('sakina.tas.hist.v1', {}); return (d && typeof d === 'object') ? d : {}; }
-  function histBump() { var h = histGet(); var k = todayKey(); h[k] = (h[k] || 0) + 1; lsSet('sakina.tas.hist.v1', h); }
+  function histBump() {
+    var h = histGet(); var k = todayKey(); h[k] = (h[k] || 0) + 1;
+    /* F-27: آخر ١٨٠ يوم تكفي للرسم، وأكتر منها بيكبّر التخزين بلا فايدة */
+    var ks = Object.keys(h).sort();
+    while (ks.length > 180) delete h[ks.shift()];
+    lsSet('sakina.tas.hist.v1', h);
+  }
 
   /* ---------------- إضافات: بحث شامل، سلسلة الورد، نسخة احتياطية، شاشة ما تنطفئش ---------------- */
   function screenSearch() {
@@ -4720,6 +4773,9 @@ function nextPrayer(t) {
     var d = wlogGet(), k = todayKey();
     d[k] = d[k] || [];
     if (d[k].indexOf(title) === -1) d[k].push(title);
+    /* F-27: السجل بيكبر كل يوم — بنسيب آخر ٤٠٠ يوم بس (كافي للسلسلة والإحصاء) */
+    var ks = Object.keys(d).sort();
+    while (ks.length > 400) delete d[ks.shift()];
     lsSet(WLOG, d);
   }
   function wlogStreak() {
