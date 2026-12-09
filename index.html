@@ -2701,7 +2701,7 @@ function nextPrayer(t) {
         var txt = at[s + ':' + a] || '';
         if (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs[a - 1]) txt = X.quran[s - 1].ayahs[a - 1];
         vib(12);
-        tafsirOpen(s, ch ? ch.name : '', a, txt + ' \uFDFC' + ar(a) + '\uFDFD');
+        tafsirOpen(s, ch ? ch.name : '', a, txt + ' ﴿' + ar(a) + '﴾');
       }, 470);
     });
     sp.addEventListener('pointerup', cancel);
@@ -4135,7 +4135,7 @@ function nextPrayer(t) {
     /* ١) نص الآية كما هو من المصحف — مش بنعيد كتابته ولا نعدّله */
     card.appendChild(lbl('نص الآية'));
     var ay = el('p', 'skx-qtext', ayahText);
-    ay.style.cssText = 'margin:0 0 4px;font-size:17px;line-height:1.9;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    ay.style.cssText = 'margin:0 0 4px;line-height:1.9;color:' + (dk ? '#f4ecdf' : '#2f2a24');
     card.appendChild(ay);
     /* ٢) التفسير: مصدره وهويته مكتوبين، والنص من الملف المحفوظ */
     card.appendChild(lbl('التفسير الميسر'));

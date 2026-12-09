@@ -34,6 +34,8 @@ test('فهم الآية: الأقسام معلّمة، والنص القرآني
         hasQ: !!sh.querySelector('.skx-qtext') && sh.querySelector('.skx-qtext').textContent.trim().length > 5,
         hasTaf: (sh.querySelector('.skx-taf-text') || {}).textContent || '',
         src: (sh.querySelector('.skx-src') || {}).textContent || '',
+        qtext: (sh.querySelector('.skx-qtext') || {}).textContent || '',
+        fs: sh.querySelector('.skx-qtext') ? getComputedStyle(sh.querySelector('.skx-qtext')).fontSize : '',
       };
     });
     ok(r.labels.length === 4, 'عدد الأقسام مش ٤', r.labels);
@@ -42,6 +44,9 @@ test('فهم الآية: الأقسام معلّمة، والنص القرآني
     ok(r.hasTaf.length > 20, 'التفسير مش معروض', r.hasTaf.slice(0, 40));
     ok(/المصدر/.test(r.src) && /الميسر/.test(r.src), 'سطر المصدر مش واضح', r.src);
     ok(r.gaps.length === 2 && r.gaps.every((g) => g.length > 10), 'الفراغات مش معلنة', r.gaps);
+    /* الحروف اللي بتترسم كرابطة عريضة (U+FDFC/U+FDFD) ممنوعة: بتشوّه سطر الآية */
+    ok(!/[\uFDFC\uFDFD]/.test(r.qtext), 'فيه حرف رابطة عريض في نص الآية', r.qtext);
+    ok(/[\uFD3E\uFD3F]/.test(r.qtext), 'رقم الآية مش بين قوسين مزخرفين', r.qtext);
     /* زرار الإغلاق باين وبيشتغل مع الشريط الثابت */
     const closed = await page.evaluate(async () => {
       const b = [...document.querySelectorAll('.sk-taf-sheet button')].find((x) => x.textContent.trim() === 'إغلاق');
@@ -91,5 +96,29 @@ test('دفتر التأملات: حفظ الآية بيفضل بعد إعادة 
       return { okApply, n: (JSON.parse(localStorage.getItem('sakina.journal.v1') || '[]')).length, inSpec: !!BK.spec['sakina.journal.v1'] };
     });
     ok(keep.inSpec && keep.okApply && keep.n === 1, 'الدفتر مش محمي في الاستيراد', keep);
+  } finally { await browser.close(); await srv.close(); }
+});
+
+test('فهم الآية: نص الآية بيحترم إعداد حجم الخط (صغير/كبير) وما بيتقصّش', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  const sizes = {};
+  try {
+    for (const f of ['small', 'large']) {
+      const { page } = await openApp(browser, srv.url);
+      await page.evaluate((v) => { try { localStorage.setItem('sakina.fs.v1', JSON.stringify(v)); } catch (e) {} }, f);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction("!!document.querySelector('.sk-app')", { timeout: 20000 });
+      await openAyah(page);
+      sizes[f] = await page.evaluate(() => {
+        const q = document.querySelector('.skx-qtext');
+        const cs = getComputedStyle(q);
+        return { fs: parseFloat(cs.fontSize), over: q.scrollWidth > q.clientWidth + 1, align: cs.textAlign };
+      });
+      await page.close();
+    }
+    ok(sizes.small.fs > 0 && sizes.large.fs > sizes.small.fs, 'حجم الخط مش بيتبع الإعداد', sizes);
+    ok(!sizes.large.over && !sizes.small.over, 'نص الآية بيتعدّى عرض الورقة', sizes);
+    ok(sizes.large.align === 'center', 'نص الآية مش متوسّط', sizes);
   } finally { await browser.close(); await srv.close(); }
 });
