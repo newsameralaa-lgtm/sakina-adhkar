@@ -78,12 +78,19 @@ test('S-23/S-25/S-29: المحتوى المنزّل بيفضل بعد تحديث
     const swPath = path.join(dir, 'sw.js');
     fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace("const SHELL = 'sakina-v36'", "const SHELL = 'sakina-v99'"));
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); });
-    await sleep(1500);
+    /* نستنى الـworker الجديد يبقى waiting بدل ما نفترض مدة */
+    await page.waitForFunction(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return !!(r && r.waiting);
+    }, { timeout: 30000, polling: 500 });
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r && r.waiting) r.waiting.postMessage('SKIP_WAITING'); });
-    await sleep(1500);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready(page);
-    await sleep(1000);
+    /* نستنى الترحيل والمسح يخلصوا (مش مدة ثابتة) */
+    await page.waitForFunction(async () => {
+      const names = await caches.keys();
+      return names.includes('sakina-v99') && !names.includes('sakina-v36');
+    }, { timeout: 30000, polling: 500 });
     const after = await keys(page);
     const contentAfter = after['sakina-content-v1'] || [];
     for (const p of ['/ly/1.json', '/tafsir/2.json', '/knuz.json', '/ms/1.json']) {
