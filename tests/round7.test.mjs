@@ -42,6 +42,16 @@ test('فهم الآية: الأقسام معلّمة، والنص القرآني
     ok(r.hasTaf.length > 20, 'التفسير مش معروض', r.hasTaf.slice(0, 40));
     ok(/المصدر/.test(r.src) && /الميسر/.test(r.src), 'سطر المصدر مش واضح', r.src);
     ok(r.gaps.length === 2 && r.gaps.every((g) => g.length > 10), 'الفراغات مش معلنة', r.gaps);
+    /* زرار الإغلاق باين وبيشتغل مع الشريط الثابت */
+    const closed = await page.evaluate(async () => {
+      const b = [...document.querySelectorAll('.sk-taf-sheet button')].find((x) => x.textContent.trim() === 'إغلاق');
+      const r = b ? b.getBoundingClientRect() : null;
+      if (b) b.click();
+      await new Promise((r2) => setTimeout(r2, 400));
+      return { visible: !!r && r.top < window.innerHeight && r.bottom > 0, gone: !document.querySelector('.sk-taf-sheet') };
+    });
+    ok(closed.visible, 'زرار الإغلاق مش باين في الشاشة');
+    ok(closed.gone, 'الورقة ما اتقفلتش');
     ok(!errors.some((e) => /is not defined|TypeError/.test(e)), 'أخطاء كونسول', errors);
   } finally { await browser.close(); await srv.close(); }
 });
