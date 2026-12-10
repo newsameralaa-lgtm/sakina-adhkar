@@ -4139,8 +4139,16 @@ function nextPrayer(t) {
     srcNote.style.color = dk ? '#c9bcaa' : '#6f6250';
     card.appendChild(srcNote);
     var body = el('p', 'skx-taf-text', 'بنجهّز التفسير…');
-    body.style.cssText = 'margin:6px 0 4px;font-size:14.5px;line-height:2;max-height:34vh;overflow:auto;color:' + (dk ? '#f4ecdf' : '#2f2a24');
-    card.appendChild(body);
+    body.style.cssText = 'margin:0;font-size:14.5px;line-height:2;max-height:34vh;overflow:auto;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    /* قناع تلاشي تحت بلوك التفسير: النص ما يبانش مقطوع بحرف في نص السطر */
+    var tafBox = el('div');
+    tafBox.style.cssText = 'position:relative;margin:6px 0 4px';
+    var tafFade = el('div');
+    tafFade.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:26px;pointer-events:none;'
+      + 'background:linear-gradient(to bottom,rgba(' + (dk ? '34,29,24' : '255,253,248') + ',0),' + (dk ? '#221d18' : '#fffdf8') + ')';
+    tafBox.appendChild(body);
+    tafBox.appendChild(tafFade);
+    card.appendChild(tafBox);
     /* ٣) و٤) معاني الكلمات والروابط الموضوعية: مفيش مصدر معتمد لسه، فالأقسام
        دي بتختفي خالص — مفيش سطر بيشرح للناس إننا ناقصين حاجة. */
     var row = el('div');
