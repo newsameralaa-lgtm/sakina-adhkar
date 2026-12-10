@@ -204,3 +204,51 @@ test('إخفاء التشكيل بيحفظ علامات نهاية الآية و
     assert.deepEqual(result, ['س\u06DD\u06DE\u06E9', sample]);
   } finally { await page.close(); }
 });
+
+test('جدول مواقيت اليوم يحدد الصلاة القادمة اليوم فقط، والهيرو يعرض فجر بكرة بعد العشاء', async () => {
+  const { page } = await openApp(browser, srv.url, { store: { 'sakina.th.v1': 'zumurrudi' } });
+  try {
+    const at = iso => page.evaluate(iso => {
+      const fixed = Date.parse(iso), RealDate = window.SakinaTestDate || Date;
+      window.SakinaTestDate = RealDate;
+      window.Date = class extends RealDate {
+        constructor(...args) { super(...(args.length ? args : [fixed])); }
+        static now() { return fixed; }
+      };
+      window.__skOpen('prayer');
+      const root = document.querySelector('#skx');
+      const hero = root.querySelector('.skx-big-time');
+      const rows = [...root.querySelectorAll('.skx-row.is-time')];
+      return {
+        title: root.querySelector('.skx-big-name').textContent,
+        hero: hero.textContent,
+        tone: getComputedStyle(hero).color,
+        todayFajr: rows[0].querySelector('.skx-row-val').textContent,
+        selected: rows.filter(r => r.classList.contains('is-next')).map(r => r.querySelector('.skx-row-val').textContent),
+      };
+    }, iso);
+    const day = await at('2026-12-10T10:00:00Z');
+    assert.doesNotMatch(day.title, /بكرة/);
+    assert.deepEqual(day.selected, [day.hero]);
+    assert.equal(day.tone, 'rgb(184, 240, 218)');
+    const night = await at('2026-12-10T17:00:00Z');
+    assert.match(night.title, /الفجر.*بكرة/);
+    assert.deepEqual(night.selected, []);
+    assert.notEqual(night.hero, night.todayFajr);
+  } finally { await page.close(); }
+});
+
+test('الإقلاع بيكمل لو المتصفح منع الوصول للتخزين', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() { throw new DOMException('Storage disabled for this test', 'SecurityError'); },
+      });
+    });
+    await page.goto(srv.url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__SK_BOOT?.ready && document.querySelector('.sk-home'));
+    assert.equal(await page.$('#sk-boot'), null);
+  } finally { await page.close(); }
+});

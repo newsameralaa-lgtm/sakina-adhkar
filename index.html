@@ -162,9 +162,11 @@ html[data-sk-tp="1"],html[data-sk-tp="1"] body{overflow:hidden!important}
       if (root && root.children && root.children.length > 0) { ready(); return; }
       if (n++ < 1800) setTimeout(tick, 100);
     })();
+    if (READY) return;
     wd = setTimeout(function () {
+      if (READY) return;
       var note = '';
-      try { localStorage.setItem('sk.p', '1'); localStorage.removeItem('sk.p'); }
+      try { void localStorage.length; }
       catch (e) { note = ' · storage blocked'; }
       paint('الصفحة اتأخرت في الفتح',
         'يمكن النت ضعيف أو المتصفح محتاج تحديث. جرّب تاني، ولو كررت جرّب زر المسح.',
@@ -1371,6 +1373,9 @@ html[data-skdark="1"] .sk-wird-sub,html[data-skdark="1"] .sk-wird-sub *{color:va
 html[data-skdark="1"] select{background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skdark="1"] .sk-ward,html[data-skdark="1"] .skx-row.is-next,html[data-skdark="1"] .skx-salat-rst,html[data-skdark="1"] .skx-mini,html[data-skdark="1"] .skx-ref-x,html[data-skdark="1"] .sk-app[data-screen="chapter"] .sk-actions .sk-link[aria-expanded]{background:rgba(255,255,255,.06)!important;border-color:var(--line)!important;color:var(--ink)!important}
 html[data-skdark="1"] .skx-salat-btn{background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border-color:var(--line)!important;box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
+/* لون وقت الصلاة لازم يفضل واضح فوق كارت الوضع الداكن حتى في فترة المساء. */
+html[data-skdark="1"] #skx .skx-big-time,
+html[data-skdark="1"] #skx .skx-row.is-next .skx-row-val{color:var(--skth-accent-ink,#e0b46a)}
 html[data-skdark="1"] .skx-compass{background:rgba(255,255,255,.06)!important;border-color:var(--line)!important}
 html[data-skdark="1"] .skx-field select,html[data-skdark="1"] .skx-field input[type=time]{background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skdark="1"] .skx-salat-foot{background:linear-gradient(180deg,rgba(0,0,0,0),var(--sky-b) 38%)!important}
@@ -4615,7 +4620,7 @@ function nextPrayer(t) {
     c2.appendChild(el('p', 'skx-card-title', 'مواقيت اليوم • ' + cfg.label));
     var rows = el('div', 'skx-rows');
     [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']].forEach(function (k) {
-      var r = el('div', 'skx-row is-time' + (k[0] === np.key ? ' is-next' : ''));
+      var r = el('div', 'skx-row is-time' + (!np.tomorrow && k[0] === np.key ? ' is-next' : ''));
       var main = el('span', 'skx-row-main', k[1]);
       r.appendChild(main);
       var lead = el('span', 'skx-lead');
