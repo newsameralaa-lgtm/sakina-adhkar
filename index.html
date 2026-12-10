@@ -2046,7 +2046,8 @@ function nextPrayer(t) {
       ic.setAttribute('stroke-linecap', 'round');
       ic.setAttribute('stroke-linejoin', 'round');
       ic.setAttribute('aria-hidden', 'true');
-      ic.innerHTML = SKX_ICONS[d.t];
+      if (SKX_ICONS[d.t]) ic.innerHTML = SKX_ICONS[d.t];
+      else ic.setAttribute('data-skicon-missing', d.t);
       b.appendChild(ic);
       b.appendChild(el('span', 'sk-qcard-t', d.t));
       b.appendChild(el('span', 'sk-qcard-s', d.s));
