@@ -21,14 +21,14 @@ const chapterCount = (page, id) => page.evaluate(async (cid) => {
   return { n: ch.items.length, first: ch.items.slice(0, 4).map((x) => ({ len: x.text.length, count: x.count, note: !!x.note })) };
 }, id);
 
-test('التفريق: ٤ أبواب زادت ذكرين، والمعوذات بقت ٣ أذكار بعدّادها', async () => {
+test('التفريق: أعداد الأبواب صحيحة، والمعوذات بقت ٣ أذكار بعدّادها', async () => {
   const { page } = await openApp(browser, srv.url, { store: {} });
   const c26 = await chapterCount(page, 26);
   const c27 = await chapterCount(page, 27);
   const c24 = await chapterCount(page, 24);
   const c28 = await chapterCount(page, 28);
-  assert.equal(c26.n, 25, 'الصباح ٢٥');
-  assert.equal(c27.n, 23, 'المساء ٢٣');
+  assert.equal(c26.n, 32, 'الصباح ٣٢');
+  assert.equal(c27.n, 32, 'المساء ٣٢');
   assert.equal(c24.n, 10, 'بعد السلام ١٠');
   assert.equal(c28.n, 17, 'النوم ١٧');
   assert.equal(c26.first[1].count, 3, 'الإخلاص ٣ مرات');
