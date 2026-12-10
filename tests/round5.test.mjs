@@ -170,17 +170,33 @@ test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ الي�
     const cx = Math.round(box.x + box.width / 2);
     const cy = Math.round(box.y + box.height / 2);
     const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('sakina.tas.v1') || 'null'));
+    const shown = () => page.evaluate(() => {
+      const n = document.querySelector('.sk-orb.is-big .sk-orb-num');
+      const c = document.querySelector('.sk-app[data-screen="tasbeeh"] .sk-orb-cap');
+      return { num: n ? (n.textContent || '').trim() : null, cap: c ? (c.textContent || '').trim() : null };
+    });
+    const arabic = (v) => String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.charAt(+d));
 
     const a = await read();
+    const sa = await shown();
     await page.touchscreen.tap(cx, cy);
     await sleep(800);
     const b = await read();
+    const sb = await shown();
     await page.touchscreen.tap(cx, cy);
     await sleep(800);
     const c = await read();
+    const sc = await shown();
 
     ok(b && a && b.today - a.today === 1, 'الضغطة الواحدة زوّدت عدّ اليوم ' + ((b && a) ? (b.today - a.today) : '؟') + ' بدل ١', { before: a, after: b });
     ok(c && b && c.today - b.today === 1, 'الضغطة التانية زوّدت عدّ اليوم ' + ((c && b) ? (c.today - b.today) : '؟') + ' بدل ١', { before: b, after: c });
     ok(b.gcount - a.gcount === 1, 'عدّاد الهدف اتحرك ' + (b.gcount - a.gcount) + ' بدل ١', { before: a, after: b });
+    /* الرقم الكبير لازم يعرض عدّ النهاردة المخزّن، مش عدّ الدورة */
+    ok(sa.num === arabic(a.today), 'الرقم الكبير قبل الضغط ' + sa.num + ' والمخزون ' + arabic(a.today), sa);
+    ok(sb.num === arabic(b.today), 'الرقم الكبير بعد ضغطة ' + sb.num + ' والمخزون ' + arabic(b.today), sb);
+    ok(sc.num === arabic(c.today), 'الرقم الكبير بعد ضغطتين ' + sc.num + ' والمخزون ' + arabic(c.today), sc);
+    /* تقدّم الدورة لازم يفضل ظاهر في السطر الصغير */
+    ok(/الدورة/.test(sb.cap || '') && /من/.test(sb.cap || ''), 'السطر الصغير مش بيعرض تقدّم الدورة', sb.cap);
+    ok((sb.cap || '') !== (sa.cap || ''), 'السطر الصغير مش بيتحرك مع الدورة', { before: sa.cap, after: sb.cap });
   } finally { await browser.close(); await srv.close(); }
 });
