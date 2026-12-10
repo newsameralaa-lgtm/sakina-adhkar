@@ -2826,13 +2826,24 @@ function nextPrayer(t) {
     return m;
   }
 
-  /* ضغطة مطوّلة على أي كلمة تفتح تفسير الآية، زي شاشة السورة بالحرف */
+  /* ضغطة مطوّلة على أي كلمة تفتح تفسير الآية، زي شاشة السورة بالحرف.
+     الإلغاء بالمسافة: الصباع بيتحرك ١–٣px وهو ساكن، فإلغاء المؤقّت على أي
+     حركة كان بيخلّي الضغطة المطوّلة ما تشتغلش على جهاز حقيقي. بنلغي بس لو
+     الحركة عدّت ١٢px (يعني الإيماءة بقت سحب/تقليب). */
+  var MS_HOLD_SLOP = 12;
   function msAyahTap(sp, s, a, at) {
-    var pressT = null, fired = false;
+    var pressT = null, fired = false, sx = 0, sy = 0;
     var cancel = function () { if (pressT) { window.clearTimeout(pressT); pressT = null; } };
-    sp.addEventListener('pointerdown', function () {
+    var drift = function (e) {
+      if (!pressT) return;
+      var dx = (e.clientX || 0) - sx, dy = (e.clientY || 0) - sy;
+      if (dx * dx + dy * dy > MS_HOLD_SLOP * MS_HOLD_SLOP) cancel();
+    };
+    sp.addEventListener('pointerdown', function (e) {
       fired = false;
       cancel();
+      sx = e.clientX || 0;
+      sy = e.clientY || 0;
       pressT = window.setTimeout(function () {
         pressT = null;
         fired = true;
@@ -2846,8 +2857,8 @@ function nextPrayer(t) {
     });
     sp.addEventListener('pointerup', cancel);
     sp.addEventListener('pointercancel', cancel);
-    sp.addEventListener('pointerleave', cancel);
-    sp.addEventListener('pointermove', cancel);
+    sp.addEventListener('pointerleave', drift);
+    sp.addEventListener('pointermove', drift);
     sp.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     sp.addEventListener('click', function (e) { if (fired) { e.stopPropagation(); fired = false; } });
   }
@@ -4101,11 +4112,18 @@ function nextPrayer(t) {
       ay.setAttribute('tabindex', '0');
       ay.setAttribute('aria-label', 'آية ' + ar(i + 1) + ' — ضغطة مطوّلة تفتح التفسير');
       (function (n, txt) {
-        var pressT = null, fired = false;
+        var pressT = null, fired = false, sx = 0, sy = 0;
         var cancel = function () { if (pressT) { window.clearTimeout(pressT); pressT = null; } };
-        ay.addEventListener('pointerdown', function () {
+        var drift = function (e) {
+          if (!pressT) return;
+          var dx = (e.clientX || 0) - sx, dy = (e.clientY || 0) - sy;
+          if (dx * dx + dy * dy > MS_HOLD_SLOP * MS_HOLD_SLOP) cancel();
+        };
+        ay.addEventListener('pointerdown', function (e) {
           fired = false;
           cancel();
+          sx = e.clientX || 0;
+          sy = e.clientY || 0;
           pressT = window.setTimeout(function () {
             pressT = null;
             fired = true;
@@ -4114,8 +4132,8 @@ function nextPrayer(t) {
         });
         ay.addEventListener('pointerup', cancel);
         ay.addEventListener('pointercancel', cancel);
-        ay.addEventListener('pointerleave', cancel);
-        ay.addEventListener('pointermove', cancel);
+        ay.addEventListener('pointerleave', drift);
+        ay.addEventListener('pointermove', drift);
         ay.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         ay.addEventListener('click', function (e) {
           if (fired) { e.stopPropagation(); fired = false; return; }
