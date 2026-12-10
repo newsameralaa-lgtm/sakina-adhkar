@@ -1269,6 +1269,23 @@ html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
 .skx-src-val{flex:1 1 auto;font-size:13px;line-height:1.8;color:var(--ink)}
 .skx-src-link{flex:0 0 auto;font-size:12px;color:#8a6a34;text-decoration:underline;text-underline-offset:3px}
 </style>
+<style id="sk-edge-variants">
+/* ===== تجربة: شريط أعلى الصفحة وأسفلها — طبقات مطلقة بس، مفيش تغيير في الارتفاع ===== */
+html[data-edge] .sk-ms .sk-ms-hd{position:relative}
+/* (١) هادئ: خطّان رفيعان تحت الشريط ومعين صغير على كل طرف، وإطار بيضاوي حوالين رقم الصفحة */
+html[data-edge="1"] .sk-ms .sk-ms-hd:after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:3px;pointer-events:none;
+  border-top:1px solid rgba(184,137,60,.55);border-bottom:1px solid rgba(184,137,60,.22);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='3.9' y='3.9' width='2.2' height='2.2' transform='rotate(45 5 5)' fill='none' stroke='%23b8893c' stroke-width='.9'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='3.9' y='3.9' width='2.2' height='2.2' transform='rotate(45 5 5)' fill='none' stroke='%23b8893c' stroke-width='.9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat;background-position:left center,right center;background-size:10px 10px,10px 10px}
+html[data-edge="1"] .sk-ms .sk-ms-ft-orn:after{content:'';position:absolute;inset:-5px -10px;border:1px solid rgba(184,137,60,.32);border-radius:999px;pointer-events:none}
+/* (٢) مزخرف: الشريط العلوي في صندوق بلغة فاصل السور، وخط ذهبي بيتقوّس حوالين رقم الصفحة */
+html[data-edge="2"] .sk-ms .sk-ms-hd:before{content:'';position:absolute;inset:-1px 0 -1px 0;pointer-events:none;border:1px solid rgba(184,137,60,.45);border-radius:5px;
+  background:linear-gradient(180deg,rgba(243,230,205,.75),rgba(253,248,238,0));
+  box-shadow:inset 0 0 0 2px #fdf8ee,inset 0 0 0 3px rgba(184,137,60,.2)}
+html[data-edge="2"] .sk-ms .sk-ms-ft{position:relative}
+html[data-edge="2"] .sk-ms .sk-ms-ft:before{content:'';position:absolute;left:6px;right:6px;top:50%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(184,137,60,0),rgba(184,137,60,.45) 18%,rgba(184,137,60,.45) 38%,rgba(253,248,238,0) 41%,rgba(253,248,238,0) 59%,rgba(184,137,60,.45) 62%,rgba(184,137,60,.45) 82%,rgba(184,137,60,0))}
+</style>
 </head>
 <body><div id="root"></div>
 <div id="sk-live" role="status" aria-live="polite" aria-atomic="true" style="position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0"></div>
