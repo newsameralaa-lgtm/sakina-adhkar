@@ -4255,7 +4255,9 @@ function nextPrayer(t) {
         var h = el('p', 'sk-jr-t', 'سورة ' + (it.n || '') + ' — آية ' + ar(it.a));
         h.style.cssText = 'margin:0 0 4px;font-size:13px;font-weight:700;color:' + (dk ? '#dcae62' : '#b8893c');
         var t = el('p', 'sk-jr-x', it.t || '');
-        t.style.cssText = 'margin:0 0 6px;font-size:14px;line-height:1.9;max-height:9em;overflow:auto';
+        /* نص الآية بخط المصحف: خط الواجهة مالوش علامات الوقف (ۖ ۗ ۘ ۙ ۚ) فكانت بتطلع مربعات */
+        t.style.cssText = 'margin:0 0 6px;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;' +
+          'font-size:15px;line-height:2.1;word-spacing:.02em;max-height:9em;overflow:auto';
         var open = el('button', null, 'افتح التفسير');
         open.type = 'button';
         open.style.cssText = 'padding:6px 12px;border-radius:999px;font-family:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (dk ? 'rgba(220,174,98,.30)' : 'rgba(184,137,60,.30)') + ';background:transparent;color:' + (dk ? '#f4ecdf' : '#7b6b58');
@@ -4274,7 +4276,10 @@ function nextPrayer(t) {
     close.addEventListener('click', function () { wrap.remove(); });
     card.appendChild(close);
     wrap.appendChild(card);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    var openedAtJ = Date.now();
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap && Date.now() - openedAtJ > 400) wrap.remove();
+    });
     document.body.appendChild(wrap);
   }
 
@@ -4429,7 +4434,12 @@ function nextPrayer(t) {
     row.appendChild(b1); row.appendChild(bt); row.appendChild(b2); row.appendChild(b3);
     card.appendChild(row);
     wrap.appendChild(card);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    /* الضغطة المطوّلة اللي فتحت الشيت بتسيب إصبعها يترفع فوق الخلفية، والـclick
+       اللي بعدها كان بيقفل الشيت في نفس اللحظة — بنتجاهل أي click أول ٤٠٠ms. */
+    var openedAt = Date.now();
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap && Date.now() - openedAt > 400) wrap.remove();
+    });
     document.body.appendChild(wrap);
     vib(8);
   }
