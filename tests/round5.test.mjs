@@ -157,6 +157,7 @@ test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ الي�
       const d = new Date();
       const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       localStorage.setItem('sakina.tas.v1', JSON.stringify({ day: k, today: 10, total: 100, streak: 1, last: k, goal: 33, gcount: 0, cycles: 0 }));
+      localStorage.setItem('sakina.tasbeeh.v3', JSON.stringify({ text: 'سبحان الله', target: 33, count: 2, rounds: 0 }));
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
@@ -178,6 +179,10 @@ test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ الي�
     const arabic = (v) => String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.charAt(+d));
 
     const a = await read();
+    const cycle0 = await page.evaluate(() => {
+      const v = JSON.parse(localStorage.getItem('sakina.tasbeeh.v3') || 'null');
+      return v ? v.count : 0;
+    });
     const sa = await shown();
     await page.touchscreen.tap(cx, cy);
     await sleep(800);
@@ -191,13 +196,12 @@ test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ الي�
     ok(b && a && b.today - a.today === 1, 'الضغطة الواحدة زوّدت عدّ اليوم ' + ((b && a) ? (b.today - a.today) : '؟') + ' بدل ١', { before: a, after: b });
     ok(c && b && c.today - b.today === 1, 'الضغطة التانية زوّدت عدّ اليوم ' + ((c && b) ? (c.today - b.today) : '؟') + ' بدل ١', { before: b, after: c });
     ok(b.gcount - a.gcount === 1, 'عدّاد الهدف اتحرك ' + (b.gcount - a.gcount) + ' بدل ١', { before: a, after: b });
-    /* الرقم الكبير لازم يعرض عدّ النهاردة المخزّن، مش عدّ الدورة */
-    ok(sa.num === arabic(a.today), 'الرقم الكبير قبل الضغط ' + sa.num + ' والمخزون ' + arabic(a.today), sa);
-    ok(sb.num === arabic(b.today), 'الرقم الكبير بعد ضغطة ' + sb.num + ' والمخزون ' + arabic(b.today), sb);
-    ok(sc.num === arabic(c.today), 'الرقم الكبير بعد ضغطتين ' + sc.num + ' والمخزون ' + arabic(c.today), sc);
-    /* تقدّم الدورة لازم يفضل ظاهر في السطر الصغير */
-    ok(/الدورة/.test(sb.cap || '') && /من/.test(sb.cap || ''), 'السطر الصغير مش بيعرض تقدّم الدورة', sb.cap);
-    ok((sb.cap || '') !== (sa.cap || ''), 'السطر الصغير مش بيتحرك مع الدورة', { before: sa.cap, after: sb.cap });
+    /* على المقترح: الرقم الكبير = عدّ الدورة (v3)، وعدّ النهاردة في صف الأرقام تحت */
+    ok(sa.num === arabic(cycle0), 'الرقم الكبير قبل الضغط ' + sa.num + ' وعدّ الدورة ' + arabic(cycle0), sa);
+    ok(sb.num === arabic(cycle0 + 1), 'الرقم الكبير بعد ضغطة ' + sb.num + ' وعدّ الدورة ' + arabic(cycle0 + 1), sb);
+    ok(sc.num === arabic(cycle0 + 2), 'الرقم الكبير بعد ضغطتين ' + sc.num + ' وعدّ الدورة ' + arabic(cycle0 + 2), sc);
+    const figs = await page.evaluate(() => [...document.querySelectorAll('.skx-figs .v')].map((x) => x.textContent.trim()));
+    ok(figs[2] === arabic(c.today), 'عدّ النهاردة في صف الأرقام ' + figs[2] + ' والمخزون ' + arabic(c.today), figs);
   } finally { await browser.close(); await srv.close(); }
 });
 
@@ -251,17 +255,29 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
           const b = e.getBoundingClientRect();
           return { top: Math.round(b.top), bottom: Math.round(b.bottom) };
         };
+        const headers = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] .sk-top')].filter((e) => e.offsetParent !== null).length;
+        const visible = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] .sk-tasbeeh > *')].filter((e) => e.offsetParent !== null);
+        const firstTop = Math.min(...visible.map((e) => Math.round(e.getBoundingClientRect().top)));
+        const headerEl = document.querySelector('.sk-app[data-screen="tasbeeh"] .sk-top');
+        const resetLabels = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] button')].filter((e) => e.offsetParent !== null).map((e) => (e.textContent || '').trim()).filter((t) => t.includes('صف'));
         return {
           vh: window.innerHeight, navTop, scrollY: window.scrollY,
+          docH: document.documentElement.scrollHeight,
+          headers, topIsHeader: !!headerEl && Math.round(headerEl.getBoundingClientRect().top) === firstTop,
+          resetLabels, uniqueResets: [...new Set(resetLabels)],
           orb: box('.sk-orb.is-big'),
           num: box('.sk-orb.is-big .sk-orb-num'),
-          cap: box('.sk-app[data-screen="tasbeeh"] .sk-orb-cap'),
+          cap: box('.sk-app[data-screen="tasbeeh"] .skx-figs'),
           chip: box('.sk-app[data-screen="tasbeeh"] .sk-targets .sk-chip'),
           input: box('.sk-app[data-screen="tasbeeh"] .sk-field input'),
         };
       });
       const tag = w + '×' + h;
       assert.equal(r.scrollY, 0, tag + ': الصفحة بتفتح مسكرولّة');
+      assert.ok(r.docH <= r.vh + 1, tag + ': الصفحة أطول من الشاشة (scrollHeight ' + r.docH + ' مقابل ' + r.vh + ')');
+      assert.equal(r.headers, 1, tag + ': الهيدر مش مرة واحدة');
+      assert.ok(r.topIsHeader, tag + ': فيه محتوى فوق الهيدر');
+      assert.equal(r.resetLabels.length, r.uniqueResets.length, tag + ': أزرار تصفير مكرّرة ' + r.resetLabels.join(' / '));
       for (const key of ['orb', 'num', 'cap', 'chip', 'input']) {
         const b = r[key];
         ok(!!b, tag + ': عنصر مش موجود (' + key + ')');
@@ -269,4 +285,50 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
       }
     } finally { await browser.close(); await srv.close(); }
   }
+});
+
+
+test('ت-٤ (مقترح): حلقة الخرز بتتقدّم مع الدورة، وضغطة واحدة = عدّ واحد', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const { page } = await openApp(browser, srv.url);
+    await page.evaluate(() => {
+      const d = new Date();
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('sakina.tas.v1', JSON.stringify({ day: k, today: 10, total: 120, streak: 3, last: k, goal: 33, gcount: 2, cycles: 1 }));
+      localStorage.setItem('sakina.tasbeeh.v3', JSON.stringify({ text: 'سبحان الله', target: 33, count: 2, rounds: 1 }));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
+    await sleep(1500);
+    await clickText(page, 'المسبحة');
+    await page.waitForFunction("document.querySelector('.skx-beads')", { timeout: 15000 });
+    await sleep(800);
+    const read = () => page.evaluate(() => {
+      const svg = document.querySelector('.skx-beads');
+      const m = svg ? svg.querySelector('mask circle') : null;
+      const figs = [...document.querySelectorAll('.skx-figs .v')].map((x) => x.textContent.trim());
+      const n = document.querySelector('.sk-orb.is-big .sk-orb-num');
+      const d = JSON.parse(localStorage.getItem('sakina.tas.v1') || 'null');
+      return { mask: m ? m.getAttribute('stroke-dasharray') : null, figs, num: n ? n.textContent.trim() : null, today: d ? d.today : null };
+    });
+    const a = await read();
+    ok(!!a.mask, 'مفيش حلقة خرز على الشاشة', a);
+    assert.equal(a.figs.length, 3, 'صف الأرقام مش تلاتة');
+    ok(a.figs[0] === '٣٣', 'الهدف مش ٣٣', a.figs);
+    ok(a.figs[1] === '٣١', 'المتبقي مش ٣١', a.figs);
+    ok(a.figs[2] === '١٠', 'عدّ النهاردة مش ١٠', a.figs);
+
+    const orb = await page.$('.sk-orb.is-big');
+    const box = await orb.boundingBox();
+    await page.touchscreen.tap(Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
+    await sleep(800);
+    const b = await read();
+    ok(b.today - a.today === 1, 'الضغطة زوّدت ' + (b.today - a.today) + ' بدل ١', { a, b });
+    ok(b.num === '٣', 'الرقم الكبير بعد ضغطة ' + b.num + ' بدل ٣ (عدّ الدورة)', b);
+    ok(b.figs[1] === '٣٠', 'المتبقي بعد ضغطة ' + b.figs[1] + ' بدل ٣٠', b.figs);
+    ok(b.figs[2] === '١١', 'عدّ النهاردة بعد ضغطة ' + b.figs[2] + ' بدل ١١', b.figs);
+    ok(parseFloat(b.mask) > parseFloat(a.mask), 'حلقة الخرز ما اتحركتش', { before: a.mask, after: b.mask });
+  } finally { await browser.close(); await srv.close(); }
 });
