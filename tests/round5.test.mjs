@@ -88,3 +88,61 @@ test('C-07: المواضيع اللي من غير آيات مش ظاهرة في 
     ok(r > 0, 'الفهرس فاضي', r);
   } finally { await browser.close(); await srv.close(); }
 });
+
+
+/* ملف صوت صغير صامت، عشان نشغّل التلاوة في بيئة الفحص من غير إنترنت */
+const SILENT_MP3 = Buffer.from('SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAABwAAAtAAZmZmZmZmZmZmZmZmZmaAgICAgICAgICAgICAgJmZmZmZmZmZmZmZmZmZs7Ozs7Ozs7Ozs7Ozs7OzzMzMzMzMzMzMzMzMzMzm5ubm5ubm5ubm5ubm5v//////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQEIAAAAAAAAALQPzdRTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV', 'base64');
+
+test('F-05: شريط التلاوة بيظهر على تبويب القرآن لما التشغيل يبدأ، ومش بيفضل بره المصحف', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      if (/cdn\.islamic\.network|everyayah\.com/.test(req.url())) {
+        req.respond({ status: 200, contentType: 'audio/mpeg', body: SILENT_MP3 });
+      } else req.continue();
+    });
+    await page.goto(srv.url + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction("document.querySelector('.sk-app') && document.querySelector('.sk-nav-item')", { timeout: 15000 });
+    await sleep(800);
+    await navTo(page, 'quran');
+    await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
+    await sleep(800);
+    const started = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.sk-ms-tool')].find((x) => /تلاوة/.test(x.getAttribute('aria-label') || ''));
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    ok(started, 'زرار «تلاوة الصفحة» مش موجود');
+    await sleep(2000);
+    const bar = await page.evaluate(() => {
+      const b = document.querySelector('.sk-rec-bar');
+      return {
+        exists: !!b,
+        on: !!(b && b.classList.contains('is-on')),
+        play: !!(b && b.querySelector('.sk-rec-btn')),
+        dl: !!(b && b.querySelector('.sk-rec-dl')),
+        lbl: b ? ((b.querySelector('.sk-rec-lbl') || {}).textContent || '') : '',
+      };
+    });
+    ok(bar.exists, 'شريط التلاوة ما اتعملش على تبويب القرآن', bar);
+    ok(bar.on, 'الشريط مش ظاهر على تبويب القرآن', bar);
+    ok(bar.play && bar.dl, 'الشريط من غير أزرار تحكم', bar);
+    ok(/آية/.test(bar.lbl), 'الشريط مش بيعرض الآية', bar);
+    ok(!errors.some((e) => /Cannot set properties of null|TypeError/.test(e)), 'خطأ كونسول وقت التشغيل', errors);
+    await navTo(page, 'home');
+    await sleep(1000);
+    const outside = await page.evaluate(() => {
+      const b = document.querySelector('.sk-rec-bar');
+      return !!(b && b.classList.contains('is-on'));
+    });
+    ok(!outside, 'الشريط فضل ظاهر بره المصحف');
+  } finally { await browser.close(); await srv.close(); }
+});
