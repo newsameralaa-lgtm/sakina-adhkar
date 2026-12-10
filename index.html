@@ -4787,12 +4787,15 @@ function nextPrayer(t) {
   }
   function startCompass(bearing, needle, btn) {
     if (compassOn) { compassOff(); btn.textContent = 'تشغيل البوصلة'; return; }
+    var gotAbs = false;
     function handler(e) {
       if (!compassOn) return;
       var heading = null;
-      if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
-      else if (e.absolute && e.alpha != null) heading = 360 - e.alpha;
-      else if (e.alpha != null) heading = 360 - e.alpha;
+      if (typeof e.webkitCompassHeading === 'number') { gotAbs = true; heading = e.webkitCompassHeading; }
+      else if (e.absolute && e.alpha != null) { gotAbs = true; heading = 360 - e.alpha; }
+      /* على أندرويد الحدثين بيوصلوا: المطلق (بيتحسب من الشمال الحقيقي) والعادي
+         (بيتحسب من اتجاه عشوائي). العادي كان بياخد مكان المطلق فيلف السهم غلط. */
+      else if (e.alpha != null && !gotAbs) heading = 360 - e.alpha;
       if (heading == null) return;
       var rel = (bearing - heading + 360) % 360;
       needle.style.transform = 'rotate(' + rel + 'deg)';
