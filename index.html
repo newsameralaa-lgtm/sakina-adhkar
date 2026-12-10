@@ -4917,28 +4917,41 @@ function nextPrayer(t) {
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var ctx = c.getContext('2d');
-    var done = function () {
+    /* كل حاجة بتحصل جوه نفس اللمسة: toDataURL متزامن، وبناء الملف متزامن،
+       والـshare أو التنزيل بيتنفّذوا على طول. قبل كده كان toBlob بينتظر
+       (والخطوط كمان) فاللمسة بتضيع، فالمشاركة بترجع NotAllowedError بصمت
+       ومفيش صورة بتتحفظ — وده كان «بيقول اتنزلت ومفيش حاجة». */
+    var go = function () {
       try { drawCard(ctx, W, H, title, text); } catch (e) {}
-      c.toBlob(function (blob) {
-        if (!blob) { shareText(title, text); return; }
-        var file = null;
-        try { file = new File([blob], 'sakina.png', { type: 'image/png' }); } catch (e) {}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: 'سكينة' }).catch(function () {});
-        } else {
+      var dataUrl = null;
+      try { dataUrl = c.toDataURL('image/png'); } catch (e) {}
+      if (!dataUrl) { shareText(title, text); return; }
+      var file = null;
+      try {
+        var bin = atob(dataUrl.split(',')[1]);
+        var u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        file = new File([u8], 'sakina.png', { type: 'image/png' });
+      } catch (e) {}
+      var save = function () {
+        try {
           var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
+          a.href = dataUrl;
           a.download = 'sakina-' + Date.now() + '.png';
           document.body.appendChild(a);
           a.click();
-          window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          window.setTimeout(function () { a.remove(); }, 4000);
           toast('اتنزلت الصورة — شاركها زي ما تحب');
-        }
-      }, 'image/png');
+        } catch (e) { shareText(title, text); }
+      };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: 'سكينة' }).catch(save);
+      } else save();
     };
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load('400 34px "Amiri Sakina"').then(done, done);
-    } else done();
+    var fontsReady = !(document.fonts && document.fonts.check) || document.fonts.check('400 34px "Amiri Sakina"');
+    if (fontsReady) go();
+    else if (document.fonts && document.fonts.load) document.fonts.load('400 34px "Amiri Sakina"').then(go, go);
+    else go();
   }
 
   /* ---------------- اتجاه النص المختلط ----------------
