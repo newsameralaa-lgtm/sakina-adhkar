@@ -76,6 +76,7 @@ All commands were run on the branch that is being reviewed; every number below i
 | `node --test round3.test.mjs` | 4 / 0 |
 | `node --test round4.test.mjs` | 4 / 0 |
 | `node --test round5.test.mjs` | 4 / 0 |
+| GitHub Actions, `fix/round2-review` @ `94855e9` | https://github.com/newsameralaa-lgtm/sakina-adhkar/actions/runs/48420833065 - success, `# tests 23 / # pass 23 / # fail 0` |
 | GitHub Actions, main `402fc86` | https://github.com/newsameralaa-lgtm/sakina-adhkar/actions/runs/48406823757 — success, `# tests 19 · # pass 19 · # fail 0` |
 
 What the suites cover: search normalisation against 6,236 ayahs, the tafsir sheet lifecycle, the long dhikr at
@@ -92,16 +93,23 @@ quota exhaustion (needs a filled profile), and the Arabic copy itself.
 
 ## D. Git diff summary
 
-Second round, `402fc86..HEAD` (8 commits):
+Second round, `402fc86..eea0d4a` (10 commits on `fix/round2-review`):
 
 ```
  RELEASE-v27.md        |  14 ++++-
- index.html            | 152 +++++++++++++++++++++++++++++++++++++++++++++-----
+ RELEASE-v28.md        |  35 +++++++++
+ REPORT-v27.md         |  12 ++-
+ index.html            | 152 ++++++++++++++++++++++++++++++++++++++++++++-----
  privacy.html          |   8 +--
- sw.js                 |   7 ++-
+ sw.js                 |   9 +-
+ tests/round3.test.mjs |  26 ++++++---
  tests/round5.test.mjs |  90 ++++++++++++++++++++++++++++++++++++++
- 5 files changed, 250 insertions(+), 21 deletions(-)
+ 8 files changed, 300 insertions(+), 34 deletions(-)
 ```
+
+The version bump is its own commit (`eea0d4a`): `sk-build` and `Tp` go v27 -> v28, and the service-worker
+shell cache goes `sakina-v36` -> `sakina-v37`. `tests/round3.test.mjs` now reads the shell cache name from
+`sw.js` instead of hardcoding it, so a version bump cannot silently break the migration test.
 
 Rounds 1–5, `eb2463b..67016ee`: 14 files, +1,600 / −254, of which `index.html` +605/−…, `sw.js` rewritten,
 `privacy.html` 14 lines, `_headers` 8 lines added, and the four test suites plus their helper.
