@@ -597,7 +597,6 @@ html[data-skdark="1"] .sk-tasbeeh p.sk-tb-stat{background:rgba(255,255,255,.05)}
 .tj-end{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;margin:0 3px;padding:0 2px;border:1px solid rgba(184,137,60,.8);border-radius:50%;background:#fdf8ee;color:#8a6a34;font-size:12px;vertical-align:middle}
 body.sk-ms-open .sk-nav{display:none!important}
 body.sk-ms-open .sk-ms-open-spacer{display:none!important}
-.sk-ms-credit{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;color:#b0a08a;pointer-events:none}
 /* ===== السبحة: الدايرة تحت قريب من الإبهام والشاشة كلها في شاشة واحدة ===== */
 .sk-tasbeeh{display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-height:calc(100vh - 112px);padding-bottom:calc(2px + env(safe-area-inset-bottom))}
 .sk-tasbeeh>*{flex:0 0 auto;min-width:0}
@@ -638,7 +637,6 @@ html[data-skdark="1"] .sk-tasbeeh .sk-tb-btn{background:rgba(255,255,255,.06)}
 .sk-ms .sk-ms-hd{flex:0 0 auto;padding:6px 1px 3px;line-height:1.4;border-bottom:0;color:#b3a186;font-size:clamp(10px,calc(var(--fs,20px) * .3),15px);opacity:.95}
 .sk-ms .sk-ms-flow{padding-top:2px;padding-bottom:0}
 .sk-ms .sk-ms-ft{flex:0 0 auto;padding-top:5px}
-.sk-ms-credit{bottom:1px;font-size:9px;letter-spacing:.1px}
 .sk-ms .sk-ms-text{word-spacing:-.02em}
 .sk-ms-bar{justify-content:center;gap:8px;padding:8px 10px 12px;background:linear-gradient(180deg,rgba(246,236,216,.99),rgba(246,236,216,.82) 62%,rgba(246,236,216,0))}
 .sk-ms-bar .sk-chip{min-height:34px;padding:0 14px;font-size:12.5px}
@@ -2350,22 +2348,16 @@ function nextPrayer(t) {
     return pr;
   }
 
-  /* بسملة QCF: أكواد الجليفات + الخط من نفس مزوّد المصحف (صفحة ١) */
+  /* بسملة QCF: أكواد الجليفات مكتوبة هنا (مفيش طلب شبكة ليها)، والخط بس بيتحمّل.
+     المصدر: Quran Foundation API — كلمات الآية ١:١ (code_v2) بدون علامة نهاية الآية.
+     كده البسملة بتشتغل أوفلاين طالما الخط اتحمّل مرة واتخزن في كاش QCF. */
+  var QCF_BSM_GLYPHS = 'ﱁ ﱂ ﱃ ﱄ';
   var QCF_BSM = null;
   function qcfBasmala() {
     if (QCF_BSM) return QCF_BSM;
-    QCF_BSM = Promise.all([
-      fetch('https://api.quran.com/api/v4/verses/by_page/1?words=true&word_fields=code_v2,char_type_name', { cache: 'force-cache' })
-        .then(function (r) { if (!r.ok) throw new Error('bsm'); return r.json(); }),
-      qcfFont(1)
-    ]).then(function (res) {
-      var v = res[0] && res[0].verses && res[0].verses[0];
-      var fam = res[1];
-      if (!v || !fam || !v.words) return null;
-      var g = v.words.filter(function (w) {
-        return w && w.char_type_name !== 'end' && w.code_v2;
-      }).map(function (w) { return w.code_v2; }).join(' ');
-      return g ? { glyphs: g, fam: fam } : null;
+    QCF_BSM = qcfFont(1).then(function (fam) {
+      if (!fam || !QCF_BSM_GLYPHS) return null;
+      return { glyphs: QCF_BSM_GLYPHS, fam: fam };
     }).catch(function () { QCF_BSM = null; return null; });
     return QCF_BSM;
   }
@@ -3161,10 +3153,10 @@ function nextPrayer(t) {
     }).catch(function () { REC.busy = false; recToast(T.recDlFail); });
   }
 
-  /* شكل صفحة المصحف: ١ شريط مذهّب · ٢ إطار مزدوج · ٣ هادئ.
-     للتجربة: ?ms=2 في الرابط، وإلا الافتراضي ١ */
+  /* شكل صفحة المصحف: شكل واحد معتمد ومفيش سويتش ولا بارامتر في الرابط —
+     إطار الصفحة + فاصل السور بإطار محيط بالترويسة (النسخة اللي اختارها سامر).
+     الفنكشن باقية عشان السمة data-msstyle على .sk-ms، ومفيش نسخ تانية في الـCSS. */
   function msStyle() {
-    /* الشكل المعتمد لصفحة المصحف — فاصل سور بإطار محيط بالترويسة */
     return '5';
   }
   function screenMushaf() {
