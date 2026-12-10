@@ -2350,6 +2350,26 @@ function nextPrayer(t) {
     return pr;
   }
 
+  /* بسملة QCF: أكواد الجليفات + الخط من نفس مزوّد المصحف (صفحة ١) */
+  var QCF_BSM = null;
+  function qcfBasmala() {
+    if (QCF_BSM) return QCF_BSM;
+    QCF_BSM = Promise.all([
+      fetch('https://api.quran.com/api/v4/verses/by_page/1?words=true&word_fields=code_v2,char_type_name', { cache: 'force-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('bsm'); return r.json(); }),
+      qcfFont(1)
+    ]).then(function (res) {
+      var v = res[0] && res[0].verses && res[0].verses[0];
+      var fam = res[1];
+      if (!v || !fam || !v.words) return null;
+      var g = v.words.filter(function (w) {
+        return w && w.char_type_name !== 'end' && w.code_v2;
+      }).map(function (w) { return w.code_v2; }).join(' ');
+      return g ? { glyphs: g, fam: fam } : null;
+    }).catch(function () { QCF_BSM = null; return null; });
+    return QCF_BSM;
+  }
+
   function qcfPage(p) {
     if (QCF.pages[p]) return QCF.pages[p];
     var apiUrl = QCF.api + p + '?words=true&word_fields=code_v2&fields=text_uthmani&per_page=50';
@@ -2418,6 +2438,15 @@ function nextPrayer(t) {
         var bsm = el('p', 'sk-ms-bsm sk-ms-qcf-bsm', (window.SK_TXT && SK_TXT.mushaf && SK_TXT.mushaf.bismillah) || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
         wrap.appendChild(bsm);
         rows.push(bsm);
+        /* البسملة بأكواد جليفات QCF نفسها: خط الصفحة مالوش جليفات للبسملة،
+           فبنجيب أكوادها من صفحة ١ (الفاتحة: الآية ١ هي البسملة) وخطها،
+           وهو نفس خط المصحف. لو التحميل فشل، النص العادي بيفضل زي ما هو. */
+        qcfBasmala().then(function (bs) {
+          if (!bs || !bsm.parentNode) return;
+          bsm.textContent = bs.glyphs;
+          bsm.style.fontFamily = '"' + bs.fam + '"';
+          bsm.setAttribute('data-qcf-bsm', '1');
+        });
         return;
       }
       var line = el('div', 'sk-ms-qcf-line');
@@ -2454,6 +2483,8 @@ function nextPrayer(t) {
      والمعامل ١٫٠٨ محفوظ لشبكة السطور الرأسية في الصفحات القصيرة بس
      (كده مواقع السطور ما بتتحركش لما مسافة الكلمات تتغيّر). */
   var QCF_WS = 0.12, QCF_COEF = 1.12, QCF_GRID_COEF = 1.08;
+  /* مقاس البسملة نسبةً لمقاس الآيات — بنفس خط صفحة QCF */
+  var QCF_BSM_K = 1.25;
   function qcfFit(body, p) {
     var wrap = body.querySelector('.sk-ms-qcf');
     if (!wrap || !wrap.__rows || !wrap.__rows.length) return;
@@ -2559,6 +2590,11 @@ function nextPrayer(t) {
         } else {
           r.style.transform = '';
         }
+      } else if (r.className.indexOf('sk-ms-qcf-bsm') >= 0) {
+        /* البسملة: بنفس خط صفحة QCF ومقاس قريب من الآيات (QCF_BSM_K).
+           الارتفاع لسه = pitch، فالسطور اللي بعدها ما بتتحركش. */
+        r.style.fontSize = (fs * QCF_BSM_K) + 'px';
+        r.style.transform = '';
       } else {
         r.style.fontSize = '';
         r.style.fontFamily = '';
