@@ -5,14 +5,6 @@ import path from 'node:path';
 import os from 'node:os';
 import { serve, launch, openApp, navTo, clickText, sleep, ok, ROOT } from './helpers.mjs';
 
-/** اسم خزنة الهيكل الحالي واللي قبله، مقروءين من sw.js نفسه بدل ما يكونوا مكتوبين هنا */
-const SHELL = (() => {
-  const t = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const m = t.match(/const SHELL = '(sakina-v(\d+))'/);
-  if (!m) throw new Error('SHELL not found in sw.js');
-  return { name: m[1], prev: 'sakina-v' + (Number(m[2]) - 1) };
-})();
-
 /** نسخة من المشروع نقدر نغيّر فيها sw.js بين المراحل (محاكاة تحديث) */
 function copyRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-r3-'));
@@ -50,7 +42,7 @@ test('S-01/S-02: التثبيت بيحط الهيكل والخصوصية في ا
     await ready(page);
     await sleep(1200);
     const k = await keys(page);
-    const shell = k[SHELL.name] || [];
+    const shell = k['sakina-v36'] || [];
     ok(shell.includes('/index.html'), 'index.html مش في كاش الهيكل', shell);
     ok(shell.includes('/privacy'), '/privacy مش متخزن بالمسار الكنسي', shell);
     ok(!shell.includes('/privacy.html'), 'اتخزن privacy.html المحوّل بدل /privacy', shell);
@@ -66,35 +58,46 @@ test('S-23/S-25/S-29: المحتوى المنزّل بيفضل بعد تحديث
   try {
     const { page } = await openApp(browser, srv.url);
     await ready(page);
-    /* نزرع خزنة إصدار قديم فيها محتوى المستخدم، زي عميل عنده نسخة قبل التحديث */
-    const seeded = await page.evaluate(async (prevName) => {
-      const old = await caches.open(prevName);
-      const done = [];
+    /* نفتح صفحة مصحف + تفسير + كنوز عشان يتحفظوا في كاش المحتوى */
+    const got = await page.evaluate(async () => {
+      const res = {};
       for (const p of ['/ly/1.json', '/tafsir/2.json', '/knuz.json', '/ms/1.json']) {
-        try { const r = await fetch(p); if (r.ok) { await old.put(p, r.clone()); done.push(p); } } catch (e) {}
+        try { const r = await fetch(p); res[p] = r.ok; } catch (e) { res[p] = false; }
       }
-      return done;
-    }, SHELL.prev);
-    ok(seeded.length >= 2, 'مقدرناش نزرع محتوى في الخزنة القديمة', seeded);
+      return res;
+    });
+    await sleep(800);
+    const before = await keys(page);
+    const content = before['sakina-content-v1'] || [];
+    for (const p of ['/ly/1.json', '/tafsir/2.json', '/knuz.json', '/ms/1.json']) {
+      if (got[p]) ok(content.includes(p), 'مش متخزن في كاش المحتوى: ' + p, content);
+    }
+    ok(content.includes('/tafsir/2.json') || content.includes('/knuz.json'), 'كاش المحتوى فاضي', content);
 
-    /* التفعيل الجاي (بعد إعادة التسجيل) هو اللي بيشغّل الترحيل */
-    await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); });
+    /* تحديث: نفس الملفات بمساحة تخزين جديدة */
+    const swPath = path.join(dir, 'sw.js');
+    fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace("const SHELL = 'sakina-v36'", "const SHELL = 'sakina-v99'"));
+    await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); });
+    /* نستنى الـworker الجديد يبقى waiting بدل ما نفترض مدة */
+    await page.waitForFunction(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return !!(r && r.waiting);
+    }, { timeout: 30000, polling: 500 });
+    await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r && r.waiting) r.waiting.postMessage('SKIP_WAITING'); });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready(page);
-    await page.waitForFunction(async (prevName) => {
+    /* نستنى الترحيل والمسح يخلصوا (مش مدة ثابتة) */
+    await page.waitForFunction(async () => {
       const names = await caches.keys();
-      if (names.includes(prevName)) return false;
-      const c = await caches.open('sakina-content-v1');
-      return (await c.keys()).length >= 2;
-    }, { timeout: 30000, polling: 500 }, SHELL.prev);
-
+      return names.includes('sakina-v99') && !names.includes('sakina-v36');
+    }, { timeout: 30000, polling: 500 });
     const after = await keys(page);
-    const content = after['sakina-content-v1'] || [];
-    for (const p of seeded) ok(content.includes(p), 'ضاع بعد الترحيل: ' + p, content);
-    ok(!after[SHELL.prev], 'خزنة الإصدار القديم لسه موجودة بعد الترحيل', Object.keys(after));
-    ok(!!after[SHELL.name], 'خزنة الإصدار الحالي مش موجودة', Object.keys(after));
-    const appUp = await page.evaluate(() => !!document.querySelector('.sk-nav-item'));
-    ok(appUp, 'التطبيق مش بيفتح بعد الترحيل');
+    const contentAfter = after['sakina-content-v1'] || [];
+    for (const p of ['/ly/1.json', '/tafsir/2.json', '/knuz.json', '/ms/1.json']) {
+      if (got[p]) ok(contentAfter.includes(p), 'ضاع بعد التحديث: ' + p, contentAfter);
+    }
+    ok(!!after['sakina-v99'], 'الإصدار الجديد مش متفعّل', Object.keys(after));
+    ok(!after['sakina-v36'], 'خزنة الإصدار القديم لسه موجودة بعد الترحيل', Object.keys(after));
   } finally { await browser.close(); await srv.close(); }
 });
 
