@@ -93,19 +93,27 @@ quota exhaustion (needs a filled profile), and the Arabic copy itself.
 
 ## D. Git diff summary
 
-Second round, `402fc86..eea0d4a` (10 commits on `fix/round2-review`):
+Second round: the release commit is `eea0d4a` on `fix/round2-review`, 10 commits after `402fc86`.
 
 ```
- RELEASE-v27.md        |  14 ++++-
- RELEASE-v28.md        |  35 +++++++++
- REPORT-v27.md         |  12 ++-
- index.html            | 152 ++++++++++++++++++++++++++++++++++++++++++++-----
- privacy.html          |   8 +--
- sw.js                 |   9 +-
- tests/round3.test.mjs |  26 ++++++---
- tests/round5.test.mjs |  90 ++++++++++++++++++++++++++++++++++++++
- 8 files changed, 300 insertions(+), 34 deletions(-)
+ .github/workflows/ci.yml |   2 +-
+ RELEASE-v27.md           |  14 ++++-
+ REPORT-v27-ar.html       | 102 +++++++++++++++++++++++++++++++
+ REPORT-v27-ar.md         |  70 +++++++++++++++++++++
+ REPORT-v27.md            | 129 +++++++++++++++++++++++++++++++++++++++
+ index.html               | 154 ++++++++++++++++++++++++++++++++++++++++++-----
+ privacy.html             |   8 +--
+ sw.js                    |   9 ++-
+ tests/package.json       |   2 +-
+ tests/round3.test.mjs    |  65 ++++++++++----------
+ tests/round5.test.mjs    |  90 +++++++++++++++++++++++++++
+ 11 files changed, 586 insertions(+), 59 deletions(-)
 ```
+
+The version bump is its own commit (`eea0d4a`): `sk-build` and `Tp` go v27 -> v28, and the service-worker
+shell cache goes `sakina-v36` -> `sakina-v37`. `tests/round3.test.mjs` now reads the shell cache name from
+`sw.js` instead of hardcoding it, so a version bump cannot silently break the migration test. The numbers
+above are `git diff --stat 402fc86..eea0d4a`, copied from the command output, not typed by hand.
 
 The version bump is its own commit (`eea0d4a`): `sk-build` and `Tp` go v27 -> v28, and the service-worker
 shell cache goes `sakina-v36` -> `sakina-v37`. `tests/round3.test.mjs` now reads the shell cache name from
