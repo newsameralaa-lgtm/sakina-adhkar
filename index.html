@@ -1226,6 +1226,52 @@ u();window.addEventListener('resize',u);window.addEventListener('orientationchan
 .sk-nav-item{color:var(--ink-3)}
 html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
 </style>
+<style>
+/* ===== أشكال صفحة المصحف (٣ خيارات — ألوان سكينة الرملية/الذهبية فقط) =====
+   الإطار مرسوم بالظل الداخلي مش بالحدود، عشان مقاس الصفحة ما يتغيّرش
+   وتباعد الكلمات وكسور السطور تفضل متجمّدة زي ما هي. */
+.sk-ms[data-msstyle="1"] .sk-ms-paper{background:linear-gradient(180deg,#fffdf7 0%,#fdf6e7 100%);border-radius:10px;
+  box-shadow:0 12px 30px rgba(90,66,30,.10),inset 0 0 0 1px rgba(184,137,60,.42),inset 0 0 0 5px #fdf8ee,inset 0 0 0 6px rgba(184,137,60,.16)}
+.sk-ms[data-msstyle="1"] .sk-ms-hd{background:linear-gradient(90deg,rgba(184,137,60,0),rgba(184,137,60,.10),rgba(184,137,60,0));
+  box-shadow:inset 0 -1px 0 rgba(184,137,60,.30);color:#9a8560}
+.sk-ms[data-msstyle="1"] .sk-ms-qcf-band:before,.sk-ms[data-msstyle="1"] .sk-ms-qcf-band:after{content:'';position:absolute;left:0;right:0;top:5px;bottom:5px;
+  height:auto;border-radius:6px;background:linear-gradient(180deg,#f9edd3,#f2dfb8);
+  box-shadow:inset 0 0 0 1px rgba(184,137,60,.55),inset 0 0 0 3px #fdf8ee,inset 0 0 0 4px rgba(184,137,60,.20)}
+.sk-ms[data-msstyle="1"] .sk-ms-qcf-band:after{display:none}
+.sk-ms[data-msstyle="1"] .sk-ms-qcf-band .sk-ms-band-t{position:relative;z-index:1;border:0;border-radius:0;padding:0 16px;background:none;box-shadow:none;color:#6f5320;
+  text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.sk-ms[data-msstyle="1"] .sk-ms-qcf-bsm{display:flex;align-items:center;gap:10px}
+.sk-ms[data-msstyle="1"] .sk-ms-qcf-bsm:before,.sk-ms[data-msstyle="1"] .sk-ms-qcf-bsm:after{content:'';flex:1 1 auto;height:1px;
+  background:linear-gradient(90deg,rgba(184,137,60,0),rgba(184,137,60,.45),rgba(184,137,60,0))}
+
+.sk-ms[data-msstyle="2"] .sk-ms-paper{background:radial-gradient(120% 90% at 50% 0%,#fffdf9,#fbf3e4 70%,#f8efdd);border-radius:4px;
+  box-shadow:0 12px 30px rgba(90,66,30,.12),inset 0 0 0 2px rgba(184,137,60,.55),inset 0 0 0 6px #fdf8ee,inset 0 0 0 7px rgba(184,137,60,.22)}
+.sk-ms[data-msstyle="2"] .sk-ms-hd{background:linear-gradient(180deg,#f9efdb,#f4e6ca);border-radius:3px;color:#8a6a34;
+  box-shadow:inset 0 0 0 1px rgba(184,137,60,.35),0 1px 0 rgba(184,137,60,.25)}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-band .sk-ms-band-t{border:1px solid rgba(184,137,60,.65);border-radius:2px;padding:0 24px;
+  box-shadow:inset 0 0 0 2px #fdf8ee,inset 0 0 0 3px rgba(184,137,60,.30);color:#7a5c1f}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-band:before,.sk-ms[data-msstyle="2"] .sk-ms-qcf-band:after{height:3px;
+  background:repeating-linear-gradient(90deg,rgba(184,137,60,.5) 0 6px,rgba(184,137,60,0) 6px 12px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm{position:relative}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm:before,.sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm:after{content:'';position:absolute;top:50%;width:26px;height:1px;
+  background:linear-gradient(90deg,rgba(184,137,60,0),rgba(184,137,60,.55))}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm:before{left:8px}
+.sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm:after{right:8px;transform:scaleX(-1)}
+
+.sk-ms[data-msstyle="3"] .sk-ms-paper{background:#fdf8ee;box-shadow:none;border-radius:0}
+.sk-ms[data-msstyle="3"] .sk-ms-hd{background:none;box-shadow:inset 0 -1px 0 rgba(184,137,60,.22);color:#b3a186}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t{border:0;background:none;box-shadow:none;padding:0 14px;color:#8a6a34}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band:before,.sk-ms[data-msstyle="3"] .sk-ms-qcf-band:after{height:1px}
+.sk-ms[data-msstyle="3"] .sk-ms-ft-orn{color:#cdb894}
+
+/* صفوف شاشة المصادر */
+.skx-src-row{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.skx-src-row:first-child{border-top:0}
+.skx-src-label{flex:0 0 auto;font-size:12.5px;color:var(--ink-3)}
+.skx-src-val{flex:1 1 auto;font-size:13px;line-height:1.8;color:var(--ink)}
+.skx-src-link{flex:0 0 auto;font-size:12px;color:#8a6a34;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body><div id="root"></div>
 <div id="sk-live" role="status" aria-live="polite" aria-atomic="true" style="position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0"></div>
@@ -3079,11 +3125,20 @@ function nextPrayer(t) {
     }).catch(function () { REC.busy = false; recToast(T.recDlFail); });
   }
 
+  /* شكل صفحة المصحف: ١ شريط مذهّب · ٢ إطار مزدوج · ٣ هادئ.
+     للتجربة: ?ms=2 في الرابط، وإلا الافتراضي ١ */
+  function msStyle() {
+    var m = /[?&]ms=([123])/.exec(location.search);
+    if (m) return m[1];
+    var v = lsGet('sakina.msstyle.v1', '1');
+    return (v === '2' || v === '3') ? v : '1';
+  }
   function screenMushaf() {
     /* المصحف والتلاوة ما بيمسكوش الشاشة — الصوت بيكمل والشاشة تقفل عادي */
     wakeOff();
     var T = window.SK_TXT.mushaf;
     var box = el('div', 'sk-ms');
+    box.setAttribute('data-msstyle', msStyle());
     var paper = el('div', 'sk-ms-paper');
     box.appendChild(paper);
 
@@ -3108,8 +3163,7 @@ function nextPrayer(t) {
     bClose.type = 'button';
     bClose.addEventListener('click', function (e) { e.stopPropagation(); closeOverlay(); });
     bar.appendChild(bClose);
-    var cred = el('div', 'sk-ms-credit', T.credit);
-    box.appendChild(cred);
+    /* سطر المصادر اتشال من تحت الصفحة (كان متراكب على رقم الصفحة) — مكانه شاشة «المصادر» في الإعدادات */
     box.appendChild(bar);
 
     /* ===== لوحة الانتقال: رقم صفحة + سورة + جزء (port من تطبيقنا v1.5.1) ===== */
@@ -3730,6 +3784,7 @@ function nextPrayer(t) {
     else if (screen === 'prayer') node = screenPrayer();
     else if (screen === 'fav') node = screenFav();
     else if (screen === 'settings') node = screenSettings();
+    else if (screen === 'sources') node = screenSources();
     else if (screen === 'now') node = screenNow();
     else if (screen === 'search') node = screenSearch();
     else if (screen === 'done') node = screenDone();
@@ -6389,6 +6444,45 @@ function nextPrayer(t) {
   }
   function isFriday(d) { return (d || new Date()).getDay() === 5; }
 
+  /* ---------------- المصادر ----------------
+     نفس نص سطر الحقوق اللي كان تحت صفحة المصحف، مرتب في شاشة لوحدها. */
+  function screenSources() {
+    var T = window.SK_TXT.mushaf;
+    var box = el('div');
+    box.appendChild(head('المصادر'));
+    var card = el('div', 'skx-card');
+    card.appendChild(el('p', 'skx-card-title', 'مصادر محتوى التطبيق'));
+    var raw = String(T.credit || '').split('\u2022');
+    raw.forEach(function (part) {
+      var t = part.trim();
+      if (!t) return;
+      var row = el('div', 'skx-src-row');
+      var link = null;
+      var dm = /\(([a-z0-9.-]+\.[a-z]{2,})\)/i.exec(t);
+      var dom = dm ? dm[1] : (/quran\.com/i.test(t) ? 'quran.com' : null);
+      var body = t.replace(/\s*\(([a-z0-9.-]+\.[a-z]{2,})\)/i, '');
+      var ci = body.indexOf(':');
+      var label = ci > 0 ? body.slice(0, ci).trim() : '';
+      var val = ci > 0 ? body.slice(ci + 1).trim() : body;
+      if (label) row.appendChild(el('span', 'skx-src-label', label));
+      var valEl = el('span', 'skx-src-val', val);
+      row.appendChild(valEl);
+      if (dom) {
+        link = document.createElement('a');
+        link.className = 'skx-src-link';
+        link.href = 'https://' + dom;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = dom;
+        row.appendChild(link);
+      }
+      card.appendChild(row);
+    });
+    box.appendChild(card);
+    box.appendChild(el('p', 'skx-note', 'دي نفس مصادر النصوص والصفحات والتلاوة المستخدمة في التطبيق، منقولة من تحت صفحة المصحف زي ما هي.'));
+    return box;
+  }
+
   function screenSettings() {
     var box = el('div');
     box.appendChild(head('الإعدادات'));
@@ -6412,6 +6506,16 @@ function nextPrayer(t) {
     c0.appendChild(tch);
     c0.appendChild(el('p', 'skx-note', 'الوضع الفاتح هو الأصلي. الداكن نفس التطبيق بدرجات غامقة، و«ورقي دافئ» و«أسود عميق» نفس الهوية بدرجات مختلفة، و«بعد المغرب» بيبدّل لوحده مع مواقيت مدينتك.'));
     box.appendChild(c0);
+
+    var cS = el('div', 'skx-card');
+    cS.appendChild(el('p', 'skx-card-title', 'المصادر'));
+    var bS = el('button', 'sk-ghost', 'مصادر المحتوى');
+    bS.type = 'button';
+    bS.style.width = '100%';
+    bS.addEventListener('click', function () { X.stack.push('sources'); render(); X.root.scrollTop = 0; });
+    cS.appendChild(bS);
+    cS.appendChild(el('p', 'skx-note', 'مصادر نص المصحف وصفحاته وخطوطه والتلاوة — كانت مكتوبة تحت صفحة المصحف واتنقلت هنا.'));
+    box.appendChild(cS);
 
     var c1 = el('div', 'skx-card');
     c1.appendChild(el('p', 'skx-card-title', 'حجم خط الأذكار'));
