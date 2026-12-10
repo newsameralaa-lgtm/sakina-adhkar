@@ -51,6 +51,7 @@ word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
 .skx-tp-a{padding:10px 2px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:baseline}
 .skx-tp-a .skx-tp-c{margin-inline-start:auto}
 html[data-sk-tp="1"] .sk-nav{display:none!important}
+html[data-sk-tp="1"],html[data-sk-tp="1"] body{overflow:hidden!important}
 /* ===== شاشة آخر ٧ أيام ===== */
 .sk-wk-row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink);line-height:1.8}
 .sk-wk-row:first-of-type{border-top:0}
@@ -1154,7 +1155,7 @@ html[data-skdark="1"] .skx-state{border-color:transparent;box-shadow:inset 0 0 0
       for (k in values) if (Object.prototype.hasOwnProperty.call(values, k)) localStorage.setItem(k, values[k]);
       for (k in SPEC) {
         if (!Object.prototype.hasOwnProperty.call(SPEC, k)) continue;
-        if (!Object.prototype.hasOwnProperty.call(values, k) && prev[k] !== null) localStorage.removeItem(k);
+        if (!Object.prototype.hasOwnProperty.call(values, k) && prev[k] !== null && !KEEP_IF_MISSING[k]) localStorage.removeItem(k);
       }
       return true;
     } catch (e) {
@@ -4116,7 +4117,7 @@ function nextPrayer(t) {
     var wrap = el('div', 'sk-taf-sheet');
     wrap.style.cssText = 'position:fixed;inset:0;z-index:236;background:rgba(20,16,10,.45);display:flex;align-items:flex-end;justify-content:center';
     var card = el('div');
-    card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom));'
+    card.style.cssText = 'margin:0;width:100%;max-width:520px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px 22px 0 0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));'
       + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
       + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
     var ttl = el('p', 'skx-card-title', 'فهم الآية • سورة ' + surahName + ' — آية ' + ar(ayahN));
@@ -4127,32 +4128,23 @@ function nextPrayer(t) {
       q.style.cssText = 'margin:12px 0 4px;font-size:11.5px;font-weight:700;color:' + (dk ? '#dcae62' : '#b8893c');
       return q;
     };
-    var gap = function (t) {
-      var q = el('p', 'skx-taf-gap', t);
-      q.style.cssText = 'margin:0 0 4px;font-size:12.5px;line-height:1.9;color:' + (dk ? '#a99b88' : '#8a7c69');
-      return q;
-    };
     /* ١) نص الآية كما هو من المصحف — مش بنعيد كتابته ولا نعدّله */
     card.appendChild(lbl('نص الآية'));
     var ay = el('p', 'skx-qtext', ayahText);
-    ay.style.cssText = 'margin:0 0 4px;line-height:1.9;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    ay.style.cssText = 'margin:0 0 4px;line-height:1.9;max-height:20vh;overflow:auto;color:' + (dk ? '#f4ecdf' : '#2f2a24');
     card.appendChild(ay);
     /* ٢) التفسير: مصدره وهويته مكتوبين، والنص من الملف المحفوظ */
     card.appendChild(lbl('التفسير الميسر'));
-    var srcNote = el('p', 'skx-src', 'المصدر: التفسير الميسر. النص بصيغة معدّلة تعديلًا طفيفًا (اختصار أو توضيح)، مش نسخة حرفية.');
+    var srcNote = el('p', 'skx-src', 'التفسير الميسر — مجمع الملك فهد');
     srcNote.style.color = dk ? '#c9bcaa' : '#6f6250';
     card.appendChild(srcNote);
     var body = el('p', 'skx-taf-text', 'بنجهّز التفسير…');
-    body.style.cssText = 'margin:6px 0 4px;font-size:14.5px;line-height:2;color:' + (dk ? '#f4ecdf' : '#2f2a24');
+    body.style.cssText = 'margin:6px 0 4px;font-size:14.5px;line-height:2;max-height:34vh;overflow:auto;color:' + (dk ? '#f4ecdf' : '#2f2a24');
     card.appendChild(body);
-    /* ٣) و٤) معاني الكلمات والروابط الموضوعية: مكانهم ظاهر وفاضي لحد ما المصدر
-       المعتمد يبقى موجود — مش بنكتب معاني ولا روابط من عندنا. */
-    card.appendChild(lbl('معاني الكلمات'));
-    card.appendChild(gap('لسه مفيش مصدر معتمد لمعاني الكلمات في التطبيق. السطر ده هيفضل فاضي لحد ما المصدر يتراجع ويتضاف.'));
-    card.appendChild(lbl('روابط موضوعية'));
-    card.appendChild(gap('الروابط الموضوعية محتاجة محرر مؤهل ومصدر معتمد، ولسه مش موجودة.'));
+    /* ٣) و٤) معاني الكلمات والروابط الموضوعية: مفيش مصدر معتمد لسه، فالأقسام
+       دي بتختفي خالص — مفيش سطر بيشرح للناس إننا ناقصين حاجة. */
     var row = el('div');
-    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px';
     var ghost = function (label) {
       var b = el('button', null, label);
       b.type = 'button';

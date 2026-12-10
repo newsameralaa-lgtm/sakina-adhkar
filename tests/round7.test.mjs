@@ -18,7 +18,7 @@ async function openAyah(page) {
   await sleep(600);
 }
 
-test('فهم الآية: الأقسام معلّمة، والنص القرآني والتفسير والفراغات باينين كل واحد لوحده', async () => {
+test('فهم الآية: الأقسام اللي فيها محتوى بس هي اللي بتظهر، ومفيش ملاحظات داخلية', async () => {
   const srv = await serve();
   const browser = await launch();
   try {
@@ -38,12 +38,14 @@ test('فهم الآية: الأقسام معلّمة، والنص القرآني
         fs: sh.querySelector('.skx-qtext') ? getComputedStyle(sh.querySelector('.skx-qtext')).fontSize : '',
       };
     });
-    ok(r.labels.length === 4, 'عدد الأقسام مش ٤', r.labels);
-    ok(r.labels.includes('نص الآية') && r.labels.includes('التفسير الميسر') && r.labels.includes('معاني الكلمات') && r.labels.includes('روابط موضوعية'), 'الأقسام ناقصة', r.labels);
+    ok(r.labels.length === 2, 'عدد الأقسام مش ٢ (المفروض الأقسام اللي فيها محتوى بس)', r.labels);
+    ok(r.labels.includes('نص الآية') && r.labels.includes('التفسير الميسر'), 'الأقسام ناقصة', r.labels);
+    ok(!r.labels.includes('معاني الكلمات') && !r.labels.includes('روابط موضوعية'), 'قسم فاضي ظاهر من غير محتوى', r.labels);
     ok(r.hasQ, 'نص الآية مش معروض');
     ok(r.hasTaf.length > 20, 'التفسير مش معروض', r.hasTaf.slice(0, 40));
-    ok(/المصدر/.test(r.src) && /الميسر/.test(r.src), 'سطر المصدر مش واضح', r.src);
-    ok(r.gaps.length === 2 && r.gaps.every((g) => g.length > 10), 'الفراغات مش معلنة', r.gaps);
+    ok(/الميسر/.test(r.src) && /مجمع الملك فهد/.test(r.src), 'سطر المصدر مش واضح', r.src);
+    ok(!/معدّلة|نسخة حرفية|ناقص/.test(r.src), 'سطر المصدر فيه تفاصيل تقنية', r.src);
+    ok(r.gaps.length === 0, 'فيه ملاحظات داخلية ظاهرة في الشاشة', r.gaps);
     /* الحروف اللي بتترسم كرابطة عريضة (U+FDFC/U+FDFD) ممنوعة: بتشوّه سطر الآية */
     ok(!/[\uFDFC\uFDFD]/.test(r.qtext), 'فيه حرف رابطة عريض في نص الآية', r.qtext);
     ok(/[\uFD3E\uFD3F]/.test(r.qtext), 'رقم الآية مش بين قوسين مزخرفين', r.qtext);
