@@ -6078,22 +6078,33 @@ function nextPrayer(t) {
       ctx.font = '400 24px "Amiri Sakina", serif';
       ctx.fillText('سكينة — ذكر وقرآن وتدبر • ' + APP_URL.replace('https://', ''), W / 2, H - 74);
     };
+    /* نفس مشكلة shareImage: toBlob بينتظر فبتضيع لمسة المستخدم، والمشاركة بترجع
+       NotAllowedError بصمت. الرسم والترميز متزامنين، وفشل المشاركة بينزل الصورة. */
     var send = function () {
-      c.toBlob(function (blob) {
-        if (!blob) { shareText(o.name, body); return; }
-        var file = null;
-        try { file = new File([blob], 'sakina.png', { type: 'image/png' }); } catch (e) {}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: 'سكينة' }).catch(function () {});
-        } else {
+      var dataUrl = null;
+      try { dataUrl = c.toDataURL('image/png'); } catch (e) {}
+      if (!dataUrl) { shareText(o.name, body); return; }
+      var file = null;
+      try {
+        var bin = atob(dataUrl.split(',')[1]);
+        var u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        file = new File([u8], 'sakina.png', { type: 'image/png' });
+      } catch (e) {}
+      var save = function () {
+        try {
           var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
+          a.href = dataUrl;
           a.download = 'sakina-' + Date.now() + '.png';
           document.body.appendChild(a);
           a.click();
-          window.setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 3000);
-        }
-      });
+          window.setTimeout(function () { a.remove(); }, 4000);
+          toast('اتنزلت الصورة — شاركها زي ما تحب');
+        } catch (e) { shareText(o.name, body); }
+      };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: 'سكينة' }).catch(save);
+      } else save();
     };
     try { draw(); send(); } catch (e) { shareText(o.name, body); }
   }
@@ -7232,7 +7243,7 @@ function nextPrayer(t) {
       var np = nextPrayer(t);
       if (!np.at) { line.textContent = ''; return; }
       var cfg = prayerCfg();
-      line.textContent = 'الصلاة القادمة: ' + np.name + (np.tomorrow ? ' (بكرة)' : '') + ' ' + fmtTime(np.at, cfg.tz) + ' • ' + cfg.label;
+      line.textContent = 'الصلاة القادمة: ' + np.name + (np.tomorrow ? ' «بكرة»' : '') + ' ' + fmtTime(np.at, cfg.tz) + ' • ' + cfg.label;
     } catch (e) { line.textContent = ''; }
   }
 
@@ -7665,10 +7676,34 @@ return p.default.createElement("div",{className:"sk-home"},
   /* سجل مؤقت بالناتج قبل أي كتابة. إعادة تطبيقه بعد انقطاع تكتب نفس القيم. */
   var PEN="sakina.mig.split44.pending", PK="sakina.progress.v3", FK="sakina.favs.v1";
   var FLAG="sakina.mig.split44", FFLAG="sakina.mig.split44.favs";
+  /* إصلاح لمرة واحدة: ترحيل v44 ضمّ المعوذتين في عدّ واحد على الإخلاص (26:1/27:1)،
+     فالفلق والناس (الفهارس ٢ و٣) فضلوا من غير عدّ. ننسخ العدّ للمفاتيح الناقصة بس،
+     وما بننقصش وما بنصفّرش أي عدّ موجود. لازم يشتغل للناس اللي اترحّلت قبل كده كمان،
+     عشان كده معرّف فوق علامة الترحيل وبيتنادى في الحالتين. */
+  function split44Repair(){
+    var FIX="sakina.mig.split44.muawwidhat";
+    if(localStorage.getItem(FIX))return;
+    try{
+      var P=JSON.parse(localStorage.getItem(PK)||"null");
+      if(!P||!P.counts){localStorage.setItem(FIX,"1");return;}
+      var changed=false;
+      [26,27].forEach(function(c){
+        var src=P.counts[c+":1"];
+        if(typeof src!=="number"||src<3)return;
+        [2,3].forEach(function(i){
+          var k=c+":"+i;
+          if(P.counts[k]===undefined){P.counts[k]=src;changed=true;}
+        });
+      });
+      if(changed)localStorage.setItem(PK,JSON.stringify(P));
+      localStorage.setItem(FIX,"1");
+    }catch(e){}
+  }
   var rawJournal=localStorage.getItem(PEN), j=rawJournal?JSON.parse(rawJournal):null;
   if(localStorage.getItem(FLAG)){
     if(!localStorage.getItem(FFLAG))localStorage.setItem(FFLAG,"1");
     if(j)localStorage.removeItem(PEN);
+    split44Repair();
     return;
   }
   var MAP={24:4,26:1,27:1,28:0};
@@ -7699,25 +7734,7 @@ return p.default.createElement("div",{className:"sk-home"},
   /* إصلاح لمرة واحدة: ترحيل v44 ضمّ المعوذتين في عدّ واحد على الإخلاص (26:1/27:1)،
      فالفلق والناس (الفهارس ٢ و٣) فضلوا من غير عدّ. ننسخ العدّ للمفاتيح الناقصة بس،
      وما بننقصش وما بنصفّرش أي عدّ موجود. */
-  (function () {
-    var FIX = "sakina.mig.split44.muawwidhat";
-    if (localStorage.getItem(FIX)) return;
-    try {
-      var P = JSON.parse(localStorage.getItem(PK) || "null");
-      if (!P || !P.counts) { localStorage.setItem(FIX, "1"); return; }
-      var changed = false;
-      [26, 27].forEach(function (c) {
-        var src = P.counts[c + ":1"];
-        if (typeof src !== "number" || src < 3) return;
-        [2, 3].forEach(function (i) {
-          var k = c + ":" + i;
-          if (P.counts[k] === undefined) { P.counts[k] = src; changed = true; }
-        });
-      });
-      if (changed) localStorage.setItem(PK, JSON.stringify(P));
-      localStorage.setItem(FIX, "1");
-    } catch (e) {}
-  })();
+  split44Repair();
   localStorage.removeItem(PEN);
 }catch(e){}})();
 (function(){try {
