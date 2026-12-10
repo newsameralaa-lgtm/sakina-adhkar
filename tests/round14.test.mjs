@@ -108,3 +108,35 @@ test('السحب الأفقي لسه بيقلّب الصفحة', async () => {
     await page.close();
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('شيت «فهم الآية» على ٣٢٠×٧٢٠: «إغلاق» ظاهر بالكامل وصفوف الأزرار متساوية', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const { page } = await openMushaf(browser, srv.url, 320, 720);
+    const { cx, cy } = await pickPoint(page);
+    await hold(page, cx, cy, { drift: 3 });
+    assert.equal(await sheetOpen(page), true, 'الشيت ما فتحش');
+    const m = await page.evaluate(() => {
+      const card = document.querySelector('.sk-taf-sheet').firstElementChild;
+      const vh = window.innerHeight;
+      const btns = [...card.querySelectorAll('button')].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { t: (b.textContent || '').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
+      });
+      const close = btns.find((b) => b.t === 'إغلاق');
+      return { vh, btns, close, cardScrollable: card.scrollHeight > card.clientHeight + 1 };
+    });
+    assert.ok(m.close, 'زرار الإغلاق مش موجود');
+    assert.ok(m.close.bottom <= m.vh - 16, `زرار الإغلاق لازق في الحد السفلي: bottom ${m.close.bottom} من ${m.vh}`);
+    assert.ok(m.close.top >= 0, 'زرار الإغلاق فوق الشاشة');
+    assert.equal(m.cardScrollable, false, 'الشيت محتاج سكرول على ٣٢٠');
+    /* الصفوف: كل زرارين في صف واحد لازم يكونوا بنفس الارتفاع */
+    const byRow = {};
+    for (const b of m.btns) { (byRow[b.top] = byRow[b.top] || []).push(b.h); }
+    for (const [top, hs] of Object.entries(byRow)) {
+      assert.equal(new Set(hs).size, 1, `صف عند ${top} مش متساوي: ${hs.join(',')}`);
+    }
+    await page.close();
+  } finally { await browser.close(); await srv.close(); }
+});
