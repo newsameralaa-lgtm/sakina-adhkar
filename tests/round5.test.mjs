@@ -200,3 +200,26 @@ test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ الي�
     ok((sb.cap || '') !== (sa.cap || ''), 'السطر الصغير مش بيتحرك مع الدورة', { before: sa.cap, after: sb.cap });
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('ت-٢: مسبحة جديدة من غير تفضيلات مخزّنة بتعرض تقدّم الدورة الافتراضي مش «بلا حد»', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const { page } = await openApp(browser, srv.url);
+    await page.evaluate(() => { localStorage.removeItem('sakina.tas.v1'); localStorage.removeItem('sakina.tasbeeh.v3'); });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
+    await sleep(1500);
+    await clickText(page, 'المسبحة');
+    await page.waitForFunction("document.querySelector('.sk-orb.is-big')", { timeout: 15000 });
+    await sleep(900);
+    const r = await page.evaluate(() => {
+      const n = document.querySelector('.sk-orb.is-big .sk-orb-num');
+      const c = document.querySelector('.sk-app[data-screen="tasbeeh"] .sk-orb-cap');
+      return { num: n ? (n.textContent || '').trim() : null, zero: !!(n && n.getAttribute('data-skzero')), cap: c ? (c.textContent || '').trim() : null };
+    });
+    ok(/الدورة/.test(r.cap || '') && /من/.test(r.cap || ''), 'سطر الدورة الافتراضي مش ظاهر', r.cap);
+    ok(!/بلا حد/.test(r.cap || ''), 'السطر بيقول «بلا حد» رغم إن الهدف الافتراضي ٣٣', r.cap);
+    ok(r.zero || r.num === '٠' || r.num === '', 'الرقم الكبير بيعرض عدّ دورة بدل صفر النهاردة', r);
+  } finally { await browser.close(); await srv.close(); }
+});
