@@ -2114,10 +2114,12 @@ function nextPrayer(t) {
   var TD = null, TD_P = null;
   function tdLoad() {
     if (TD_P) return TD_P;
+    /* لو التحميل فشل مرة (نت قطع أو رد مش ٢٠٠) ما نسيبهوش متخزّن كفشل للأبد:
+       كان TD_P بيفضل محفوظ فبطاقة «تدبر اليوم» ماكانتش بترجع غير بعد reload. */
     TD_P = fetch('./tadabbur.json', { cache: 'force-cache' })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (j) { TD = j || []; return TD; })
-      .catch(function () { TD = []; return TD; });
+      .then(function (r) { if (!r.ok) throw new Error('td'); return r.json(); })
+      .then(function (j) { TD = (j && j.length) ? j : []; if (!TD.length) TD_P = null; return TD; })
+      .catch(function () { TD = []; TD_P = null; return TD; });
     return TD_P;
   }
   function tdToday() {
@@ -2207,9 +2209,11 @@ function nextPrayer(t) {
     card.appendChild(bEl);
     var anchor = fn ? home.querySelector('.skx-fast') : hero;
     if (anchor && anchor.nextSibling) home.insertBefore(card, anchor.nextSibling); else home.appendChild(card);
+    var tries = 0;
     var paint = function () {
       var it = tdToday();
-      if (!it) { card.parentNode && card.parentNode.removeChild(card); return; }
+      /* مفيش بيانات لسه: نجرب تاني بدل ما نشيل الكارت خالص */
+      if (!it) { if (tries++ < 3) window.setTimeout(function () { tdLoad().then(paint); }, 3000); return; }
       qEl.textContent = it.t + ' ﴿' + ar(it.a) + '﴾';
       fEl.textContent = it.f;
       bEl.addEventListener('click', function () { openMushafAt(it.s, it.a); });
