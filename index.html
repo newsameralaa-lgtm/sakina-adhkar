@@ -5902,6 +5902,8 @@ function nextPrayer(t) {
     tasV3Set(0, 0);
     if (window.__skTasV3Reset) { try { window.__skTasV3Reset(); } catch (e) {} }
     paintTas(); paintOrbNum();
+    /* React بيعيد رسم الدايرة بعد الحالة الجديدة — بنعيد رسم الصفر بعده */
+    window.setTimeout(paintOrbNum, 80);
   };
   window.__skTasCycleReset = function () {
     var d = tasGet();
@@ -5909,6 +5911,7 @@ function nextPrayer(t) {
     tasSet(d);
     tasV3Set(0, 0);
     paintTas(); paintOrbNum();
+    window.setTimeout(paintOrbNum, 80);
   };
 
   function tasTap() {
