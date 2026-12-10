@@ -6390,18 +6390,21 @@ function nextPrayer(t) {
       var want = ar(+v3n.count || 0);
       if (want === '٠') {
         /* React بيعيد كتابة النص بعد إعادة الرسم، فالمعيار إن الـSVG نفسه موجود
-           مش إن الخاصية متسجّلة — غير كده الصفر بيرجع علامة صغيرة في الخط. */
+           مش إن الخاصية متسجّلة — غير كده الصفر بيرجع علامة صغيرة في الخط.
+           الصفر العربي «٠» نقطة صغيرة جدًا في الخط فبتظهر كأنها بقعة، والحلقة
+           الفاضية بتتقرا كأن العدّاد فاضي. فبنرسم نقطة مليانة بنفس تقيلة الأرقام. */
         if (!n.querySelector('svg')) {
           n.setAttribute('data-skzero', '1');
           n.setAttribute('aria-label', '٠');
           n.classList.add('is-zero');
-          n.innerHTML = '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="16.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>';
+          n.innerHTML = '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="9" fill="currentColor"/></svg>';
         }
       } else {
-        if (n.getAttribute('data-skzero')) {
+        if (n.getAttribute('data-skzero') || n.classList.contains('is-zero') || n.querySelector('svg')) {
           n.removeAttribute('data-skzero');
           n.removeAttribute('aria-label');
           n.classList.remove('is-zero');
+          if (n.querySelector('svg')) n.textContent = want;
         }
         if ((n.textContent || '').trim() !== want) n.textContent = want;
         if (n.getAttribute('aria-label') !== want) n.setAttribute('aria-label', want);
