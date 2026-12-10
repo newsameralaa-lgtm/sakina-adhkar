@@ -38,7 +38,7 @@ test('التفريق: ٤ أبواب زادت ذكرين، والمعوذات ب�
 });
 
 const seedAndReload = async (page, kv) => {
-  await page.evaluate((o) => { for (const k in o) localStorage.setItem(k, JSON.stringify(o[k])); localStorage.removeItem('sakina.mig.split44'); }, kv);
+  await page.evaluate((o) => { for (const k in o) localStorage.setItem(k, JSON.stringify(o[k])); localStorage.removeItem('sakina.mig.split44'); localStorage.removeItem('sakina.mig.split44.favs'); }, kv);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction("document.querySelector('.sk-app')");
   await sleep(500);
@@ -68,7 +68,7 @@ test('الترحيل آمن لو اشتغل أكتر من مرة', async () => {
   const { page } = await openApp(browser, srv.url, { store: {} });
   await seedAndReload(page, {
     'sakina.progress.v3': { date: '2026-12-10', counts: { '26:2': 2, '26:5': 1 } },
-    'sakina.favs.v1': ['26:1'],
+    'sakina.favs.v1': ['26:5'],
   });
   const once = await page.evaluate(() => localStorage.getItem('sakina.progress.v3') + '|' + localStorage.getItem('sakina.favs.v1'));
   await page.evaluate(() => localStorage.removeItem('sakina.mig.split44'));
@@ -155,6 +155,9 @@ test('مفتاح التشكيل: بيشيل الحركات من العرض وي�
 
 test('البسملة في سطر لوحدها والأقواس مش ظاهرة، والتحويل بيتطبق مرة واحدة', async () => {
   const { page } = await openApp(browser, srv.url, { path: '/?screen=chapter&chapter=26', store: {} });
+  const kursi = await page.$eval('.sk-dhikr', el => el.textContent);
+  assert.match(kursi, /الْقَيُّومُ/);
+  assert.doesNotMatch(kursi, /[{}]/);
   await page.evaluate(() => { const b = [...document.querySelectorAll('button.sk-link')].find((x) => (x.textContent || '').trim() === 'التالي'); if (b) b.click(); });
   await page.waitForFunction(() => (document.querySelector('.sk-dhikr') || {}).textContent?.includes('قُلْ هُوَ'), { timeout: 5000 });
   const info = await page.evaluate(() => {
@@ -166,4 +169,38 @@ test('البسملة في سطر لوحدها والأقواس مش ظاهرة،
   assert.ok(info.first.startsWith('بِسْمِ'), 'أول سطر بسملة');
   assert.equal(info.braces, false, 'مفيش أقواس');
   assert.equal(info.stable, true, 'التحويل ما بيتكررش');
+});
+
+test('ترحيل المفضلة من غير عدّاد بيحصل مرة واحدة والفهارس التالفة ما بتتغيرش', async () => {
+  const { page } = await openApp(browser, srv.url);
+  try {
+    await page.evaluate(() => localStorage.removeItem('sakina.progress.v3'));
+    await seedAndReload(page, { 'sakina.favs.v1': ['26:2', '26:abc', '26:2:3'] });
+    const read = () => page.evaluate(() => ({
+      keys: JSON.parse(localStorage.getItem('sakina.favs.v1')),
+      marker: localStorage.getItem('sakina.mig.split44.favs'),
+    }));
+    assert.deepEqual(await read(), { keys: ['26:4', '26:abc', '26:2:3'], marker: '1' });
+    await page.evaluate(() => localStorage.removeItem('sakina.mig.split44'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelector('.sk-app'));
+    assert.deepEqual(await read(), { keys: ['26:4', '26:abc', '26:2:3'], marker: '1' });
+  } finally { await page.close(); }
+});
+
+test('إخفاء التشكيل بيحفظ علامات نهاية الآية وربع الحزب والسجدة', async () => {
+  const { page } = await openApp(browser, srv.url, { store: { 'sakina.tashkeel.v1': '0' } });
+  try {
+    const sample = 'س\u064B\u0653\u0656\u0670\u06D6\u06DD\u06DE\u06E9';
+    await page.evaluate(text => {
+      const el = document.createElement('p');
+      el.id = 'tashkeel-probe';
+      el.className = 'sk-now-text';
+      el.textContent = text;
+      document.body.appendChild(el);
+    }, sample);
+    await page.waitForFunction(() => document.querySelector('#tashkeel-probe').hasAttribute('data-skfull'));
+    const result = await page.$eval('#tashkeel-probe', el => [el.textContent, el.getAttribute('data-skfull')]);
+    assert.deepEqual(result, ['س\u06DD\u06DE\u06E9', sample]);
+  } finally { await page.close(); }
 });
