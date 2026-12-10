@@ -7189,7 +7189,7 @@ function nextPrayer(t) {
   function toast(msg) {
     if (!toastEl) {
       toastEl = el('div');
-      toastEl.style.cssText = 'position:fixed;inset-inline:0;bottom:28px;margin:auto;max-width:320px;z-index:200;padding:12px 16px;border-radius:14px;background:#2f2a24ee;color:#fdf8ee;font-family:inherit;font-size:13px;line-height:1.7;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none';
+      toastEl.style.cssText = 'position:fixed;inset-inline:0;bottom:calc(70px + env(safe-area-inset-bottom, 0px) + 22px);margin:auto;max-width:320px;z-index:10000;padding:12px 16px;border-radius:14px;background:#2f2a24ee;color:#fdf8ee;font-family:inherit;font-size:13px;line-height:1.7;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none';
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
@@ -7345,9 +7345,9 @@ function nextPrayer(t) {
     if (!home) return;
     var bar = el('div');
     bar.id = 'sk-install';
-    bar.style.cssText = 'display:flex;align-items:center;gap:10px;margin:6px auto 4px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 20px #8c6c3c14';
+    bar.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px auto 4px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 20px #8c6c3c14';
     var txt = el('span');
-    txt.style.cssText = 'flex:1 1 auto;font-size:12.5px;line-height:1.7;color:var(--ink)';
+    txt.style.cssText = 'flex:1 1 160px;min-width:0;font-size:12.5px;line-height:1.7;color:var(--ink)';
     txt.textContent = mode === 'ios' ? 'ثبّت سكينة على شاشتك: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».' : 'ثبّت سكينة على شاشتك تفتح كتطبيق مستقل وتشتغل بدون إنترنت.';
     bar.appendChild(txt);
     var go = el('button', 'sk-chip is-small is-on', mode === 'ios' ? 'إزاي؟' : 'ثبّت التطبيق');
@@ -7358,11 +7358,28 @@ function nextPrayer(t) {
       if (!INSTALL.ev) { toast('من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»'); return; }
       var ev = INSTALL.ev;
       INSTALL.ev = null;
-      ev.prompt();
-      ev.userChoice.then(function (c) {
+      /* ev.prompt() بيفتح شاشة التثبيت بتاعة المتصفح، لكن لو المتصفح رفض يعرضها
+         (أو رد على userChoice ماوصلش خالص) الزر كان بيسيب المستخدم من غير أي رد.
+         فبنضمن رد في كل الحالات: لو مفيش نتيجة في ٤ ثواني بنقول له الطريقة اليدوية. */
+      var settled = false;
+      var fallback = window.setTimeout(function () {
+        if (!settled) { settled = true; toast('من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»'); }
+      }, 4000);
+      var manual = function () {
+        window.clearTimeout(fallback);
+        toast('من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»');
+      };
+      try {
+        if (!ev || typeof ev.prompt !== 'function') { manual(); return; }
+        ev.prompt();
+      } catch (e) { manual(); return; }
+      var ch = ev.userChoice;
+      if (!ch || typeof ch.then !== 'function') { return; }
+      ch.then(function (c) {
+        settled = true; window.clearTimeout(fallback);
         if (c && c.outcome === 'accepted') { installHide(); toast('اتثبتت — افتحها من شاشتك'); }
         else { toast('ممكن تثبتها في أي وقت من الإعدادات'); }
-      });
+      }, manual);
     });
     bar.appendChild(go);
     var x = el('button', 'sk-x');
