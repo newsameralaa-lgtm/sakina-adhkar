@@ -146,3 +146,41 @@ test('F-05: شريط التلاوة بيظهر على تبويب القرآن ل
     ok(!outside, 'الشريط فضل ظاهر بره المصحف');
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('ت-١: ضغطة واحدة على المسبحة بتزيد عدّ اليوم بواحد مش اتنين', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const { page } = await openApp(browser, srv.url);
+    /* نبدأ من عدد معروف، والهدف ٣٣ عشان نتأكد إن عدّاد الهدف كمان بيتحرك بواحد */
+    await page.evaluate(() => {
+      const d = new Date();
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('sakina.tas.v1', JSON.stringify({ day: k, today: 10, total: 100, streak: 1, last: k, goal: 33, gcount: 0, cycles: 0 }));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
+    await sleep(1500);
+    await clickText(page, 'المسبحة');
+    await page.waitForFunction("document.querySelector('.sk-orb.is-big')", { timeout: 15000 });
+    await sleep(800);
+
+    const orb = await page.$('.sk-orb.is-big');
+    const box = await orb.boundingBox();
+    const cx = Math.round(box.x + box.width / 2);
+    const cy = Math.round(box.y + box.height / 2);
+    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('sakina.tas.v1') || 'null'));
+
+    const a = await read();
+    await page.touchscreen.tap(cx, cy);
+    await sleep(800);
+    const b = await read();
+    await page.touchscreen.tap(cx, cy);
+    await sleep(800);
+    const c = await read();
+
+    ok(b && a && b.today - a.today === 1, 'الضغطة الواحدة زوّدت عدّ اليوم ' + ((b && a) ? (b.today - a.today) : '؟') + ' بدل ١', { before: a, after: b });
+    ok(c && b && c.today - b.today === 1, 'الضغطة التانية زوّدت عدّ اليوم ' + ((c && b) ? (c.today - b.today) : '؟') + ' بدل ١', { before: b, after: c });
+    ok(b.gcount - a.gcount === 1, 'عدّاد الهدف اتحرك ' + (b.gcount - a.gcount) + ' بدل ١', { before: a, after: b });
+  } finally { await browser.close(); await srv.close(); }
+});
