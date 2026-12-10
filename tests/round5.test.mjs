@@ -223,3 +223,50 @@ test('ت-٢: مسبحة جديدة من غير تفضيلات مخزّنة بت�
     ok(r.zero || r.num === '٠' || r.num === '', 'الرقم الكبير بيعرض عدّ دورة بدل صفر النهاردة', r);
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها وسطر الدورة ببانين من غير سكرول وفوق الفوتر', async () => {
+  for (const [w, h] of [[320, 720], [390, 844]]) {
+    const srv = await serve();
+    const browser = await launch();
+    try {
+      const { page } = await openApp(browser, srv.url, { width: w, height: h });
+      await page.evaluate(() => {
+        const d = new Date();
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        localStorage.setItem('sakina.tas.v1', JSON.stringify({ day: k, today: 10, total: 120, streak: 3, last: k, goal: 33, gcount: 2, cycles: 1 }));
+        localStorage.setItem('sakina.tasbeeh.v3', JSON.stringify({ text: 'سبحان الله', target: 33, count: 2, rounds: 1 }));
+      });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
+      await sleep(1500);
+      await clickText(page, 'المسبحة');
+      await page.waitForFunction("document.querySelector('.sk-orb.is-big')", { timeout: 15000 });
+      await sleep(900);
+      const r = await page.evaluate(() => {
+        const nav = document.querySelector('.sk-nav') || document.querySelector('.sk-navbar') || document.querySelector('nav');
+        const navTop = nav ? Math.round(nav.getBoundingClientRect().top) : window.innerHeight;
+        const box = (sel) => {
+          const e = document.querySelector(sel);
+          if (!e) return null;
+          const b = e.getBoundingClientRect();
+          return { top: Math.round(b.top), bottom: Math.round(b.bottom) };
+        };
+        return {
+          vh: window.innerHeight, navTop, scrollY: window.scrollY,
+          orb: box('.sk-orb.is-big'),
+          num: box('.sk-orb.is-big .sk-orb-num'),
+          cap: box('.sk-app[data-screen="tasbeeh"] .sk-orb-cap'),
+          chip: box('.sk-app[data-screen="tasbeeh"] .sk-targets .sk-chip'),
+          input: box('.sk-app[data-screen="tasbeeh"] .sk-field input'),
+        };
+      });
+      const tag = w + '×' + h;
+      assert.equal(r.scrollY, 0, tag + ': الصفحة بتفتح مسكرولّة');
+      for (const key of ['orb', 'num', 'cap', 'chip', 'input']) {
+        const b = r[key];
+        ok(!!b, tag + ': عنصر مش موجود (' + key + ')');
+        ok(b.top >= 0 && b.bottom <= r.navTop, tag + ': ' + key + ' بره الشاشة أو تحت الفوتر', { box: b, navTop: r.navTop, vh: r.vh });
+      }
+    } finally { await browser.close(); await srv.close(); }
+  }
+});
