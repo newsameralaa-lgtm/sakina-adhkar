@@ -25,7 +25,11 @@ async function upload(page, p) {
 
 const snapshot = (page) => page.evaluate(() => {
   const out = {};
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); }
+  const keys = Array.from({length: localStorage.length}, (_, i) => localStorage.key(i)).filter(k => k !== null).sort();
+  for (const k of keys) {
+    const value = localStorage.getItem(k);
+    if (value !== null) out[k] = value;
+  }
   return out;
 });
 

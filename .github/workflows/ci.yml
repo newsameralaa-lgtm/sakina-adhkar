@@ -15,7 +15,7 @@ jobs:
         run: npm install --no-audit --no-fund
         working-directory: tests
       - name: Run test suites
-        run: node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round7.test.mjs round11.test.mjs round12.test.mjs round13.test.mjs round14.test.mjs round15.test.mjs round16.test.mjs
+        run: node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round7.test.mjs round11.test.mjs round12.test.mjs round13.test.mjs round14.test.mjs round15.test.mjs round16.test.mjs round17.test.mjs round18.test.mjs
         working-directory: tests
         env:
           CHROME: /usr/bin/google-chrome
