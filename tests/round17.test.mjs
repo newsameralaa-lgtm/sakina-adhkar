@@ -59,9 +59,9 @@ test('الترحيل: التقدم والمفضلة بيتنقلوا للفهر�
   assert.equal(got.p.counts['26:7'], 1, 'الذكر القديم ٥ صار ٧');
   assert.equal(got.p.counts['26:0'], 1, 'الذكر صفر ما اتحركش');
   assert.equal(got.p.counts['28:4'], 1, 'النوم: ٢ صار ٤');
-  assert.ok(got.f.includes('26:1'), 'المفضلة على الذكر المفروز فضلت في مكانها');
-  assert.ok(got.f.includes('26:7'), 'المفضلة ٥ صارت ٧');
-  assert.ok(got.f.includes('12:0'), 'باب تاني ما اتحركش');
+  assert.ok(got.f.items.includes('26:1'), 'المفضلة على الذكر المفروز فضلت في مكانها');
+  assert.ok(got.f.items.includes('26:7'), 'المفضلة ٥ صارت ٧');
+  assert.ok(got.f.items.includes('12:0'), 'باب تاني ما اتحركش');
 });
 
 test('الترحيل آمن لو اشتغل أكتر من مرة', async () => {
@@ -98,7 +98,7 @@ test('الترحيل ذرّي: لو اتقطع في نصه بيرجّع الأص
   }));
   assert.equal(got.p.counts['26:4'], 2, 'العدّاد مرة واحدة بس (ما اتزحزش تاني)');
   assert.equal(got.p.counts['26:6'], undefined, 'مفيش زحزحة مزدوجة');
-  assert.deepEqual(got.f, ['26:7'], 'المفضلة اتصلحت من الأصل واتزحزحت مرة واحدة');
+  assert.deepEqual(got.f, {schema:45,items:['26:7']}, 'المفضلة اتصلحت من الأصل واتزحزحت مرة واحدة');
   assert.equal(got.flag, '1', 'الفلاج اتحط بعد ما خلص');
   assert.equal(got.pen, null, 'النسخة الأصلية اتشالت بعد النجاح');
 });
@@ -177,7 +177,7 @@ test('ترحيل المفضلة من غير عدّاد بيحصل مرة واح�
     await page.evaluate(() => localStorage.removeItem('sakina.progress.v3'));
     await seedAndReload(page, { 'sakina.favs.v1': ['26:2', '26:abc', '26:2:3'] });
     const read = () => page.evaluate(() => ({
-      keys: JSON.parse(localStorage.getItem('sakina.favs.v1')),
+      keys: JSON.parse(localStorage.getItem('sakina.favs.v1')).items,
       marker: localStorage.getItem('sakina.mig.split44.favs'),
     }));
     assert.deepEqual(await read(), { keys: ['26:4', '26:abc', '26:2:3'], marker: '1' });
