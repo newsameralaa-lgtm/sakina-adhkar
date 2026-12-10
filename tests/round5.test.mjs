@@ -255,7 +255,7 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
           vh: window.innerHeight, navTop, scrollY: window.scrollY,
           orb: box('.sk-orb.is-big'),
           num: box('.sk-orb.is-big .sk-orb-num'),
-          cap: box('.sk-app[data-screen="tasbeeh"] .sk-orb-cap'),
+          cap: box('.sk-app[data-screen="tasbeeh"] .skx-figs'),
           chip: box('.sk-app[data-screen="tasbeeh"] .sk-targets .sk-chip'),
           input: box('.sk-app[data-screen="tasbeeh"] .sk-field input'),
         };
@@ -269,4 +269,49 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
       }
     } finally { await browser.close(); await srv.close(); }
   }
+});
+
+
+test('ت-٤ (مقترح): حلقة الخرز بتتقدّم مع الدورة، وضغطة واحدة = عدّ واحد', async () => {
+  const srv = await serve();
+  const browser = await launch();
+  try {
+    const { page } = await openApp(browser, srv.url);
+    await page.evaluate(() => {
+      const d = new Date();
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('sakina.tas.v1', JSON.stringify({ day: k, today: 10, total: 120, streak: 3, last: k, goal: 33, gcount: 2, cycles: 1 }));
+      localStorage.setItem('sakina.tasbeeh.v3', JSON.stringify({ text: 'سبحان الله', target: 33, count: 2, rounds: 1 }));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction("document.querySelector('.sk-nav-item')", { timeout: 20000 });
+    await sleep(1500);
+    await clickText(page, 'المسبحة');
+    await page.waitForFunction("document.querySelector('.skx-beads')", { timeout: 15000 });
+    await sleep(800);
+    const read = () => page.evaluate(() => {
+      const svg = document.querySelector('.skx-beads');
+      const m = svg ? svg.querySelector('mask circle') : null;
+      const figs = [...document.querySelectorAll('.skx-figs .v')].map((x) => x.textContent.trim());
+      const n = document.querySelector('.sk-orb.is-big .sk-orb-num');
+      const d = JSON.parse(localStorage.getItem('sakina.tas.v1') || 'null');
+      return { mask: m ? m.getAttribute('stroke-dasharray') : null, figs, num: n ? n.textContent.trim() : null, today: d ? d.today : null };
+    });
+    const a = await read();
+    ok(!!a.mask, 'مفيش حلقة خرز على الشاشة', a);
+    assert.equal(a.figs.length, 3, 'صف الأرقام مش تلاتة');
+    ok(a.figs[0] === '٣٣', 'الهدف مش ٣٣', a.figs);
+    ok(a.figs[1] === '٣١', 'المتبقي مش ٣١', a.figs);
+    ok(a.figs[2] === '١٢٠', 'المجموع مش ١٢٠', a.figs);
+
+    const orb = await page.$('.sk-orb.is-big');
+    const box = await orb.boundingBox();
+    await page.touchscreen.tap(Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
+    await sleep(800);
+    const b = await read();
+    ok(b.today - a.today === 1, 'الضغطة زوّدت ' + (b.today - a.today) + ' بدل ١', { a, b });
+    ok(b.num === '١١', 'الرقم الكبير بعد ضغطة ' + b.num + ' بدل ١١', b);
+    ok(b.figs[1] === '٣٠', 'المتبقي بعد ضغطة ' + b.figs[1] + ' بدل ٣٠', b.figs);
+    ok(parseFloat(b.mask) > parseFloat(a.mask), 'حلقة الخرز ما اتحركتش', { before: a.mask, after: b.mask });
+  } finally { await browser.close(); await srv.close(); }
 });
