@@ -620,7 +620,7 @@ html[data-skdark="1"] .sk-tasbeeh .sk-tb-btn{background:rgba(255,255,255,.06)}
 .sk-ms .sk-ms-hd,.sk-ms .sk-ms-band-t,.sk-ms .sk-ms-bsm,.sk-ms .sk-ms-text,.sk-ms .sk-ms-ft-n,.sk-ms .sk-ms-sname{font-family:'Amiri Quran','Amiri Sakina',"Noto Naskh Arabic","Geeza Pro",serif}
 /* تجربة فقط (فرع exp/mushaf-bold): نسخ «بولد» للمقارنة — مش منشورة */
 .sk-ms.ms-bold-faux .sk-ms-qcf-line{font-weight:700}
-.sk-ms.ms-bold-stroke .sk-ms-qcf-line{-webkit-text-stroke:.3px currentColor;text-stroke:.3px currentColor}
+.sk-ms.ms-bold-stroke .sk-ms-qcf-line{-webkit-text-stroke:var(--msw,.3px) currentColor;text-stroke:var(--msw,.3px) currentColor}
 .sk-ms.ms-bold-amiri .sk-ms-text,.sk-ms.ms-bold-amiri .sk-ms-line{font-family:"Amiri Sakina",serif!important;font-weight:700}
 
 /* ===== MSAF LAYOUT FIX ===== */
@@ -3197,6 +3197,7 @@ function nextPrayer(t) {
   }
   /* تجربة «بولد»: بنقرا البارامتر وقت التحميل قبل ما الراوتر يمسح الـquery */
   var __SKMSB = (function () { try { return new URLSearchParams(location.search).get('msbold') || ''; } catch (e) { return ''; } })();
+  var __SKMSW = (function () { try { return new URLSearchParams(location.search).get('msw') || '0.3'; } catch (e) { return '0.3'; } })();
   function screenMushaf() {
     /* المصحف والتلاوة ما بيمسكوش الشاشة — الصوت بيكمل والشاشة تقفل عادي */
     wakeOff();
@@ -3206,7 +3207,7 @@ function nextPrayer(t) {
     /* تجربة «بولد» — مش منشورة. القيم: faux (font-weight:700 صناعي) · stroke (حدود) · amiri (ملف Amiri Sakina 700 الحقيقي، وضع النص) */
     if (__SKMSB === 'amiri') { QCF.on = false; box.classList.add('ms-bold-amiri'); }
     else if (__SKMSB === 'faux') box.classList.add('ms-bold-faux');
-    else if (__SKMSB === 'stroke') box.classList.add('ms-bold-stroke');
+    else if (__SKMSB === 'stroke') { box.classList.add('ms-bold-stroke'); box.style.setProperty('--msw', __SKMSW + 'px'); }
     var paper = el('div', 'sk-ms-paper');
     box.appendChild(paper);
 
