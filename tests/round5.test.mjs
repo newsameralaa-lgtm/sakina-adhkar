@@ -255,8 +255,16 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
           const b = e.getBoundingClientRect();
           return { top: Math.round(b.top), bottom: Math.round(b.bottom) };
         };
+        const headers = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] .sk-top')].filter((e) => e.offsetParent !== null).length;
+        const visible = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] .sk-tasbeeh > *')].filter((e) => e.offsetParent !== null);
+        const firstTop = Math.min(...visible.map((e) => Math.round(e.getBoundingClientRect().top)));
+        const headerEl = document.querySelector('.sk-app[data-screen="tasbeeh"] .sk-top');
+        const resetLabels = [...document.querySelectorAll('.sk-app[data-screen="tasbeeh"] button')].filter((e) => e.offsetParent !== null).map((e) => (e.textContent || '').trim()).filter((t) => t.includes('صف'));
         return {
           vh: window.innerHeight, navTop, scrollY: window.scrollY,
+          docH: document.documentElement.scrollHeight,
+          headers, topIsHeader: !!headerEl && Math.round(headerEl.getBoundingClientRect().top) === firstTop,
+          resetLabels, uniqueResets: [...new Set(resetLabels)],
           orb: box('.sk-orb.is-big'),
           num: box('.sk-orb.is-big .sk-orb-num'),
           cap: box('.sk-app[data-screen="tasbeeh"] .skx-figs'),
@@ -266,6 +274,10 @@ test('ت-٣: على ٣٢٠×٧٢٠ و٣٩٠×٨٤٤ الدايرة ورقمها 
       });
       const tag = w + '×' + h;
       assert.equal(r.scrollY, 0, tag + ': الصفحة بتفتح مسكرولّة');
+      assert.ok(r.docH <= r.vh + 1, tag + ': الصفحة أطول من الشاشة (scrollHeight ' + r.docH + ' مقابل ' + r.vh + ')');
+      assert.equal(r.headers, 1, tag + ': الهيدر مش مرة واحدة');
+      assert.ok(r.topIsHeader, tag + ': فيه محتوى فوق الهيدر');
+      assert.equal(r.resetLabels.length, r.uniqueResets.length, tag + ': أزرار تصفير مكرّرة ' + r.resetLabels.join(' / '));
       for (const key of ['orb', 'num', 'cap', 'chip', 'input']) {
         const b = r[key];
         ok(!!b, tag + ': عنصر مش موجود (' + key + ')');
