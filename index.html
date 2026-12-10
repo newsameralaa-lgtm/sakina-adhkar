@@ -429,7 +429,7 @@ html[data-skfs="small"] .skx-qtext{font-size:20px}
 .skx-qtext .skx-ay.is-flash{background:#b8893c2e;box-shadow:0 0 0 5px #b8893c2e;transition:background .4s}
 
 /* سطر الدعاء: مسافات طبيعية بدون تباعد حروف */
-.sk-signoff{letter-spacing:normal;word-spacing:normal;text-align:center;text-wrap:balance}
+.sk-signoff{letter-spacing:normal;word-spacing:normal;text-align:center;text-wrap:balance;font-size:13.5px;line-height:1.75;-webkit-text-stroke:.2px currentColor;paint-order:stroke fill}
 
 /* ===== الوضع الداكن (اختياري) — نفس المقاسات والزوايا، درجات غامقة من ألواننا ===== */
 html[data-skdark="1"]{color-scheme:dark;background:#12100e}
@@ -1237,14 +1237,12 @@ html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
   background:linear-gradient(180deg,#fffdf8 0%,#fdf7ea 100%);
   border-radius:6px;
   box-shadow:
-    inset 0 0 0 1px var(--mz1),
-    inset 0 0 0 3px #fdf8ee,
-    inset 0 0 0 4px rgba(184,137,60,.85),
-    inset 0 0 0 7px #fdf8ee,
-    inset 0 0 0 8px rgba(184,137,60,.45),
-    inset 0 0 0 11px #fdf8ee,
-    inset 0 0 0 12px rgba(184,137,60,.20),
-    inset 0 0 46px rgba(184,137,60,.07),
+    inset 0 0 0 3px var(--mz1),
+    inset 0 0 0 6px #fdf8ee,
+    inset 0 0 0 7px rgba(184,137,60,.85),
+    inset 0 0 0 10px #fdf8ee,
+    inset 0 0 0 11px rgba(184,137,60,.45),
+    inset 0 0 42px rgba(184,137,60,.06),
     0 14px 34px rgba(90,66,30,.13);
 }
 }
@@ -1272,7 +1270,7 @@ html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
 
 /* ---------- (ب) هادي حديث ---------- */
 .sk-ms[data-msstyle="2"] .sk-ms-paper{background:#fdf8ee;border-radius:0;
-  box-shadow:inset 0 0 0 1px rgba(184,137,60,.16)}
+  box-shadow:inset 0 0 0 3px rgba(184,137,60,.18)}
 .sk-ms[data-msstyle="2"] .sk-ms-hd{color:#b9a888;box-shadow:inset 0 -1px 0 rgba(184,137,60,.16);letter-spacing:0}
 .sk-ms[data-msstyle="2"] .sk-ms-qcf-band{padding:0}
 .sk-ms[data-msstyle="2"] .sk-ms-qcf-band:before,.sk-ms[data-msstyle="2"] .sk-ms-qcf-band:after{
@@ -1291,6 +1289,30 @@ html[data-skdark="1"] .sk-nav-item{color:var(--ink-3)}
   background-position:center, center}
 .sk-ms[data-msstyle="2"] .sk-ms-qcf-bsm:after{transform:scaleX(-1)}
 .sk-ms[data-msstyle="2"] .sk-ms-ft-orn{color:#d3c2a2}
+
+/* ---------- (ج) إطار الصفحة — أسلوب v38 معدّل: ورقة بإطار مستدير من غير ما نلمس مقاس الورقة ---------- */
+.sk-ms[data-msstyle="3"] .sk-ms-leaf{
+  border-radius:10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(184,137,60,.55),
+    inset 0 0 0 4px #fffdf6,
+    inset 0 0 0 5px rgba(184,137,60,.30);
+}
+.sk-ms[data-msstyle="3"] .sk-ms-hd{color:#8a6a34;opacity:1;box-shadow:inset 0 -1px 0 rgba(184,137,60,.35)}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band{justify-content:center}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band:before,.sk-ms[data-msstyle="3"] .sk-ms-qcf-band:after{content:none}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t{
+  position:relative;display:inline-flex;align-items:center;height:30px;line-height:1;
+  border:1px solid rgba(184,137,60,.65);border-radius:6px;padding:0 22px;font-weight:700;color:#7a5c1f;background:#fdf8ee;
+  box-shadow:inset 0 0 0 2px #fffdf6,inset 0 0 0 3px rgba(184,137,60,.30)}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t:before,.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t:after{
+  content:'';position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;background:#b8893c;transform:rotate(45deg)}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t:before{right:-20px}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-band .sk-ms-band-t:after{left:-20px}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-bsm{display:flex;align-items:center;justify-content:center;gap:14px;font-size:calc(var(--fs,20px) * .85)}
+.sk-ms[data-msstyle="3"] .sk-ms-qcf-bsm:before,.sk-ms[data-msstyle="3"] .sk-ms-qcf-bsm:after{
+  content:'';flex:0 0 auto;width:5px;height:5px;background:#b8893c;transform:rotate(45deg)}
+.sk-ms[data-msstyle="3"] .sk-ms-ft-orn{color:#c9b48c}
 
 /* صفوف شاشة المصادر */
 .skx-src-row{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
@@ -3155,9 +3177,10 @@ function nextPrayer(t) {
   /* شكل صفحة المصحف: ١ شريط مذهّب · ٢ إطار مزدوج · ٣ هادئ.
      للتجربة: ?ms=2 في الرابط، وإلا الافتراضي ١ */
   function msStyle() {
-    var m = /[?&]ms=([12])/.exec(location.search);
+    var m = /[?&]ms=([123])/.exec(location.search);
     if (m) return m[1];
-    return lsGet('sakina.msstyle.v1', '1') === '2' ? '2' : '1';
+    var v = lsGet('sakina.msstyle.v1', '1');
+    return (v === '2' || v === '3') ? v : '1';
   }
   function screenMushaf() {
     /* المصحف والتلاوة ما بيمسكوش الشاشة — الصوت بيكمل والشاشة تقفل عادي */
