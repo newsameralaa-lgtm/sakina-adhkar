@@ -128,7 +128,10 @@ test('F-24: morning adhkar has no duplicate dhikr and the count matches the data
     const n = [...document.querySelectorAll('.sk-chapter')].find((x) => x.textContent.includes('أذكار الصباح'));
     return n ? n.textContent.trim().slice(0, 60) : null;
   });
-  ok(/٢٣/.test(chip || ''), 'chapter count label', chip);
+  // الرقم بيتحسب من بيانات الباب نفسها (__SK_CH) مش مثبّت، عشان ما يبقاش قديم لو الباب كبر أو صغر
+  const expected = r.n;
+  const arabic = String(expected).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  ok(!!chip && (chip.includes(arabic) || chip.includes(String(expected))), 'chapter count label', { chip, expected });
 });
 
 test('F-23/F-22: benefit line has no literal brackets, About discloses partial coverage', async () => {
