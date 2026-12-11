@@ -40,23 +40,37 @@ test('F-01: long-press an ayah opens the tafsir sheet, closes and reopens withou
   await navTo(page, 'quran');
   await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
   await sleep(800);
+  /* من دفعة تفاعل المصحف (الشكل اللي سامر وافق عليه ٦:٤٤ ص): الضغطة على آية
+     بتفتح شريط الآية، والتفسير زرار جوّه الشريط. الاختبار لسه بيتأكد إن الشيت
+     بيفتح وبيقفل ويفتح تاني — الطريق بس اللي اتغيّر. والنقطة في نص الصفحة
+     لأن الأطراف (١٥٪) بتقلّب الصفحة. */
   const press = async () => page.evaluate(async () => {
-    const spans = [...document.querySelectorAll('.sk-ms-paper span')].filter((s) => s.textContent.trim().length > 0);
+    const spans = [...document.querySelectorAll('.sk-ms-paper .sk-ms-ay')].filter((s) => s.textContent.trim().length > 0);
     const el = spans[3] || spans[0];
-    const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 20, clientY: 20, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+    const r = el.getBoundingClientRect();
+    const x = Math.round(Math.max(r.left + r.width / 2, window.innerWidth * 0.3));
+    const y = Math.round(r.top + r.height / 2);
+    const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
     fire('pointerdown');
-    await new Promise((r) => setTimeout(r, 620));
+    await new Promise((r2) => setTimeout(r2, 80));
     fire('pointerup');
   });
-  await press();
-  await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+  const openSheet = async () => {
+    await press();
+    await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+    await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+      if (b) b.click();
+    });
+    await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+  };
+  await openSheet();
   const txt = await page.evaluate(() => document.querySelector('.sk-taf-sheet').textContent.trim().slice(0, 40));
   ok(txt.length > 0, 'tafsir sheet empty');
   await page.evaluate(() => { const x = [...document.querySelectorAll('.sk-taf-sheet button')].find((b) => /إغلاق|✕/.test(b.textContent)); if (x) x.click(); });
   await sleep(500);
   ok(await page.evaluate(() => !document.querySelector('.sk-taf-sheet')), 'tafsir sheet did not close');
-  await press();
-  await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+  await openSheet();
   ok(!errors.some((e) => /is not defined/.test(e)), 'console ReferenceError', errors);
 });
 
