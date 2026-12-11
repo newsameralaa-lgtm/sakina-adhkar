@@ -1467,11 +1467,11 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-app .sk-link{min-height:44px}
 
 /* شريحة الاستكمال — بتقعد في شريط فوق الورقة ومش بتغطي النص */
-.sk-ms-resume{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px 0}
+.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0}
 .sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
 .sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
 .sk-ms-resume-x svg{width:14px;height:14px}
-.sk-ms-pill{position:relative;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-ms-pill{position:relative;display:block;line-height:0;font:inherit;align-self:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sk-ms-pill:after{content:'';position:absolute;inset:-13px -10px;border-radius:12px}
 .sk-ms-pill:active{opacity:.6}
 </style>
@@ -3846,9 +3846,6 @@ function nextPrayer(t) {
         X.root.scrollTop = 0;
         if (MS.resumePending) {
           var rp = MS.resumePending; MS.resumePending = 0;
-          /* الشريحة بتقعد مكان شريط الأدوات العلوي — فبنخفي الشريط الأول
-             عشان ما يحصلش تراكب والضغطة توصل للشريحة مش لزر «خروج» */
-          chrome(false);
           resumeChip(rp);
         }
       }).catch(function (e) {
