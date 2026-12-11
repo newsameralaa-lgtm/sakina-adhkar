@@ -3581,6 +3581,7 @@ function nextPrayer(t) {
     box.appendChild(paper);
 
     var bar = el('div', 'sk-ms-bar');
+    function barGuarded() { return !!(MS.barGuard && Date.now() < MS.barGuard); }
     var bSave = el('button', 'sk-chip is-small is-on', '');
     bSave.type = 'button';
     bSave.setAttribute('aria-label', T.savePos);
@@ -3588,23 +3589,23 @@ function nextPrayer(t) {
        عشان الخمس شرائح تفضل في صف واحد ومفيش زر ينزل على نص الصفحة */
     bSave.appendChild(el('span', 'sk-lbl-long', T.savePos));
     bSave.appendChild(el('span', 'sk-lbl-short', 'حفظ'));
-    bSave.addEventListener('click', function (e) { e.stopPropagation(); doSave(); });
+    bSave.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; doSave(); });
     bar.appendChild(bSave);
     var bKh = el('button', 'sk-chip is-small', T.khatmas);
     bKh.type = 'button';
-    bKh.addEventListener('click', function (e) { e.stopPropagation(); mount(); X.stack.push('khatmas'); render(); X.root.scrollTop = 0; });
+    bKh.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; mount(); X.stack.push('khatmas'); render(); X.root.scrollTop = 0; });
     bar.appendChild(bKh);
     var bJump = el('button', 'sk-chip is-small', T.jumpBtn);
     bJump.type = 'button';
-    bJump.addEventListener('click', function (e) { e.stopPropagation(); toggleJump(); });
+    bJump.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; toggleJump(); });
     bar.appendChild(bJump);
     var bTaf = el('button', 'sk-chip is-small', T.tafsirBtn);
     bTaf.type = 'button';
-    bTaf.addEventListener('click', function (e) { e.stopPropagation(); togglePageTafsir(); });
+    bTaf.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; togglePageTafsir(); });
     bar.appendChild(bTaf);
     var bClose = el('button', 'sk-chip is-small', T.exit);
     bClose.type = 'button';
-    bClose.addEventListener('click', function (e) { e.stopPropagation(); closeOverlay(); });
+    bClose.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; closeOverlay(); });
     bar.appendChild(bClose);
     /* B7: تنقّل صفحة بصفحة — السابق على اليمين والتالي على الشمال (اتجاه المصحف) */
     var bPrev = el('button', 'sk-ms-tool', '');
@@ -4020,17 +4021,6 @@ function nextPrayer(t) {
         hd.appendChild(el('span', 'sk-ms-sname', ch0 ? ch0.name : ''));
         var jz = (d ? d.j : q.juz) || 1;
         hd.appendChild(el('span', 'sk-ms-juz', T.juz + ' ' + (JUZ_ORD[jz - 1] || '')));
-        /* شريط الرأس هو مكان شريط الأدوات — الضغط عليه (برّه الشريحة) بيرجّع الشريط */
-        hd.addEventListener('touchend', function (e) {
-          if (e.target && e.target.closest && e.target.closest('.sk-ms-resume')) return;
-          e.stopPropagation();
-          if (!MS.chrome) chrome(true);
-        });
-        hd.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (e.target && e.target.closest && e.target.closest('.sk-ms-resume')) return;
-          if (!MS.chrome) chrome(true);
-        });
         leaf.appendChild(hd);
 
         var body = el('div', 'sk-ms-flow');
@@ -4150,6 +4140,18 @@ function nextPrayer(t) {
       if (z === 'next') step(1);
       else if (z === 'prev') step(-1);
       else {
+        /* شريط الرأس (فوق الصفحة) هو مكان شريط الأدوات — الضغط عليه بيرجّعه.
+           الضغطة بتولّد click على نفس الإحداثيات بعد ما الشريط يظهر، فالزر اللي
+           بيطلع تحت الإصبع كان بيتداس عليه (كان بيفتح «تفسير» أو «خروج»)، فبنمنع
+           ضغطات الشريط لمدة قصيرة بعد الاسترجاع. */
+        if (!MS.chrome) {
+          var bandTop = ayRoot().querySelector('.sk-ms-hd');
+          if (bandTop && e && e.y <= bandTop.getBoundingClientRect().bottom + 8) {
+            MS.barGuard = Date.now() + 600;
+            chrome(true);
+            return;
+          }
+        }
         /* نص الصفحة مش للتقليب: لو الضغطة على آية شريط الآية هو اللي بيفتح */
         if (e && e.target && e.target.closest && e.target.closest('.sk-ms-ay')) return;
         if (MS.chrome) closeJump();
@@ -4186,7 +4188,7 @@ function nextPrayer(t) {
       if (MS.ayHandled) { MS.ayHandled = false; gest = null; return; }
       if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && dt < 700) {
         lastAct = Date.now();
-        act(zone(t), { target: e.target || t.target });
+        act(zone(t), { target: e.target || t.target, y: t.clientY || 0 });
       }
     }
     MS.ui = {
