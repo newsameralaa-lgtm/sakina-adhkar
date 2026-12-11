@@ -22,7 +22,7 @@ test('32 ordered cards each, optional personal counts, and previously available 
     const raw=html.slice(html.indexOf('var SKBENEFIT=')+'var SKBENEFIT='.length);
     const benefits=JSON.parse(raw.slice(0,raw.indexOf(';function zp(')));
     assert.deepEqual(Object.entries(benefits).filter(([,v])=>v.includes('أدركته شفاعتي')).map(([k])=>k),['134:0','134:1']);
-    for(const i of [0,1]){assert.match(benefits['134:'+i],/حين يصبح عشرًا، وحين يمسي عشرًا، أدركته شفاعتي يوم القيامة/);assert.match(benefits['134:'+i],/رواية مختلف في ثبوتها:.*صِدِّيق خان.*الألباني.*الشخصي/);assert.match(data[4][i].ref,/أبي الدرداء.*ابن أبي عاصم.*61.*فتاوى صِدِّيق خان.*339.*السلسلة الضعيفة.*5788/);assert.match(data[4][i].historyLabel,i===0?/الصباح/:/المساء/);}
+    for(const i of [0,1]){assert.match(benefits['134:'+i],/حين يصبح عشرًا، وحين يمسي عشرًا، أدركته شفاعتي يوم القيامة/);assert.match(benefits['134:'+i],/رواية مختلف في ثبوتها:.*صِدِّيق خان.*الألباني.*الشخصي/);assert.match(data[4][i].ref,/أبي الدرداء.*ابن أبي عاصم.*٦١.*فتاوى صِدِّيق خان.*٣٣٩.*السلسلة الضعيفة.*٥٧٨٨/);assert.match(data[4][i].historyLabel,i===0?/الصباح/:/المساء/);}
     assert.deepEqual(data[3].map(x=>x.count),[10,10]);assert.deepEqual(data[4].map(x=>x.count),[10,10]);assert.deepEqual(data[5].map(x=>x.count),[3]);assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
 });
