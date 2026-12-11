@@ -1471,6 +1471,9 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
 .sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
 .sk-ms-resume-x svg{width:14px;height:14px}
+.sk-ms-pill{position:relative;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-ms-pill:after{content:'';position:absolute;inset:-13px -10px;border-radius:12px}
+.sk-ms-pill:active{opacity:.6}
 </style>
 </head>
 <body><div id="root"></div>
@@ -3466,6 +3469,10 @@ function nextPrayer(t) {
     jSurah.setAttribute('aria-label', T.jumpSurahPh);
     var jJuz = document.createElement('select');
     jJuz.setAttribute('aria-label', T.jumpJuzPh);
+    /* اختيار سورة أو جزء بيمسح رقم الصفحة — قبل كده الرقم كان بيفضل
+       متعبّي بالصفحة الحالية فيغلب على اختيار الجزء ويفتح نفس الصفحة */
+    jSurah.addEventListener('change', function () { if (jSurah.value) jPage.value = ''; });
+    jJuz.addEventListener('change', function () { if (jJuz.value) jPage.value = ''; });
     var jRow2 = el('div', 'sk-ms-jump-row');
     jRow2.appendChild(jSurah); jRow2.appendChild(jJuz);
     jumpEl.appendChild(jRow2);
@@ -3816,7 +3823,12 @@ function nextPrayer(t) {
         bPlay.addEventListener('click', function (e) { e.stopPropagation(); recPage(); });
         ft.appendChild(bPlay);
         ft.appendChild(bMark);
-        ft.appendChild(pageOrn(p));
+        var bPill = el('button', 'sk-ms-pill');
+        bPill.type = 'button';
+        bPill.setAttribute('aria-label', T.jumpBtn || 'انتقال');
+        bPill.appendChild(pageOrn(p));
+        bPill.addEventListener('click', function (e) { e.stopPropagation(); toggleJump(); });
+        ft.appendChild(bPill);
         ft.appendChild(bList);
         leaf.appendChild(ft);
         paper.appendChild(leaf);
