@@ -666,9 +666,11 @@ html[data-skdark="1"] .sk-tasbeeh .sk-tb-btn{background:rgba(255,255,255,.06)}
 .sk-ms .sk-ms-flow{padding-top:2px;padding-bottom:0}
 .sk-ms .sk-ms-ft{flex:0 0 auto;padding-top:5px}
 .sk-ms .sk-ms-text{word-spacing:-.02em}
-.sk-ms-bar{justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px 12px;background:linear-gradient(180deg,rgba(246,236,216,.99),rgba(246,236,216,.82) 62%,rgba(246,236,216,0))}
+.sk-ms-bar{justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px 12px;background:linear-gradient(180deg,rgba(246,236,216,1) 0%,rgba(246,236,216,1) calc(100% - 10px),rgba(246,236,216,0) 100%)}
 .sk-ms-bar .sk-chip{min-height:34px;padding:0 9px;font-size:12px;flex:0 0 auto}
 .sk-ms-bar{gap:6px}
+.sk-ms-bar .sk-lbl-short{display:none}
+@media(max-width:359px){.sk-ms-bar .sk-chip{padding:0 7px;font-size:11.5px}.sk-ms-bar{gap:5px;padding:8px 8px 12px}.sk-ms-bar .sk-lbl-long{display:none}.sk-ms-bar .sk-lbl-short{display:inline}}
 .sk-ms-hint-toast{position:absolute;left:50%;top:5px;transform:translateX(-50%);z-index:4;padding:5px 14px;border-radius:999px;background:rgba(58,45,26,.72);color:#fdf8ee;font-family:inherit;font-size:11.5px;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(50,35,15,.18);animation:skHintIn .28s ease-out}
 @keyframes skHintIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .sk-ms .sk-ms-ft{flex:0 0 auto;padding-top:4px;display:flex;align-items:center;justify-content:center;gap:12px}
@@ -3415,8 +3417,13 @@ function nextPrayer(t) {
     box.appendChild(paper);
 
     var bar = el('div', 'sk-ms-bar');
-    var bSave = el('button', 'sk-chip is-small is-on', T.savePos);
+    var bSave = el('button', 'sk-chip is-small is-on', '');
     bSave.type = 'button';
+    bSave.setAttribute('aria-label', T.savePos);
+    /* «حفظ الموضع» أطول شريحة في الشريط — بتتقصر لـ«حفظ» تحت ٣٦٠px
+       عشان الخمس شرائح تفضل في صف واحد ومفيش زر ينزل على نص الصفحة */
+    bSave.appendChild(el('span', 'sk-lbl-long', T.savePos));
+    bSave.appendChild(el('span', 'sk-lbl-short', 'حفظ'));
     bSave.addEventListener('click', function (e) { e.stopPropagation(); doSave(); });
     bar.appendChild(bSave);
     var bKh = el('button', 'sk-chip is-small', T.khatmas);
