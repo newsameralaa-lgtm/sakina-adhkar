@@ -6670,11 +6670,23 @@ function nextPrayer(t) {
       else scr.appendChild(figs);
     }
     var vals = figs.querySelectorAll('.v');
-    var a1 = target > 0 ? ar(target) : 'بلا حد';
-    var a2 = target > 0 ? ar(Math.max(0, target - cnt)) : '—';
+    var fEls = figs.querySelectorAll('.f');
+    var a1, a2;
+    /* B4: من غير هدف مش بنعرض «بلا حد / —» — بنعرض المجموع والنهاردة */
+    if (target > 0) {
+      if (fEls[0]) { var l1 = fEls[0].querySelector('.l'); if (l1 && l1.textContent !== 'الهدف') l1.textContent = 'الهدف'; }
+      if (fEls[1]) { fEls[1].style.display = ''; var l2 = fEls[1].querySelector('.l'); if (l2 && l2.textContent !== 'المتبقي') l2.textContent = 'المتبقي'; }
+      if (fEls[2]) fEls[2].style.borderInlineStart = '';
+      a1 = ar(target); a2 = ar(Math.max(0, target - cnt));
+    } else {
+      if (fEls[0]) { var lm = fEls[0].querySelector('.l'); if (lm && lm.textContent !== 'المجموع') lm.textContent = 'المجموع'; }
+      if (fEls[1]) fEls[1].style.display = 'none';
+      if (fEls[2]) fEls[2].style.borderInlineStart = 'none';
+      a1 = ar(d.total || 0); a2 = '';
+    }
     var a3 = ar(d.today || 0);
     if (vals[0] && vals[0].textContent !== a1) vals[0].textContent = a1;
-    if (vals[1] && vals[1].textContent !== a2) vals[1].textContent = a2;
+    if (vals[1] && a2 !== '' && vals[1].textContent !== a2) vals[1].textContent = a2;
     if (vals[2] && vals[2].textContent !== a3) vals[2].textContent = a3;
   }
   function paintTas() {
