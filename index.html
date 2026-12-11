@@ -7526,7 +7526,11 @@ function nextPrayer(t) {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     } catch (e) { return false; }
   }
-  function installHide() { var b = document.getElementById('sk-install'); if (b) b.remove(); }
+  function installHide() {
+    /* الإخفاء بيلغي المؤقّت اللي لسه مستني يعرض البانر — من غيره البانر كان بيرجع */
+    if (INSTALL.t) { window.clearTimeout(INSTALL.t); INSTALL.t = 0; }
+    var b = document.getElementById('sk-install'); if (b) b.remove();
+  }
   function installBar(mode) {
     if (isStandalone()) { installHide(); return; }
     if (document.getElementById('sk-install')) return;
@@ -7539,16 +7543,6 @@ function nextPrayer(t) {
     txt.style.cssText = 'flex:1 1 160px;min-width:0;font-size:12.5px;line-height:1.7;color:var(--ink)';
     txt.textContent = mode === 'ios' ? 'ثبّت سكينة على شاشتك: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».' : 'ثبّت سكينة على شاشتك تفتح كتطبيق مستقل وتشتغل بدون إنترنت.';
     bar.appendChild(txt);
-    var x = el('button', 'sk-install-x', '×');
-    x.type = 'button';
-    x.setAttribute('aria-label', 'إغلاق');
-    x.style.cssText = 'flex:0 0 auto;width:32px;height:32px;border:0;background:transparent;color:var(--ink2,#7a6a52);font-size:20px;line-height:1;border-radius:50%;cursor:pointer';
-    x.addEventListener('click', function (e) {
-      e.stopPropagation();
-      lsSet('sakina.install.hide.v1', 1);
-      installHide();
-    });
-    bar.appendChild(x);
     var go = el('button', 'sk-chip is-small is-on', mode === 'ios' ? 'إزاي؟' : 'ثبّت التطبيق');
     go.type = 'button';
     go.style.flex = '0 0 auto';
@@ -7605,7 +7599,10 @@ function nextPrayer(t) {
     window.addEventListener('appinstalled', function () { installHide(); });
     var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (!lsGet('sakina.install.hide.v1', 0) && !isStandalone()) {
-      window.setTimeout(function () {
+      INSTALL.t = window.setTimeout(function () {
+        INSTALL.t = 0;
+        /* الإخفاء يغلب المؤقّت: لو المستخدم قفل البانر بدري، ما يرجعش تاني */
+        if (INSTALL.dismissed || lsGet('sakina.install.hide.v1', 0)) return;
         if (!document.getElementById('sk-install')) installBar(INSTALL.ev ? 'prompt' : (ios ? 'ios' : 'prompt'));
       }, 2500);
     }
