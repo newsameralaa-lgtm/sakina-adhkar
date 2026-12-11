@@ -7479,6 +7479,16 @@ function nextPrayer(t) {
     txt.style.cssText = 'flex:1 1 160px;min-width:0;font-size:12.5px;line-height:1.7;color:var(--ink)';
     txt.textContent = mode === 'ios' ? 'ثبّت سكينة على شاشتك: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».' : 'ثبّت سكينة على شاشتك تفتح كتطبيق مستقل وتشتغل بدون إنترنت.';
     bar.appendChild(txt);
+    var x = el('button', 'sk-install-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'إغلاق');
+    x.style.cssText = 'flex:0 0 auto;width:32px;height:32px;border:0;background:transparent;color:var(--ink2,#7a6a52);font-size:20px;line-height:1;border-radius:50%;cursor:pointer';
+    x.addEventListener('click', function (e) {
+      e.stopPropagation();
+      lsSet('sakina.install.hide.v1', 1);
+      installHide();
+    });
+    bar.appendChild(x);
     var go = el('button', 'sk-chip is-small is-on', mode === 'ios' ? 'إزاي؟' : 'ثبّت التطبيق');
     go.type = 'button';
     go.style.flex = '0 0 auto';
