@@ -1465,6 +1465,12 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-star{width:44px;height:44px}
 .sk-x{width:44px;height:44px}
 .sk-app .sk-link{min-height:44px}
+
+/* شريحة الاستكمال — بتقعد في شريط فوق الورقة ومش بتغطي النص */
+.sk-ms-resume{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px 0}
+.sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
+.sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
+.sk-ms-resume-x svg{width:14px;height:14px}
 </style>
 </head>
 <body><div id="root"></div>
@@ -3705,8 +3711,37 @@ function nextPrayer(t) {
       });
     }
 
+    /* شريحة «كمّلت من صفحة ٤٤» — بتفتح الفاتحة، وقابلة للإغلاق، وبتقعد فوق الورقة مش عليها */
+    function resumeChip(pg) {
+      if (!pg || pg <= 1) return;
+      if (document.querySelector('.sk-ms-resume')) return;
+      var row = el('div', 'sk-ms-resume');
+      row.setAttribute('data-pg', String(pg));
+      var go = el('button', 'sk-ms-resume-go', 'كمّلت من صفحة ' + ar(pg));
+      go.type = 'button';
+      go.setAttribute('aria-label', 'كمّلت من صفحة ' + ar(pg) + ' — افتح الفاتحة');
+      go.addEventListener('click', function (e) {
+        e.stopPropagation();
+        removeResumeChip();
+        paint(1, true);
+      });
+      var x = el('button', 'sk-ms-resume-x', '');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'إخفاء');
+      x.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+      x.addEventListener('click', function (e) { e.stopPropagation(); removeResumeChip(); });
+      row.appendChild(go);
+      row.appendChild(x);
+      box.insertBefore(row, paper);
+    }
+    function removeResumeChip() {
+      var r = document.querySelector('.sk-ms-resume');
+      if (r && r.parentNode) r.parentNode.removeChild(r);
+    }
+
     function paint(p, viaFlip) {
       p = Math.max(1, Math.min(604, p));
+      removeResumeChip();
       cur = p; MS.page = p; msSaveLast(p);
       MS.curAyahs = []; MS.curAt = null; /* بتتعبّى لما الصفحة تتحمّل — لو التحميل فشل متفضلش آيات الصفحة القديمة */
       var kh = khActive();
@@ -3797,6 +3832,13 @@ function nextPrayer(t) {
         setTimeout(again, 140);
         setTimeout(again, 600);
         X.root.scrollTop = 0;
+        if (MS.resumePending) {
+          var rp = MS.resumePending; MS.resumePending = 0;
+          /* الشريحة بتقعد مكان شريط الأدوات العلوي — فبنخفي الشريط الأول
+             عشان ما يحصلش تراكب والضغطة توصل للشريحة مش لزر «خروج» */
+          chrome(false);
+          resumeChip(rp);
+        }
       }).catch(function (e) {
         if (cur !== p) return;
         paper.innerHTML = '';
@@ -3852,7 +3894,7 @@ function nextPrayer(t) {
       /* أي ضغطة جوّه واجهة التحكم (الشريط، لوحة الانتقال، ورقة
          التفسير، مشغّل التلاوة) مش إيماءة تقليب — من غير ده، الضغط
          على زرار في الورقة كان بيقلّب الصفحة وراها */
-      if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast')) return;
+      if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-ms-jump-hits')) return;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
         lastAct = Date.now();
         step(dx > 0 ? 1 : -1);
@@ -3879,7 +3921,7 @@ function nextPrayer(t) {
       box.addEventListener('mouseup', onUp);
       box.addEventListener('click', function (e) {
         if (Date.now() - lastAct < 800) return;
-        if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast')) return;
+        if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-ms-jump-hits')) return;
         act(zone(e));
       });
     }
@@ -3888,6 +3930,7 @@ function nextPrayer(t) {
     var kh = khActive();
     var last = Number(lsGet('sakina.mushaf.last', 0)) || 1;
     startPage = MS.jump || (kh ? kh.page : last);
+    var resumeFrom = (MS.jump || kh) ? 0 : last;
     MS.jump = 0;
     if (MS.pages && MS.surahs) { paint(startPage); }
     else {
@@ -3898,6 +3941,7 @@ function nextPrayer(t) {
       });
     }
     setTimeout(showHint, 700);
+    if (resumeFrom > 1) MS.resumePending = resumeFrom;
     /* الشريط بيظهر مع فتح المصحف وبيختفي لوحده بعد ٤ ثواني (زي تطبيقنا) —
        كده زرارَي «انتقال» و«تفسير» باينين من أول مرة من غير ما ندوّر عليهم */
     chrome(true);
