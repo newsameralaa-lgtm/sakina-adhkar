@@ -1468,15 +1468,31 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-x{width:44px;height:44px}
 .sk-app .sk-link{min-height:44px}
 
-/* شريحة الاستكمال — بتقعد في شريط فوق الورقة ومش بتغطي النص */
-.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;transition:opacity .16s ease}
-.sk-ms.sk-chip-hide .sk-ms-resume{opacity:0;pointer-events:none}
-.sk-ms-resume-go{white-space:nowrap;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
+/* ===== تفاعل المصحف: شريحة الاستكمال، شريط الآية، زر صفحة الانتقال ===== */
+.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0}
+.sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
 .sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
 .sk-ms-resume-x svg{width:14px;height:14px}
 .sk-ms-pill{position:relative;display:block;line-height:0;font:inherit;align-self:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sk-ms-pill:after{content:'';position:absolute;inset:-13px -10px;border-radius:12px}
 .sk-ms-pill:active{opacity:.6}
+.sk-aybar{position:absolute;z-index:12;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:calc(100% - 16px);overflow-x:auto;overscroll-behavior-x:contain;padding:7px 8px;border-radius:14px;background:rgba(253,248,238,.98);border:1px solid rgba(184,137,60,.45);box-shadow:0 12px 28px rgba(60,45,20,.22);scrollbar-width:none}
+.sk-aybar::-webkit-scrollbar{display:none}
+.sk-aybar-btn{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.32);background:#fffdf8;color:#3a3128;font-family:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.sk-aybar-btn:active{background:#f3e6cf}
+.sk-aybar-btn.is-on{background:#b8893c;border-color:#7a5c1f;color:#20180c}
+.sk-aybar-btn[disabled]{opacity:.5}
+.sk-aybar-x{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#8a7c69;cursor:pointer}
+.sk-aybar-x svg{width:15px;height:15px}
+.sk-ms.sk-aybar-open,.sk-ms.sk-aybar-open *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[data-skdark="1"] .sk-ms-resume-go{background:rgba(34,29,24,.95);color:#dcae62;border-color:rgba(220,174,98,.45)}
+html[data-skdark="1"] .sk-aybar{background:rgba(34,29,24,.98);border-color:rgba(220,174,98,.4);box-shadow:0 12px 28px rgba(0,0,0,.5)}
+html[data-skdark="1"] .sk-aybar-btn{background:#221d18;border-color:rgba(220,174,98,.3);color:#f4ecdf}
+html[data-skdark="1"] .sk-aybar-btn.is-on{background:#dcae62;border-color:#dcae62;color:#1a150f}
+html[data-skdark="1"] .sk-aybar-x{color:#c9bcaa}
+
+.sk-ms-jump-hits{max-height:38vh;overflow:auto;margin-top:8px}
+.sk-ms-jump-hits .skx-row{margin-top:6px}
 </style>
 </head>
 <body><div id="root"></div>
@@ -3049,34 +3065,174 @@ function nextPrayer(t) {
      حركة كان بيخلّي الضغطة المطوّلة ما تشتغلش على جهاز حقيقي. بنلغي بس لو
      الحركة عدّت ١٢px (يعني الإيماءة بقت سحب/تقليب). */
   var MS_HOLD_SLOP = 12;
+  /* ===== شريط الآية: تفسير، تلاوة، نسخ، مشاركة كصورة، مفضلة، علامة موضع ===== */
+  var MFAV = 'sakina.mushaf.favs.v1';
+  function mfavGet() { var a = lsGet(MFAV, []); return Array.isArray(a) ? a : []; }
+  function mfavHas(s, a) { return mfavGet().some(function (x) { return x && x.s === s && x.a === a; }); }
+  function mfavToggle(s, a) {
+    var arr = mfavGet(), i = -1;
+    for (var k = 0; k < arr.length; k++) if (arr[k] && arr[k].s === s && arr[k].a === a) { i = k; break; }
+    if (i >= 0) arr.splice(i, 1); else arr.push({ s: s, a: a, t: ayText(s, a).slice(0, 400), at: Date.now() });
+    lsSet(MFAV, arr);
+    return i < 0;
+  }
+  window.__skMFavGet = mfavGet;
+  window.__skMFavToggle = mfavToggle;
+
+  function ayText(s, a) {
+    if (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1]) return X.quran[s - 1].ayahs[a - 1];
+    if (MS.curAt && MS.curAt[s + ':' + a]) return MS.curAt[s + ':' + a];
+    var sp = document.querySelector('.sk-ms-ay[data-s="' + s + '"][data-a="' + a + '"]');
+    return sp ? sp.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+  function aySurahName(s) {
+    var ch = MS.surahs && MS.surahs[s - 1];
+    return ch ? ch.name : ('سورة ' + ar(s));
+  }
+  /* شريط الآية عايش بره كلوزر المصحف — فبنوصل لجذر المصحف من الدوكيومنت */
+  function ayRoot() { return document.querySelector('.sk-ms') || document.body; }
+  var AYB = { el: null, s: 0, a: 0, pushed: false };
+  function ayClose(useHistory) {
+    if (!AYB.el) return;
+    var e = AYB.el;
+    AYB.el = null; AYB.s = 0; AYB.a = 0;
+    if (e.parentNode) e.parentNode.removeChild(e);
+    ayRoot().classList.remove('sk-aybar-open');
+    document.removeEventListener('pointerdown', ayOutside, true);
+    /* ما بنندهش history.back() هنا: الرجوع كان بيوصل لمعالج popstate اللي
+       بيقفل المصحف كله لأن شريط الآية مكانش معروف له. الرجوع بقى بيتعامل
+       معاه MS.closeSheet تحت، فبيقفل الشريط بس والمصحف بيفضل مفتوح */
+    AYB.pushed = false;
+  }
+  function ayOutside(e) {
+    if (!AYB.el) return;
+    if (e.target && AYB.el.contains(e.target)) return;
+    if (e.target && e.target.closest && e.target.closest('.sk-ms-ay')) return;
+    ayClose(true);
+  }
+  function ayBtn(label, cls, fn) {
+    var b = el('button', 'sk-aybar-btn' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button';
+    b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); });
+    return b;
+  }
+  function ayOpen(s, a, anchor, held) {
+    var same = AYB.el && AYB.s === s && AYB.a === a;
+    ayClose(false);
+    if (same) return;
+    try { if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) {}
+    var bar = el('div', 'sk-aybar');
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'أدوات الآية');
+    bar.appendChild(ayBtn('تفسير الآية', '', function () {
+      ayClose(true);
+      tafsirOpen(s, aySurahName(s), a, ayText(s, a) + ' ﴿' + ar(a) + '﴾');
+    }));
+    bar.appendChild(ayBtn('تلاوة', '', function () {
+      REC.list = [{ s: s, a: a }]; REC.i = 0;
+      try { recPlayCur(); toast('تلاوة ' + aySurahName(s) + ' — آية ' + ar(a)); } catch (e) { toast('التلاوة مش جاهزة دلوقتي'); }
+    }));
+    bar.appendChild(ayBtn('نسخ', '', function () {
+      var txt = '«' + ayText(s, a) + '» ﴿' + ar(a) + '﴾ — ' + aySurahName(s);
+      var done = function () { toast('اتنسخت الآية'); };
+      var fail = function () { toast('مش قادر أنسخ — جرّب تختار النص بإيدك'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fail);
+        else fail();
+      } catch (e) { fail(); }
+    }));
+    bar.appendChild(ayBtn('مشاركة كصورة', '', function () {
+      ayClose(true);
+      shareImage(aySurahName(s) + ' — آية ' + ar(a), ayText(s, a) + ' ﴿' + ar(a) + '﴾');
+    }));
+    var favB = ayBtn('حفظ في المفضلة', mfavHas(s, a) ? 'is-on' : '', function (btn) {
+      var on = mfavToggle(s, a);
+      btn.classList.toggle('is-on', on);
+      btn.textContent = on ? 'في المفضلة' : 'حفظ في المفضلة';
+      toast(on ? 'اتحفظت في المفضلة' : 'اتشالت من المفضلة');
+      vib(10);
+    });
+    bar.appendChild(favB);
+    bar.appendChild(ayBtn('علامة آخر موضع', '', function () {
+      msSaveLast(MS.page);
+      msMarkSave(cur, s);
+      toast('اتحفظ آخر موضع عند آية ' + ar(a));
+      vib(12);
+    }));
+    /* مكان معاني الكلمات — مخفي لحد ما المعاني تتضاف */
+    var mBtn = ayBtn('معاني الكلمات', '', function () {});
+    mBtn.style.display = 'none';
+    mBtn.setAttribute('data-soon', '1');
+    bar.appendChild(mBtn);
+    var xb = el('button', 'sk-aybar-x', '');
+    xb.type = 'button';
+    xb.setAttribute('aria-label', 'إغلاق');
+    xb.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+    xb.addEventListener('click', function (e) { e.stopPropagation(); ayClose(true); });
+    bar.appendChild(xb);
+    ayRoot().appendChild(bar);
+    ayRoot().classList.add('sk-aybar-open');
+    AYB.el = bar; AYB.s = s; AYB.a = a;
+    /* التموضع: تحت الآية، ولو مفيش مكان تحت تبقى فوقها، وجوّه الشاشة دايماً */
+    var br = ayRoot().getBoundingClientRect();
+    var ar2 = anchor ? anchor.getBoundingClientRect() : null;
+    var bw = bar.offsetWidth, bh = bar.offsetHeight;
+    var top = ar2 ? (ar2.bottom - br.top + 8) : 60;
+    if (ar2 && top + bh > br.height - 6) top = Math.max(6, ar2.top - br.top - bh - 8);
+    var left = ar2 ? (ar2.left - br.left + ar2.width / 2 - bw / 2) : (br.width - bw) / 2;
+    left = Math.max(8, Math.min(left, br.width - bw - 8));
+    top = Math.max(6, Math.min(top, br.height - bh - 6));
+    bar.style.top = Math.round(top) + 'px';
+    bar.style.left = Math.round(left) + 'px';
+    try { history.pushState({ skAy: 1 }, ''); AYB.pushed = true; } catch (e) {}
+    setTimeout(function () { document.addEventListener('pointerdown', ayOutside, true); }, 0);
+  }
+  window.addEventListener('popstate', function () { if (AYB.el) ayClose(false); });
+
+  /* أطراف الصفحة (١٥٪ يمين وشمال) للتقليب بس — الضغطة هناك مش ضغطة آية */
+  function msEdgeX(x) {
+    var r = ayRoot().getBoundingClientRect();
+    if (!r.width) return false;
+    var rel = x - r.left;
+    return rel < r.width * 0.15 || rel > r.width * 0.85;
+  }
   function msAyahTap(sp, s, a, at) {
-    var pressT = null, fired = false, sx = 0, sy = 0;
+    var pressT = null, fired = false, sx = 0, sy = 0, moved = false, edge = false;
     var cancel = function () { if (pressT) { window.clearTimeout(pressT); pressT = null; } };
     var drift = function (e) {
       if (!pressT) return;
       var dx = (e.clientX || 0) - sx, dy = (e.clientY || 0) - sy;
-      if (dx * dx + dy * dy > MS_HOLD_SLOP * MS_HOLD_SLOP) cancel();
+      if (dx * dx + dy * dy > MS_HOLD_SLOP * MS_HOLD_SLOP) { moved = true; cancel(); }
     };
     sp.addEventListener('pointerdown', function (e) {
-      fired = false;
+      fired = false; moved = false;
       MS.holdFired = false;
       cancel();
       sx = e.clientX || 0;
       sy = e.clientY || 0;
+      edge = msEdgeX(sx);
+      if (edge) return;
       pressT = window.setTimeout(function () {
         pressT = null;
         fired = true;
         MS.holdFired = true;
+        MS.ayHandled = true;
         /* شبكة أمان: لو رفع الإصبع حصل برّه مسار التقليب، العلم ما يفضلش معلّق فيبلع الضغطة اللي بعده */
         window.setTimeout(function () { MS.holdFired = false; }, 900);
-        var ch = MS.surahs && MS.surahs[s - 1];
-        var txt = at[s + ':' + a] || '';
-        if (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs[a - 1]) txt = X.quran[s - 1].ayahs[a - 1];
         vib(12);
-        tafsirOpen(s, ch ? ch.name : '', a, txt + ' ﴿' + ar(a) + '﴾');
+        ayOpen(s, a, sp, true);
       }, 470);
     });
-    sp.addEventListener('pointerup', cancel);
+    sp.addEventListener('pointerup', function (e) {
+      var held = fired;
+      cancel();
+      if (edge) { edge = false; return; }
+      if (held) return;
+      if (moved) return;
+      /* ضغطة قصيرة على آية = شريط الآية (مش تقليب صفحة) */
+      MS.ayHandled = true;
+      ayOpen(s, a, sp, false);
+    });
     sp.addEventListener('pointercancel', cancel);
     /* للمس: نفس قاعدة الانحراف (١٢px) عشان الاهتزاز الطبيعي ما يقتلش الضغطة.
        للماوس/القلم: الخروج من الآية يلغي الضغطة فورًا. */
@@ -3477,6 +3633,21 @@ function nextPrayer(t) {
     jSurah.setAttribute('aria-label', T.jumpSurahPh);
     var jJuz = document.createElement('select');
     jJuz.setAttribute('aria-label', T.jumpJuzPh);
+    var jSurahQ = document.createElement('input');
+    jSurahQ.type = 'search';
+    jSurahQ.autocomplete = 'off';
+    jSurahQ.placeholder = 'دوّر على سورة بالاسم…';
+    jSurahQ.setAttribute('aria-label', 'بحث بالسورة');
+    var jRowQ = el('div', 'sk-ms-jump-row');
+    jRowQ.appendChild(jSurahQ);
+    jumpEl.appendChild(jRowQ);
+    jSurahQ.addEventListener('input', function () {
+      var q = normAr(jSurahQ.value || '');
+      if (q.length < 1) return;
+      for (var i = 0; i < jSurah.options.length; i++) {
+        if (normAr(jSurah.options[i].text).indexOf(q) > -1) { jSurah.selectedIndex = i; jPage.value = ''; return; }
+      }
+    });
     /* اختيار سورة أو جزء بيمسح رقم الصفحة — قبل كده الرقم كان بيفضل
        متعبّي بالصفحة الحالية فيغلب على اختيار الجزء ويفتح نفس الصفحة */
     jSurah.addEventListener('change', function () { if (jSurah.value) jPage.value = ''; });
@@ -3491,6 +3662,54 @@ function nextPrayer(t) {
     var jRow3 = el('div', 'sk-ms-jump-row');
     jRow3.appendChild(jGo); jRow3.appendChild(jClose);
     jumpEl.appendChild(jRow3);
+    /* بحث بالكلمة في نص المصحف كله — النتائج بتوديك للآية على صفحتها */
+    var jRowS = el('div', 'sk-ms-jump-row');
+    var jWord = document.createElement('input');
+    jWord.type = 'search';
+    jWord.autocomplete = 'off';
+    jWord.placeholder = 'دوّر بكلمة في المصحف…';
+    jWord.setAttribute('aria-label', 'بحث بكلمة في المصحف');
+    jRowS.appendChild(jWord);
+    jumpEl.appendChild(jRowS);
+    var jHits = el('div', 'sk-ms-jump-hits');
+    jumpEl.appendChild(jHits);
+    var jWordT = 0;
+    jWord.addEventListener('input', function () {
+      window.clearTimeout(jWordT);
+      var q = normAr(jWord.value || '').trim();
+      var ql = q.replace(/ا/g, '');
+      jHits.innerHTML = '';
+      if (q.length < 2) return;
+      jWordT = window.setTimeout(function () {
+        var run = function () {
+          buildQIdx();
+          if (!QIDX) { jHits.appendChild(el('p', 'skx-note', 'بنحمّل فهرس المصحف…')); return; }
+          var out = [], i;
+          for (i = 0; i < QIDX.length && out.length < 20; i++) {
+            var h = QIDX[i];
+            if (h.n.indexOf(q) > -1 || (ql.length > 1 && h.ln && h.ln.indexOf(ql) > -1)) out.push(h);
+          }
+          if (!out.length) { jHits.appendChild(el('p', 'skx-note', 'مفيش نتيجة للكلمة دي.')); return; }
+          out.forEach(function (h) {
+            var b = el('button', 'skx-row skx-hit');
+            b.type = 'button';
+            var m = el('span', 'skx-row-main');
+            m.appendChild(el('span', 'skx-hit-meta', h.name + ' — آية ' + ar(h.a)));
+            var t = h.t.length > 90 ? h.t.slice(0, 90) + '…' : h.t;
+            m.appendChild(el('span', 'skx-hit-text', t));
+            b.appendChild(m);
+            b.addEventListener('click', function (e) {
+              e.stopPropagation();
+              closeJump();
+              paint(msPageOfAyah(h.s, h.a), true);
+            });
+            jHits.appendChild(b);
+          });
+        };
+        if (X.quran) { run(); return; }
+        loadQuran().then(run, function () { jHits.appendChild(el('p', 'skx-note', 'مش قادر أحمّل الفهرس — جرّب والنت شغال.')); });
+      }, 260);
+    });
     box.appendChild(jumpEl);
     var jumpPopulated = false;
     /* أول صفحة فيها السورة: آخر صفحة بدايتها قبل أول آية في السورة */
@@ -3655,6 +3874,7 @@ function nextPrayer(t) {
     /* زر الرجوع في الموبايل والورقة مفتوحة (تفسير أو انتقال) يقفل الورقة
        ويرجع للمصحف — مش يخرج من المصحف كله (بيتنادى من معالج popstate) */
     MS.closeSheet = function () {
+      if (AYB.el) { ayClose(false); return true; }
       if (tafOpen()) { closePageTafsir(); return true; }
       if (jumpOpen()) { closeJump(); return true; }
       var s = document.querySelector('.sk-taf-sheet');
@@ -3813,7 +4033,12 @@ function nextPrayer(t) {
             para = el('p', 'sk-ms-text');
             body.appendChild(para);
           }
-          msNodes(v[2]).forEach(function (n) { para.appendChild(n); });
+          var aSpan = el('span', 'sk-ms-ay');
+          aSpan.setAttribute('data-s', String(sv));
+          aSpan.setAttribute('data-a', String(av));
+          msAyahTap(aSpan, sv, av, MS.curAt);
+          msNodes(v[2]).forEach(function (n) { aSpan.appendChild(n); });
+          para.appendChild(aSpan);
           para.appendChild(document.createTextNode(' '));
         });
         if (p === 1) leaf.className = 'sk-ms-leaf is-f1';
@@ -3858,8 +4083,12 @@ function nextPrayer(t) {
         setTimeout(again, 140);
         setTimeout(again, 600);
         X.root.scrollTop = 0;
+        /* شريحة الاستكمال بعد ما الورقة ترسم فعلاً — paint نفسه بيشيل أي شريحة قديمة */
         if (MS.resumePending) {
           var rp = MS.resumePending; MS.resumePending = 0;
+          /* الشريحة بتقعد مكان شريط الأدوات العلوي — فبنخفي الشريط الأول
+             عشان ما يحصلش تراكب والضغطة توصل للشريحة مش لزر «خروج» */
+          chrome(false);
           resumeChip(rp);
         }
       }).catch(function (e) {
@@ -3893,14 +4122,20 @@ function nextPrayer(t) {
     function zone(e) {
       var r = box.getBoundingClientRect();
       var x = (e.clientX != null ? e.clientX : 0) - r.left;
-      if (x < r.width * 0.34) return 'next';
-      if (x > r.width * 0.66) return 'prev';
+      /* ١٥٪ يمين وشمال للتقليب بس؛ الباقي للآيات */
+      if (x < r.width * 0.15) return 'next';
+      if (x > r.width * 0.85) return 'prev';
       return 'mid';
     }
-    function act(z) {
+    function act(z, e) {
       if (z === 'next') step(1);
       else if (z === 'prev') step(-1);
-      else { if (MS.chrome) closeJump(); chrome(!MS.chrome); }
+      else {
+        /* نص الصفحة مش للتقليب: لو الضغطة على آية شريط الآية هو اللي بيفتح */
+        if (e && e.target && e.target.closest && e.target.closest('.sk-ms-ay')) return;
+        if (MS.chrome) closeJump();
+        chrome(!MS.chrome);
+      }
     }
     function onDown(e) {
       var t = e.touches && e.touches[0] ? e.touches[0] : e;
@@ -3923,9 +4158,10 @@ function nextPrayer(t) {
         step(dx > 0 ? 1 : -1);
         return;
       }
+      if (MS.ayHandled) { MS.ayHandled = false; gest = null; return; }
       if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && dt < 700) {
         lastAct = Date.now();
-        act(zone(t));
+        act(zone(t), { target: e.target || t.target });
       }
     }
     MS.ui = {
@@ -3945,7 +4181,7 @@ function nextPrayer(t) {
       box.addEventListener('click', function (e) {
         if (Date.now() - lastAct < 800) return;
         if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-ms-jump-hits')) return;
-        act(zone(e));
+        act(zone(e), e);
       });
     }
 
@@ -4251,12 +4487,16 @@ function nextPrayer(t) {
       .replace(/[\uFD3F\uFD3E{}]/g, '').replace(/\s+/g, ' ').trim();
   }
 
+  /* نسخة متسامحة للبحث بالكلمة: بعد ما نشيل الألف الخنجرية بتبقى «الرحمان»
+     مقابل «الرحمن» اللي المستخدم بيكتبها — فبنشيل الألفات كلها من الطرفين */
+  function normLoose(v) { return normAr(v).replace(/ا/g, ''); }
+
   var QIDX = null;
   function buildQIdx() {
     if (QIDX || !X.quran) return;
     QIDX = [];
     X.quran.forEach(function (s) {
-      s.ayahs.forEach(function (t, i) { QIDX.push({ s: s.n, name: s.name, a: i + 1, n: normAr(t), t: t }); });
+      s.ayahs.forEach(function (t, i) { QIDX.push({ s: s.n, name: s.name, a: i + 1, n: normAr(t), ln: normLoose(t), t: t }); });
     });
   }
 
@@ -4954,8 +5194,9 @@ function nextPrayer(t) {
     box.appendChild(head('المفضلة'));
     var ch = window.__SK_CH || [];
     var keys = Array.from(favSet());
-    if (!keys.length) {
-      box.appendChild(el('p', 'skx-empty', 'مفيش أذكار محفوظة لسه — اضغط النجمة ☆ جنب أي ذكر في شاشة الورد وهو هيتحفظ هنا.'));
+    var mfav = (window.__skMFavGet ? window.__skMFavGet() : []);
+    if (!keys.length && !mfav.length) {
+      box.appendChild(el('p', 'skx-empty', 'مفيش أذكار محفوظة لسه — اضغط النجمة ☆ جنب أي ذكر في شاشة الورد، أو ضغطة على آية في المصحف و«حفظ في المفضلة».'));
       return box;
     }
     keys.forEach(function (k) {
@@ -4990,6 +5231,37 @@ function nextPrayer(t) {
       card.appendChild(acts);
       box.appendChild(card);
     });
+    if (mfav.length) {
+      box.appendChild(el('p', 'skx-card-title', 'آيات محفوظة من المصحف'));
+      mfav.forEach(function (it) {
+        if (!it || !it.s || !it.a) return;
+        var card = el('div', 'skx-card');
+        var nm = (X.quran && X.quran[it.s - 1] && X.quran[it.s - 1].name) || ('سورة ' + ar(it.s));
+        card.appendChild(el('p', 'skx-card-title', nm + ' — آية ' + ar(it.a)));
+        card.appendChild(el('p', 'skx-fav-text', bidi(it.t || '')));
+        var acts = el('div', 'skx-fav-actions');
+        var open = el('button', 'skx-mini');
+        open.type = 'button';
+        open.textContent = 'افتح في المصحف';
+        open.style.cssText = 'width:auto;padding:0 12px;min-height:44px;border-radius:999px';
+        open.addEventListener('click', function () {
+          /* نفس مسار «افتح المصحف على الآية» المستخدم في البحث والتفسير */
+          openMushafAt(it.s, it.a);
+        });
+        acts.appendChild(open);
+        var un = el('button', 'skx-mini is-on');
+        un.type = 'button';
+        un.setAttribute('aria-label', 'إزالة من المفضلة');
+        un.appendChild(svg([{ d: ICON.star || ICON.close, strokeWidth: '1.6' }]));
+        un.addEventListener('click', function () {
+          window.__skMFavToggle(it.s, it.a);
+          render();
+        });
+        acts.appendChild(un);
+        card.appendChild(acts);
+        box.appendChild(card);
+      });
+    }
     box.appendChild(el('p', 'skx-src', 'المفضلة محفوظة على الموبايل ده لوحده.'));
     return box;
   }
