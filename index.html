@@ -4762,25 +4762,25 @@ function nextPrayer(t) {
     c4.appendChild(el('p', 'skx-card-title', 'موقعك وطريقة الحساب'));
     var f1 = el('label', 'skx-field');
     f1.appendChild(el('span', 'skx-field-label', 'المدينة'));
-    var sel = document.createElement('select');
-    CITIES.forEach(function (c) {
-      var o = document.createElement('option');
-      o.value = c.id; o.textContent = c.name;
-      if (c.id === cfg.city) o.selected = true;
-      sel.appendChild(o);
-    });
-    var og = document.createElement('option');
-    og.value = '__gps'; og.textContent = 'موقعي الحالي (GPS)';
-    if (cfg.city === '__gps') og.selected = true;
-    sel.appendChild(og);
-    sel.addEventListener('change', function () {
-      if (sel.value === '__gps') { useGps(); return; }
-      var c = CITIES.filter(function (x) { return x.id === sel.value; })[0];
-      if (!c) return;
-      savePrayerCfg({ city: c.id, lat: c.lat, lon: c.lon, label: c.name, method: cfg.method, tz: c.tz });
-      render();
-    });
-    f1.appendChild(sel);
+    /* A9: بدل الـselect الأصلي — أزرار مدينة زي أزرار طريقة الحساب تحته بالظبط */
+    var cityWrap = el('div', 'sk-chips');
+    cityWrap.style.marginTop = '2px';
+    var cityBtn = function (id, label, c) {
+      var on = id === cfg.city;
+      var b = el('button', 'sk-chip is-small' + (on ? ' is-on' : ''), label);
+      b.type = 'button';
+      b.style.minHeight = '44px';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (id === '__gps') { useGps(); return; }
+        savePrayerCfg({ city: c.id, lat: c.lat, lon: c.lon, label: c.name, method: cfg.method, tz: c.tz });
+        render();
+      });
+      cityWrap.appendChild(b);
+    };
+    CITIES.forEach(function (c) { cityBtn(c.id, c.name, c); });
+    cityBtn('__gps', 'موقعي الحالي (GPS)', null);
+    f1.appendChild(cityWrap);
     c4.appendChild(f1);
     var f2 = el('div', 'skx-field');
     f2.appendChild(el('span', 'skx-field-label', 'طريقة الحساب'));
