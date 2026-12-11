@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { serve, launch, openApp, navTo, clickText, sleep } from './helpers.mjs';
 
+/* من دفعة تفاعل المصحف: الضغطة على آية بتفتح شريط الآية، والتفسير زرار جوّه
+   الشريط — بنوصل للشيت من هناك بدل ما نفترض إن الضغطة نفسها بتفتحه */
+async function tafsirFromBar(page) {
+  await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+    if (b) b.click();
+  });
+  await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+  await sleep(300);
+}
+
 /* التخنين (٠٫٣px stroke) على سطور صفحة المصحف بس.
    خط جليفات الصفحة مالوش وزن bold، فالتخنين هو الطريقة الوحيدة اللي بتخن
    من غير ما تحرّك الجريد. الاختبار بيتأكد إنه مطبّق على السطور، ومش واصل
@@ -72,9 +84,10 @@ test('التخنين مش واصل للأذكار ولا التفسير ولا �
       const el = [...document.querySelectorAll('.sk-ms-ay')].find((e) => e.getAttribute('data-s') === '39' && e.getAttribute('data-a') === '43');
       if (!el) return;
       const r = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 20, clientY: r.top + r.height / 2, pointerId: 1 }));
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: Math.max(r.left + 20, window.innerWidth * 0.3), clientY: r.top + r.height / 2, pointerId: 1 }));
     });
     await sleep(900);
+    await tafsirFromBar(page);
     const taf = await page.evaluate(() => {
       const row = document.querySelector('.sk-taf-row') || document.querySelector('.sk-taf-sheet p');
       return row ? getComputedStyle(row).webkitTextStrokeWidth : 'missing';

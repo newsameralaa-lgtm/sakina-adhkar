@@ -4,6 +4,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openApp, navTo, sleep, ROOT } from './helpers.mjs';
 
+/* من دفعة تفاعل المصحف: الضغطة على آية بتفتح شريط الآية، والتفسير زرار جوّه
+   الشريط — بنوصل للشيت من هناك بدل ما نفترض إن الضغطة نفسها بتفتحه */
+async function tafsirFromBar(page) {
+  await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+    if (b) b.click();
+  });
+  await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+  await sleep(300);
+}
+
 /* دفتر التأملات: نص الآية لازم يترسم بخط المصحف، مش خط الواجهة.
    خط الواجهة مالوش علامات الوقف (ۖ ۗ ۘ ۙ ۚ) فكانت بتطلع مربعات على الأجهزة
    اللي ما عندهاش خط بديل فيه العلامات. الاختبار بيفشل على v41. */
@@ -36,7 +48,7 @@ test('دفتر التأملات: كل علامات الوقف بتترسم بخ�
       const el = [...document.querySelectorAll('.sk-ms-ay')].find((e) => e.getAttribute('data-s') === '39' && e.getAttribute('data-a') === '43');
       if (!el) return false;
       const r = el.getBoundingClientRect();
-      const ev = (type, extra) => el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, clientX: r.left + 20, clientY: r.top + r.height / 2, pointerId: 1 }, extra || {})));
+      const ev = (type, extra) => el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, clientX: Math.max(r.left + 20, window.innerWidth * 0.3), clientY: r.top + r.height / 2, pointerId: 1 }, extra || {})));
       ev('pointerdown');
       return true;
     });
@@ -45,9 +57,10 @@ test('دفتر التأملات: كل علامات الوقف بتترسم بخ�
     await page.evaluate(() => {
       const el = [...document.querySelectorAll('.sk-ms-ay')].find((e) => e.getAttribute('data-s') === '39' && e.getAttribute('data-a') === '43');
       const r = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: r.left + 20, clientY: r.top + r.height / 2, pointerId: 1 }));
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: Math.max(r.left + 20, window.innerWidth * 0.3), clientY: r.top + r.height / 2, pointerId: 1 }));
     });
     await sleep(500);
+    await tafsirFromBar(page);
     const sheet = await page.evaluate(() => !!document.querySelector('.sk-taf-sheet'));
     assert.equal(sheet, true, 'شيت التفسير ما فتحش');
     await page.evaluate(() => {
@@ -100,7 +113,7 @@ test('حفظ آية من الشيت بلمسة حقيقية: الشيت يفضل
       const vis = ays.filter((e) => { const r = e.getBoundingClientRect(); return r.top > window.innerHeight * 0.5 && r.bottom < window.innerHeight - 60 && r.width > 30; });
       const el = vis[0] || ays[0];
       const r = el.getBoundingClientRect();
-      return { cx: Math.round(r.left + Math.min(r.width / 2, 25)), cy: Math.round(r.top + r.height / 2) };
+      return { cx: Math.round(Math.max(r.left + Math.min(r.width / 2, 25), window.innerWidth * 0.3)), cy: Math.round(r.top + r.height / 2) };
     });
     const t0 = Date.now();
     await page.touchscreen.touchStart(pt.cx, pt.cy);
@@ -108,6 +121,7 @@ test('حفظ آية من الشيت بلمسة حقيقية: الشيت يفضل
     await sleep(Math.max(0, 800 - (Date.now() - t0)));
     await page.touchscreen.touchEnd();
     await sleep(600);
+    await tafsirFromBar(page);
     assert.equal(await page.evaluate(() => !!document.querySelector('.sk-taf-sheet')), true, 'الشيت اتقفل بعد رفع الصباع');
 
     const saved = await page.evaluate(() => {
