@@ -1469,7 +1469,8 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-app .sk-link{min-height:44px}
 
 /* ===== تفاعل المصحف: شريحة الاستكمال، شريط الآية، زر صفحة الانتقال ===== */
-.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0}
+.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;transition:opacity .16s ease}
+.sk-ms.sk-chip-hide .sk-ms-resume{opacity:0;pointer-events:none}
 .sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
 .sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
 .sk-ms-resume-x svg{width:14px;height:14px}
@@ -3154,8 +3155,10 @@ function nextPrayer(t) {
     });
     bar.appendChild(favB);
     bar.appendChild(ayBtn('علامة آخر موضع', '', function () {
-      msSaveLast(MS.page);
-      msMarkSave(cur, s);
+      /* آخر موضع = صفحة الآية المطبوعة نفسها، مش الصفحة اللي كانت مفتوحة */
+      var markPage = msPageOfAyah(s, a);
+      msSaveLast(markPage);
+      msMarkSave(markPage, s);
       toast('اتحفظ آخر موضع عند آية ' + ar(a));
       vib(12);
     }));
