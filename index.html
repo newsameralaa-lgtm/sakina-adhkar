@@ -666,14 +666,19 @@ html[data-skdark="1"] .sk-tasbeeh .sk-tb-btn{background:rgba(255,255,255,.06)}
 .sk-ms .sk-ms-flow{padding-top:2px;padding-bottom:0}
 .sk-ms .sk-ms-ft{flex:0 0 auto;padding-top:5px}
 .sk-ms .sk-ms-text{word-spacing:-.02em}
-.sk-ms-bar{justify-content:center;gap:8px;padding:8px 10px 12px;background:linear-gradient(180deg,rgba(246,236,216,.99),rgba(246,236,216,.82) 62%,rgba(246,236,216,0))}
-.sk-ms-bar .sk-chip{min-height:34px;padding:0 14px;font-size:12.5px}
+.sk-ms-bar{justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px 12px;background:linear-gradient(180deg,rgba(246,236,216,.99),rgba(246,236,216,.82) 62%,rgba(246,236,216,0))}
+.sk-ms-bar .sk-chip{min-height:34px;padding:0 9px;font-size:12px;flex:0 0 auto}
+.sk-ms-bar{gap:6px}
 .sk-ms-hint-toast{position:absolute;left:50%;top:5px;transform:translateX(-50%);z-index:4;padding:5px 14px;border-radius:999px;background:rgba(58,45,26,.72);color:#fdf8ee;font-family:inherit;font-size:11.5px;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(50,35,15,.18);animation:skHintIn .28s ease-out}
 @keyframes skHintIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .sk-ms .sk-ms-ft{flex:0 0 auto;padding-top:4px;display:flex;align-items:center;justify-content:center;gap:12px}
 .sk-ms-tool{flex:0 0 auto;width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#b08a4e;cursor:pointer}
 .sk-ms-tool svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .sk-ms-tool:active{opacity:.55}
+.sk-ms-navrow{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:100%;padding:0 2px;margin-top:2px}
+.sk-ms-navrow .sk-ms-tool{width:44px;height:44px;gap:4px;border-radius:12px;flex-direction:column;justify-content:center}
+.sk-ms-navlbl{font-size:10px;line-height:1;color:#b08a4e;font-family:inherit}
+html[data-skdark="1"] .sk-ms-navlbl,html[data-skth] .sk-ms-navlbl{color:#c8a165}
 .sk-ms-leaf.is-f1{width:80%;max-width:330px;margin:auto;padding:6px 8px;border:1px solid rgba(184,137,60,.45);border-radius:14px;background:#fdf8ee;box-shadow:0 10px 26px rgba(90,66,30,.07);flex:0 1 auto;min-height:0}
 .sk-ms-ft-orn{position:relative;width:calc(var(--fs,20px) * 5.4);max-width:56%;margin:0 auto;color:#c09a5e}
 .sk-ms-ft-orn svg{display:block;width:100%;height:auto}
@@ -3415,6 +3420,25 @@ function nextPrayer(t) {
     bClose.type = 'button';
     bClose.addEventListener('click', function (e) { e.stopPropagation(); closeOverlay(); });
     bar.appendChild(bClose);
+    /* B7: تنقّل صفحة بصفحة — السابق على اليمين والتالي على الشمال (اتجاه المصحف) */
+    var bPrev = el('button', 'sk-ms-tool', '');
+    bPrev.type = 'button';
+    bPrev.setAttribute('aria-label', T.pagePrev || 'الصفحة اللي قبلها');
+    bPrev.appendChild(svg([{ d: 'M9 5l7 7-7 7', strokeWidth: '1.8' }]));
+    bPrev.addEventListener('click', function (e) { e.stopPropagation(); if (cur > 1) paint(cur - 1, true); armChrome(); });
+    var bNext = el('button', 'sk-ms-tool', '');
+    bNext.type = 'button';
+    bNext.setAttribute('aria-label', T.pageNext || 'الصفحة اللي بعدها');
+    bNext.appendChild(svg([{ d: 'M15 5l-7 7 7 7', strokeWidth: '1.8' }]));
+    bNext.addEventListener('click', function (e) { e.stopPropagation(); if (cur < 604) paint(cur + 1, true); armChrome(); });
+    var navRow = el('div', 'sk-ms-navrow');
+    bPrev.style.width = '44px'; bPrev.style.height = '44px';
+    bNext.style.width = '44px'; bNext.style.height = '44px';
+    bPrev.appendChild(el('span', 'sk-ms-navlbl', T.pagePrevShort || 'السابقة'));
+    bNext.appendChild(el('span', 'sk-ms-navlbl', T.pageNextShort || 'التالية'));
+    navRow.appendChild(bPrev);
+    navRow.appendChild(bNext);
+    bar.appendChild(navRow);
     /* سطر المصادر اتشال من تحت الصفحة (كان متراكب على رقم الصفحة) — مكانه شاشة «المصادر» في الإعدادات */
     box.appendChild(bar);
 
@@ -3531,9 +3555,21 @@ function nextPrayer(t) {
       card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:86%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(104px + env(safe-area-inset-bottom));'
         + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
         + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
+      var head = el('div');
+      head.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:2;padding:0 0 6px;background:' + (dk ? '#221d18' : '#fffdf8');
       var ttl = el('p', 'skx-card-title', T.tafsirPageTitle + ' ' + ar(pg));
       ttl.style.color = dk ? '#dcae62' : '#b8893c';
-      card.appendChild(ttl);
+      ttl.style.margin = '0';
+      ttl.style.flex = '1 1 auto';
+      head.appendChild(ttl);
+      var xTop = el('button', 'sk-x', '');
+      xTop.type = 'button';
+      xTop.style.flex = '0 0 auto';
+      xTop.setAttribute('aria-label', 'إغلاق');
+      xTop.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+      xTop.addEventListener('click', function (e) { e.stopPropagation(); closePageTafsir(); });
+      head.appendChild(xTop);
+      card.appendChild(head);
       var tBody = el('div');
       tBody.appendChild(el('p', 'skx-taf-text', T.tafsirLoading));
       card.appendChild(tBody);
@@ -4434,9 +4470,21 @@ function nextPrayer(t) {
     card.style.cssText = 'margin:0;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(104px + env(safe-area-inset-bottom));'
       + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
       + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
+    var head = el('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:2;padding:0 0 6px;background:' + (dk ? '#221d18' : '#fffdf8');
     var ttl = el('p', 'skx-card-title', 'دفتر التأملات');
     ttl.style.color = dk ? '#dcae62' : '#b8893c';
-    card.appendChild(ttl);
+    ttl.style.margin = '0';
+    ttl.style.flex = '1 1 auto';
+    head.appendChild(ttl);
+    var xTop = el('button', 'sk-x', '');
+    xTop.type = 'button';
+    xTop.style.flex = '0 0 auto';
+    xTop.setAttribute('aria-label', 'إغلاق');
+    xTop.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+    xTop.addEventListener('click', function (e) { e.stopPropagation(); wrap.remove(); });
+    head.appendChild(xTop);
+    card.appendChild(head);
     var list = jrGet();
     if (!list.length) {
       var em = el('p', 'skx-taf-gap', 'مفيش آيات محفوظة. من تفسير أي آية اضغط «حفظ في دفتر التأملات».');
@@ -4493,9 +4541,21 @@ function nextPrayer(t) {
     card.style.cssText = 'margin:0;width:100%;max-width:520px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px 22px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom));'
       + 'background:' + (dk ? '#221d18' : '#fffdf8') + ';color:' + (dk ? '#f4ecdf' : '#2f2a24') + ';'
       + 'border-top:1px solid ' + (dk ? 'rgba(220,174,98,.26)' : 'rgba(184,137,60,.22)') + ';box-shadow:0 -12px 30px rgba(20,16,10,.28)';
+    var head = el('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:2;padding:0 0 6px;background:' + (dk ? '#221d18' : '#fffdf8');
     var ttl = el('p', 'skx-card-title', 'فهم الآية • سورة ' + surahName + ' — آية ' + ar(ayahN));
     ttl.style.color = dk ? '#dcae62' : '#b8893c';
-    card.appendChild(ttl);
+    ttl.style.margin = '0';
+    ttl.style.flex = '1 1 auto';
+    head.appendChild(ttl);
+    var xTop = el('button', 'sk-x', '');
+    xTop.type = 'button';
+    xTop.style.flex = '0 0 auto';
+    xTop.setAttribute('aria-label', 'إغلاق');
+    xTop.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+    xTop.addEventListener('click', function () { wrap.remove(); });
+    head.appendChild(xTop);
+    card.appendChild(head);
     var lbl = function (t) {
       var q = el('p', 'skx-taf-lbl', t);
       q.style.cssText = 'margin:12px 0 4px;font-size:11.5px;font-weight:700;color:' + (dk ? '#dcae62' : '#b8893c');
@@ -5716,7 +5776,7 @@ function nextPrayer(t) {
       hero.parentNode.insertBefore(box, hero.nextSibling);
     }
     var wk = wardWeek(), d0 = wk[6], stk = wlogStreak();
-    var line = 'ورد النهاردة: ' + ar(d0.n) + ' ذكر';
+    var line = 'ورد النهاردة: ' + ar(d0.n);
     if (stk > 0) line += ' · ' + ar(stk) + ' يوم على التوالي';
     var txt = box.querySelector('.sk-ward-txt');
     if (txt && txt.textContent !== line) txt.textContent = line;
@@ -6950,6 +7010,12 @@ function nextPrayer(t) {
     bS.style.width = '100%';
     bS.addEventListener('click', function () { X.stack.push('sources'); render(); X.root.scrollTop = 0; });
     cS.appendChild(bS);
+    var bPv = el('button', 'sk-ghost', 'الخصوصية — إيه اللي بيتحفظ فين');
+    bPv.type = 'button';
+    bPv.style.width = '100%';
+    bPv.style.marginTop = '8px';
+    bPv.addEventListener('click', function () { window.open('/privacy', '_blank', 'noopener'); });
+    cS.appendChild(bPv);
     cS.appendChild(el('p', 'skx-note', 'مصادر نص المصحف وصفحاته وخطوطه والتلاوة — كانت مكتوبة تحت صفحة المصحف واتنقلت هنا.'));
     box.appendChild(cS);
 
