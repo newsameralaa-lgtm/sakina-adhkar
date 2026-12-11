@@ -6,13 +6,22 @@ async function openAyah(page) {
   await navTo(page, 'quran');
   await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
   await sleep(800);
+  /* من دفعة تفاعل المصحف: الضغطة القصيرة على آية بتفتح شريط الآية،
+     والتفسير بقى جواه — والأطراف (١٥٪ يمين وشمال) للتقليب بس، فالضغطة هنا في النص */
   await page.evaluate(async () => {
-    const spans = [...document.querySelectorAll('.sk-ms-paper span')].filter((s) => s.textContent.trim().length > 0);
+    const spans = [...document.querySelectorAll('.sk-ms-paper .sk-ms-ay')].filter((s) => s.textContent.trim().length > 0);
     const el = spans[3] || spans[0];
-    const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 20, clientY: 20, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+    const r = el.getBoundingClientRect();
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
     fire('pointerdown');
-    await new Promise((r) => setTimeout(r, 620));
+    await new Promise((r2) => setTimeout(r2, 80));
     fire('pointerup');
+  });
+  await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+    if (b) b.click();
   });
   await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
   await sleep(600);
