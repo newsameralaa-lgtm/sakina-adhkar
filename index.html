@@ -1467,8 +1467,9 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
 .sk-app .sk-link{min-height:44px}
 
 /* شريحة الاستكمال — بتقعد في شريط فوق الورقة ومش بتغطي النص */
-.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0}
-.sk-ms-resume-go{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
+.sk-ms-resume{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;transition:opacity .16s ease}
+.sk-ms.sk-chip-hide .sk-ms-resume{opacity:0;pointer-events:none}
+.sk-ms-resume-go{white-space:nowrap;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,137,60,.45);background:rgba(255,253,248,.95);color:#6b4f21;font-family:inherit;font-size:12.5px;cursor:pointer}
 .sk-ms-resume-x{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#9c8d7a;cursor:pointer}
 .sk-ms-resume-x svg{width:14px;height:14px}
 .sk-ms-pill{position:relative;display:block;line-height:0;font:inherit;align-self:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -3706,6 +3707,9 @@ function nextPrayer(t) {
     function chrome(on) {
       MS.chrome = !!on;
       bar.classList.toggle('is-on', !!on);
+      /* شريحة الاستكمال بتستخبى طول ما شريط الأدوات ظاهر وبتظهر لما ينسحب —
+         كده ما بتغطيش أي زر في الشريط على أي عرض */
+      box.classList.toggle('sk-chip-hide', !!on);
       if (on) { dropHint(); armChrome(); }
       else clearTimeout(chromeT);
     }
@@ -3724,7 +3728,10 @@ function nextPrayer(t) {
       if (document.querySelector('.sk-ms-resume')) return;
       var row = el('div', 'sk-ms-resume');
       row.setAttribute('data-pg', String(pg));
-      var go = el('button', 'sk-ms-resume-go', 'كمّلت من صفحة ' + ar(pg));
+      /* على العروض الضيقة النص الطويل بيلفّ على سطرين ويغطي الشريط — فبنقصّره */
+      var narrow = (window.innerWidth || 0) < 360;
+      var lbl = (narrow ? 'صفحة ' : 'كمّلت من صفحة ') + ar(pg);
+      var go = el('button', 'sk-ms-resume-go', lbl);
       go.type = 'button';
       go.setAttribute('aria-label', 'كمّلت من صفحة ' + ar(pg) + ' — افتح الفاتحة');
       go.addEventListener('click', function (e) {
