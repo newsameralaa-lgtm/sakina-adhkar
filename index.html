@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <!-- رقم الإصدار: مصدر واحد لفحص التحديث وللعرض في الإعدادات. يتغيّر مع كل نشر. -->
-<meta name="sk-build" content="v53">
+<meta name="sk-build" content="v54">
 <!-- SK_BOOT_GUARD v1 -->
 <script>
 (function () {
@@ -57,6 +57,19 @@ word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
 #sk-boot.skb-fail .skb-ring{display:none}
 #sk-boot.skb-fail .skb-msg{font-weight:700;font-size:19px;color:#3a2f22;margin-top:2px}
 #sk-boot.skb-fail .skb-mark:after{content:"";display:block;width:40px;height:3px;background:#b4884a;margin:12px auto 0;border-radius:2px}
+</style>
+<style id="skx-pc-css">
+/* ===== بطاقة الصلاة القادمة + ذكر اليوم ===== */
+.skx-pc{display:block;width:100%;margin:14px 0 0;padding:14px 16px;border-radius:18px;border:1px solid rgba(184,137,60,.28);background:linear-gradient(160deg,rgba(198,160,74,.10),rgba(198,160,74,.03));text-align:right;font-family:inherit;cursor:pointer;box-sizing:border-box}
+html[data-skdark="1"] .skx-pc{background:rgba(198,160,74,.10)}
+.skx-pc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.skx-pc-name{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic",serif;font-size:19px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.skx-pc-time{flex:0 0 auto;font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic",serif;font-size:23px;color:var(--gold-ink);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.skx-pc-cnt{margin-top:4px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.skx-pc-dh{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.skx-pc-dh-l{font-size:11px;color:var(--gold-ink);margin:0 0 4px}
+.skx-pc-dh-t{font-family:Amiri Sakina,"Amiri Quran","Noto Naskh Arabic",serif;font-size:14.5px;line-height:1.9;color:var(--ink);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-sk-pc="1"] .sk-prayer-pill{display:none}
 </style>
 <style id="skx-extra-css">
 .skx-tp-entry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:16px;border:1px solid rgba(184,137,60,.28);background:rgba(184,137,60,.07);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}
@@ -6410,6 +6423,7 @@ function nextPrayer(t) {
     try { paintWird(); } catch (e) {}
     try { paintOccasion(); } catch (e) {}
     try { paintTopicsEntry(); } catch (e) {}
+    try { pcPaint(); } catch (e) {}
     /* عدد تسبيح اليوم على زرار المسبحة */
     var st = tasStats();
     var duo = document.querySelectorAll('.sk-duo button');
@@ -6574,7 +6588,8 @@ function nextPrayer(t) {
   }
 
 
-  /* ===== الفهرس الموضوعي: بيانات Quranpedia.net (إصدار من الملف) ===== */
+  
+/* ===== الفهرس الموضوعي: بيانات Quranpedia.net (إصدار من الملف) ===== */
   var TP = null, TPloading = false;
   function tpLoad() {
     if (TP) return Promise.resolve(TP);
@@ -6701,6 +6716,92 @@ function nextPrayer(t) {
     render();
     tpLoad().then(function (j) { if (j) render(); });
   }
+
+  /* ===== بطاقة الصلاة القادمة + ذكر اليوم: نفس مصدر مواقيت شاشة الصلاة (حساب على الجهاز) ===== */
+  var PC = { t: 0, key: '' };
+  function pcDhikr() {
+    try {
+      var pool = buildNowPool();
+      if (!pool || !pool.length) return null;
+      return pool[Math.floor(Date.now() / 86400000) % pool.length];
+    } catch (e) { return null; }
+  }
+  function pcLeft(at) {
+    if (!at) return '';
+    var d = at.getTime() - Date.now();
+    if (d <= 0) return '';
+    var s = Math.floor(d / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), parts = [];
+    var sec = s % 60;
+    if (h > 0) { parts.push(ar(h) + ' س'); parts.push(ar(m) + ' د'); }
+    else if (m > 0) { parts.push(ar(m) + ' د'); if (sec) parts.push(ar(sec) + ' ث'); }
+    else { parts.push(ar(sec) + ' ث'); }
+    return 'باقي ' + parts.join(' و');
+  }
+  function pcPaint(force) {
+    var app = document.querySelector('.sk-app');
+    if (!app) return;
+    var cfg = prayerCfg(), t = timesNow(), np = nextPrayer(t);
+    var key = np.key + '|' + (np.at ? np.at.getTime() : 0) + '|' + (np.tomorrow ? '1' : '0');
+    var box = document.getElementById('skx-pc');
+    if (!box || !app.contains(box)) {
+      box = el('button', 'skx-pc');
+      box.id = 'skx-pc';
+      box.type = 'button';
+      var top = el('div', 'skx-pc-top');
+      top.appendChild(el('span', 'skx-pc-name', ''));
+      top.appendChild(el('span', 'skx-pc-time', ''));
+      box.appendChild(top);
+      box.appendChild(el('p', 'skx-pc-cnt', ''));
+      var dh = el('div', 'skx-pc-dh');
+      dh.appendChild(el('p', 'skx-pc-dh-l', 'ذكر اليوم'));
+      dh.appendChild(el('p', 'skx-pc-dh-t', ''));
+      box.appendChild(dh);
+      var hero = app.querySelector('.sk-hero') || app.querySelector('.sk-quick');
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(box, hero.nextSibling);
+      else app.appendChild(box);
+      document.documentElement.setAttribute('data-sk-pc', '1');
+    }
+    var nm = box.querySelector('.skx-pc-name'), tm = box.querySelector('.skx-pc-time'), cn = box.querySelector('.skx-pc-cnt');
+    var nameTxt = 'الصلاة القادمة: ' + np.name + (np.tomorrow ? ' «بكرة»' : '');
+    if (nm && nm.textContent !== nameTxt) nm.textContent = nameTxt;
+    var timeTxt = np.at ? fmtTime(np.at, cfg.tz) : '—';
+    if (tm && tm.textContent !== timeTxt) tm.textContent = timeTxt;
+    var left = pcLeft(np.at);
+    var cntTxt = left ? (left + ' · ' + (cfg.label || '')) : (cfg.label || '');
+    if (cn && cn.textContent !== cntTxt) cn.textContent = cntTxt;
+    if (force || PC.key !== key) {
+      PC.key = key;
+      var d = pcDhikr();
+      var dt = box.querySelector('.skx-pc-dh-t');
+      if (dt) dt.textContent = d ? (window.__skFmt ? window.__skFmt(d.text) : d.text) : '';
+      box.onclick = function () {
+        var nb = null, all = document.querySelectorAll('.sk-nav button, .sk-nav a');
+        for (var i = 0; i < all.length; i++) { if ((all[i].textContent || '').indexOf('الصلاة') > -1) { nb = all[i]; break; } }
+        if (nb) nb.click();
+      };
+      var dhb = box.querySelector('.skx-pc-dh');
+      if (dhb) dhb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (d && d.id != null && typeof window.__skNav === 'function') window.__skNav('chapter', d.id);
+      });
+    }
+    if (!PC.t) {
+      PC.t = window.setInterval(function () {
+        var b = document.getElementById('skx-pc');
+        if (!b || document.visibilityState === 'hidden') return;
+        try {
+          var t2 = timesNow(), np2 = nextPrayer(t2);
+          var k2 = np2.key + '|' + (np2.at ? np2.at.getTime() : 0) + '|' + (np2.tomorrow ? '1' : '0');
+          if (k2 !== PC.key) { PC.key = ''; pcPaint(true); return; }
+          var c2 = b.querySelector('.skx-pc-cnt');
+          var l2 = pcLeft(np2.at);
+          var txt = l2 ? (l2 + ' · ' + (prayerCfg().label || '')) : (prayerCfg().label || '');
+          if (c2 && c2.textContent !== txt) c2.textContent = txt;
+        } catch (e) {}
+      }, 1000);
+    }
+  }
+
   function paintTopicsEntry() {
     var app = document.querySelector('.sk-app');
     if (!app) return;

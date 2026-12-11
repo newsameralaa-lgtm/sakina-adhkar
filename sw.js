@@ -6,7 +6,7 @@
    • QCF وAUDIO: خطوط ونصوص صفحات المصحف من مزوّدي القرآن، والتلاوة المنزّلة.
    ملفات التطبيق الأساسية (الهيكل) لو فشلت، التثبيت بيفشل ويتكرر لوحده.
    أي ملف اختياري فشل، التثبيت بيكمّل عادي. */
-const SHELL = 'sakina-v62';
+const SHELL = 'sakina-v63';
 const CONTENT = 'sakina-content-v1';
 const QCF = 'sakina-qcf-v1';
 const AUDIO = 'sakina-audio-v1';
