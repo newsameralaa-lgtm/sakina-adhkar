@@ -1692,14 +1692,14 @@ html[dir="rtl"] .skx-toggle input:checked + .skx-toggle-track::after{transform:t
     }
     var ampm = h < 12 ? 'ص' : 'م';
     var h12 = h % 12; if (h12 === 0) h12 = 12;
-    return h12 + ':' + pad(mn) + ' ' + ampm; /* sklatin */
+    return ar(h12) + ':' + ar(pad(mn)) + ' ' + ampm; /* skarabic */
   }
   function skPlural(n, one, two, few, many) {
   if (!n) return '';
   if (n === 1) return one;
   if (n === 2) return two;
-  if (n >= 3 && n <= 10) return n + ' ' + few;
-  return n + ' ' + many;
+  if (n >= 3 && n <= 10) return ar(n) + ' ' + few;
+  return ar(n) + ' ' + many;
 } /* skplural */
 function nextPrayer(t) {
     var now = new Date();
@@ -4746,8 +4746,8 @@ function nextPrayer(t) {
     comp.appendChild(el('span', 'skx-compass-deg', ''));
     qb.appendChild(comp);
     var qt = el('div', 'skx-qibla-txt');
-    qt.appendChild(el('div', null, 'القبلة على ' + Math.round(bearing) + '° من الشمال'));
-    qt.appendChild(el('div', null, 'المسافة إلى الكعبة ' + Math.round(dist) + ' كم'));
+    qt.appendChild(el('div', null, 'القبلة على ' + ar(Math.round(bearing)) + '° من الشمال'));
+    qt.appendChild(el('div', null, 'المسافة إلى الكعبة ' + ar(Math.round(dist)) + ' كم'));
     qb.appendChild(qt);
     c3.appendChild(qb);
     var cbtn = el('button', 'sk-ghost', 'تشغيل البوصلة');
@@ -6622,12 +6622,16 @@ function nextPrayer(t) {
       var chip = e.target.closest ? e.target.closest('.sk-chip') : null;
       if (!chip) return;
       if (chip.closest('#skx-tas-goals')) return;
+      /* B2: بعد أي تغيير هدف لازم الدايرة تتلوّن من جديد والرقم الكبير يترسم
+         (React بيعيد رسم .sk-orb-num فاضي، وpaintOrbNum هو اللي بيرجّع الصفر) */
+      window.setTimeout(paintTas, 30);
+      window.setTimeout(paintOrbNum, 40);
+      window.setTimeout(paintOrbNum, 200);
       var dd = tasGet();
       if (!dd.goal) return;
       dd.goal = 0;
       dd.gcount = 0;
       tasSet(dd);
-      window.setTimeout(paintTas, 30);
     }, true);
 
     paintTas();
