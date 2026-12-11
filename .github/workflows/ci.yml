@@ -3,6 +3,7 @@ on:
   push:
     branches: ['**']
   pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,5 +18,51 @@ jobs:
       - name: Run test suites
         run: node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round7.test.mjs round11.test.mjs round12.test.mjs round13.test.mjs round14.test.mjs round15.test.mjs round16.test.mjs round17.test.mjs round18.test.mjs
         working-directory: tests
+        env:
+          CHROME: /usr/bin/google-chrome
+
+  overflow-scan:
+    # فحص القص البصري: كل سطر في كل صفحة لازم يفضل جوّه حدود الورقة.
+    # ما بياخدش وقت كل push: بيشتغل على pull_request وworkflow_dispatch،
+    # وعلى push بس لو اتغيّر index.html أو sw.js أو أداة الفحص نفسها.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Decide whether this run needs the overflow scan
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "run=1" >> "$GITHUB_OUTPUT"
+            echo "${{ github.event_name }}: scanning"
+            exit 0
+          fi
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "run=1" >> "$GITHUB_OUTPUT"
+            echo "no usable parent commit: scanning"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$before" "${{ github.sha }}")"
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(index\.html|sw\.js|tools/ms-overflow\.mjs)$'; then
+            echo "run=1" >> "$GITHUB_OUTPUT"
+            echo "app shell changed: scanning"
+          else
+            echo "run=0" >> "$GITHUB_OUTPUT"
+            echo "no app-shell change: skipping the scan"
+          fi
+      - if: steps.gate.outputs.run == '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - if: steps.gate.outputs.run == '1'
+        name: Install test deps
+        run: npm install --no-audit --no-fund
+        working-directory: tests
+      - if: steps.gate.outputs.run == '1'
+        name: Mushaf overflow scan (604 pages x 390/320)
+        run: node tools/ms-overflow.mjs --widths 390,320 --tabs 3
         env:
           CHROME: /usr/bin/google-chrome
