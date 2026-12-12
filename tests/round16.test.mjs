@@ -87,7 +87,12 @@ test('التخنين مش واصل للأذكار ولا التفسير ولا �
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: Math.max(r.left + 20, window.innerWidth * 0.3), clientY: r.top + r.height / 2, pointerId: 1 }));
     });
     await sleep(900);
-    await tafsirFromBar(page);
+    /* الضغط المطوّل بقى يفتح لوحة المصحف: تبويب «الآية» فيه «تفسير الآية» */
+    await page.evaluate(() => { const t = document.querySelector('.sk-ms-find-tab[data-find-tab="ayah"]'); if (t) t.click(); });
+    await sleep(300);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.sk-ms-find-item')].find((r) => /تفسير الآية/.test(r.textContent)); if (b) b.click(); });
+    await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
+    await sleep(400);
     const taf = await page.evaluate(() => {
       const row = document.querySelector('.sk-taf-row') || document.querySelector('.sk-taf-sheet p');
       return row ? getComputedStyle(row).webkitTextStrokeWidth : 'missing';

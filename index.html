@@ -714,7 +714,7 @@ html[data-skdark="1"] .sk-ms-navlbl,html[data-skth] .sk-ms-navlbl{color:#c8a165}
 html[data-skdark="1"] .sk-ms-find-tab{background:#2b241d;border-color:rgba(220,174,98,.30);color:#e8dcc8}
 html[data-skdark="1"] .sk-ms-find-tab.is-on{background:#b8893c;border-color:#b8893c;color:#20180c}
 html[data-skdark="1"] .sk-ms-find-sec{color:#dcae62}
-.sk-ms-find-item{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;padding:9px 11px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(184,137,60,.20);background:#fff;font-family:inherit;cursor:pointer}
+.sk-ms-find-item{display:flex;flex-direction:column;flex:0 0 auto;gap:3px;width:100%;text-align:right;padding:9px 11px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(184,137,60,.20);background:#fff;font-family:inherit;cursor:pointer}
 .sk-ms-find-item:last-child{margin-bottom:0}
 .sk-ms-find-meta{font-size:11.5px;color:#b8893c}
 .sk-ms-find-text{font-family:'Amiri Quran','Amiri Sakina',"Noto Naskh Arabic","Geeza Pro",serif;font-size:15px;line-height:2.1;color:#2f2a24}
@@ -2729,15 +2729,30 @@ function nextPrayer(t) {
   /* الصفحة سطر ورا سطر زي المطبوع: عنوان السورة والبسملة سطور كاملة في مكانها */
   /* نص الكلمة من ملف القرآن المحلي: الرسم بأكواد جليفات، والنص العادي
      هو اللي بيتحفظ مع الكلمة عشان البحث بالضغط المطوّل. */
-  function wordTextAt(s, a, pos, apiText) {
-    /* نص الآية من نفس مصدر أكواد الجليفات (الـAPI) أدق في الترتيب من النص المحلي،
-       والنص المحلي بديل لو الـAPI ما رجّعش نص */
-    var v = apiText || (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1]);
-    if (!v) return '';
+  function localWordCount(s, a) {
+    var v = X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1];
+    if (!v) return 0;
+    return String(v).split(/\s+/).filter(function (w) { return /[\u0621-\u064A]/.test(w); }).length;
+  }
+  function splitWords(v) {
     /* علامات الوقف بتطلع في النص المحلي كلمة لوحدها (ۖ ۗ ۘ) لكن مش كلمة عند
        الـAPI — بنشيلها عشان ترتيب الكلمات يتطابق */
-    var ws = String(v).split(/\s+/).filter(function (w) { return /[\u0621-\u064A]/.test(w); });
-    return ws[pos - 1] || '';
+    return String(v || '').split(/\s+/).filter(function (w) { return /[\u0621-\u064A]/.test(w); });
+  }
+  function normWord(w) {
+    return String(w || '').replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+  }
+  /* الكلمة من نص الآية بالترتيب. بنقارن مصدرين (نص الـAPI والنص المحلي):
+     لو ما اتفقوش على نفس الكلمة في نفس المكان، منرجّعش حاجة — الفاضي أأمن من الغلط. */
+  function wordTextAt(s, a, pos, apiText) {
+    var loc = X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1];
+    var A = apiText ? splitWords(apiText) : null;
+    var B = loc ? splitWords(loc) : null;
+    var wa = A ? A[pos - 1] : null;
+    var wb = B ? B[pos - 1] : null;
+    if (wa && wb) return normWord(wa) === normWord(wb) ? wb : '';
+    return wb || wa || '';
   }
   function qcfDraw(body, q, fam, p) {
     var fix = MSFONT[p] || null, wIdx = 0;
@@ -2812,7 +2827,9 @@ function nextPrayer(t) {
           /* نص الكلمة الحقيقي: الرسم بأكواد جليفات مش حروف، فبنحتفظ بالنص
              مع عقدة النص نفسها عشان الضغطة المطوّلة تلاقي كلمتها بالظبط */
           if (!cur.__w) cur.__w = [];
-          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, cur.__w.length + 1, q.at && q.at[w.s + ':' + w.a]) });
+          /* ترتيب الكلمة جوّه الآية من الـAPI (position) مش من السطر:
+             الآية الواحدة بتتقسم على أكتر من سطر، والعدّاد لازم يفضل على مستوى الآية */
+          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, w.w, q.at && q.at[w.s + ':' + w.a]) });
           wIdx++;
         }
       });
@@ -2821,11 +2838,16 @@ function nextPrayer(t) {
     });
     /* لو عدد الكلمات اللي اتُرسمت للآية مش مطابق لعدد كلماتها عند الـAPI،
        ترتيب النص المحلي مش مضمون — الكلمة بتفضل من غير بحث (الصح أهم من التغطية) */
-    rows.forEach(function (r) {
-      if (!r || !r.querySelectorAll) return;
-      r.querySelectorAll('.sk-ms-ay').forEach(function (ay) {
-        if (ay.__n && ay.__w && ay.__w.length !== ay.__n) ay.__bad = true;
-      });
+    /* لو عدد كلمات الآية عند الـAPI مش مطابق للنص المحلي، الترتيب مش مضمون —
+       الكلمة بتبقى من غير بحث بدل ما ترجع كلمة غلط (الصح أهم من التغطية) */
+    Object.keys(q.wcount || {}).forEach(function (k) {
+      var p2 = k.split(':');
+      /* العدّ لازم يكون على نفس النص اللي بنقسّمه فعلاً (نص الـAPI لو موجود) */
+      var src = (q.at && q.at[k]) || null;
+      var n = src ? String(src).split(/\s+/).filter(function (w) { return /[\u0621-\u064A]/.test(w); }).length : localWordCount(+p2[0], +p2[1]);
+      if (n && n !== q.wcount[k]) {
+        wrap.querySelectorAll('.sk-ms-ay[data-s="' + p2[0] + '"][data-a="' + p2[1] + '"]').forEach(function (ay) { ay.__bad = true; });
+      }
     });
     wrap.__rows = rows;
     return wrap;
@@ -3372,6 +3394,8 @@ function nextPrayer(t) {
       var dx = (e.clientX || 0) - sx, dy = (e.clientY || 0) - sy;
       if (dx * dx + dy * dy > MS_HOLD_SLOP * MS_HOLD_SLOP) { moved = true; cancel(); }
     };
+    /* الضغطة القصيرة على الآية مابقتش تفتح حاجة (قرار سامر النهائي ١٢ ديسمبر):
+       كل حاجة بقت من الضغطة المطوّلة اللي بيديرها شاشة المصحف. */
     sp.addEventListener('pointerdown', function (e) {
       fired = false; moved = false;
       MS.holdFired = false;
@@ -3379,7 +3403,7 @@ function nextPrayer(t) {
       sx = e.clientX || 0;
       sy = e.clientY || 0;
       edge = msEdgeX(sx);
-      if (edge) return;
+      return;
       pressT = window.setTimeout(function () {
         pressT = null;
         fired = true;
@@ -3398,14 +3422,10 @@ function nextPrayer(t) {
       }, 470);
     });
     sp.addEventListener('pointerup', function (e) {
-      var held = fired;
       cancel();
       if (edge) { edge = false; return; }
-      if (held) return;
-      if (moved) return;
-      /* ضغطة قصيرة على آية = شريط الآية (مش تقليب صفحة) */
+      /* الضغطة القصيرة بتتمسك عشان ما تقلبش الصفحة، ومابتفتحش أي حاجة */
       MS.ayHandled = true;
-      ayOpen(s, a, sp, false);
     });
     sp.addEventListener('pointercancel', cancel);
     /* للمس: نفس قاعدة الانحراف (١٢px) عشان الاهتزاز الطبيعي ما يقتلش الضغطة.
@@ -3780,7 +3800,7 @@ function nextPrayer(t) {
     fTabs.setAttribute('role', 'tablist');
     findCard.appendChild(fTabs);
     var fTabBtns = {};
-    [['search', 'بحث'], ['index', 'الفهرس'], ['more', 'المزيد']].forEach(function (t) {
+    [['ayah', 'الآية'], ['search', 'بحث وفهرس'], ['more', 'المزيد']].forEach(function (t) {
       var b = el('button', 'sk-ms-find-tab', t[1]);
       b.type = 'button';
       b.setAttribute('role', 'tab');
@@ -3799,6 +3819,15 @@ function nextPrayer(t) {
     var fIdx = el('div', 'sk-ms-find-list');
     fIdx.style.display = 'none';
     findCard.appendChild(fIdx);
+    var fAyah = el('div', 'sk-ms-find-list');
+    fAyah.style.display = 'none';
+    findCard.appendChild(fAyah);
+    var fSurahFilter = document.createElement('input');
+    fSurahFilter.type = 'search'; fSurahFilter.autocomplete = 'off';
+    fSurahFilter.placeholder = 'قفز لسورة…';
+    fSurahFilter.setAttribute('aria-label', 'قفز لسورة');
+    fSurahFilter.style.display = 'none';
+    findCard.insertBefore(fSurahFilter, fIdx);
     var fMore = el('div', 'sk-ms-find-list');
     fMore.style.display = 'none';
     findCard.appendChild(fMore);
@@ -3809,15 +3838,45 @@ function nextPrayer(t) {
       findTab = k;
       fQ.style.display = k === 'search' ? '' : 'none';
       fList.style.display = k === 'search' ? '' : 'none';
-      fIdx.style.display = k === 'index' ? '' : 'none';
+      fIdx.style.display = k === 'search' ? '' : 'none';
+      fSurahFilter.style.display = k === 'search' ? '' : 'none';
       fMore.style.display = k === 'more' ? '' : 'none';
-      fTabBtns.search.classList.toggle('is-on', k === 'search');
-      fTabBtns.index.classList.toggle('is-on', k === 'index');
-      fTabBtns.more.classList.toggle('is-on', k === 'more');
-      if (k === 'index') buildIndex();
+      fAyah.style.display = k === 'ayah' ? '' : 'none';
+      Object.keys(fTabBtns).forEach(function (n) { fTabBtns[n].classList.toggle('is-on', n === k); });
+      if (k === 'search') buildIndex();
       else if (k === 'more') buildMore();
-      else { try { fQ.focus({ preventScroll: true }); } catch (e) {} }
+      else if (k === 'ayah') { if (MS.pendingAyah) buildAyahTab(MS.pendingAyah[0], MS.pendingAyah[1]); }
+      if (k === 'search') { try { fQ.focus({ preventScroll: true }); } catch (e) {} }
     }
+    /* تبويب «الآية»: بيتفتح بالضغطة المطوّلة على آية */
+    function buildAyahTab(s0, a0) {
+      var s = +s0, a = +a0;
+      fAyah.innerHTML = '';
+      if (!s || !a) return;
+      var head = el('p', 'sk-ms-find-sec', 'سورة ' + msSurahName(s) + ' — آية ' + ar(a));
+      fAyah.appendChild(head);
+      var txt = el('p', 'sk-ms-find-text', (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs[a - 1]) || '');
+      fAyah.appendChild(txt);
+      var actions = [
+        ['تفسير الآية', function () { closeJump(); tafsirOpen(s, aySurahName(s), a, ayText(s, a) + ' ﴿' + ar(a) + '﴾'); }],
+        ['حفظ في المفضلة', function () { var on = mfavToggle(s, a); toast(on ? 'اتحفظت في المفضلة' : 'اتشالت من المفضلة'); buildAyahTab(s, a); }],
+        ['تشغيل التلاوة', function () { REC.list = [{ s: s, a: a }]; REC.i = 0; try { recPlayCur(); toast('تلاوة ' + aySurahName(s) + ' — آية ' + ar(a)); } catch (e) { toast('التلاوة مش جاهزة دلوقتي'); } }],
+        ['مشاركة كصورة', function () { closeJump(); shareImage(aySurahName(s) + ' — آية ' + ar(a), ayText(s, a) + ' ﷽'.slice(0, 0) + ' ﴿' + ar(a) + '﴾'); }]
+      ];
+      actions.forEach(function (it) {
+        var row = el('button', 'sk-ms-find-item');
+        row.type = 'button';
+        row.appendChild(el('span', 'sk-ms-find-text', it[0]));
+        row.addEventListener('click', function (e) { e.stopPropagation(); it[1](); });
+        fAyah.appendChild(row);
+      });
+    }
+    function openAyahTab(s0, a0) {
+      MS.pendingAyah = [s0, a0];
+      openJump();
+      showFindTab('ayah');
+    }
+    MS.openAyahTab = openAyahTab;
     function idxHead(t) { return el('p', 'sk-ms-find-sec', t); }
     /* «المزيد»: الوظايف اللي كانت أزرار على الصفحة */
     var moreBuilt = false;
@@ -3849,6 +3908,16 @@ function nextPrayer(t) {
       row.addEventListener('click', function (e) { e.stopPropagation(); goToPage(pg, hit); });
       return row;
     }
+    /* قفز جوه قائمة السور: اللوحة أقل من نص الشاشة فالمحافظة على الفلتر ضرورية */
+    fSurahFilter.addEventListener('input', function () {
+      var q = normAr(fSurahFilter.value || '').trim();
+      var rows = fIdx.querySelectorAll('[data-surah-row]');
+      for (var i = 0; i < rows.length; i++) {
+        var n = +rows[i].getAttribute('data-surah-row');
+        var hit = !q || normAr(msSurahName(n)).indexOf(q) > -1 || String(n) === q || ar(n) === q;
+        rows[i].style.display = hit ? '' : 'none';
+      }
+    });
     var idxBuilt = false;
     function buildIndex() {
       if (idxBuilt) return;
@@ -3868,7 +3937,9 @@ function nextPrayer(t) {
       }
       fIdx.appendChild(idxHead('السور'));
       for (var s1 = 1; s1 <= 114; s1++) {
-        fIdx.appendChild(idxRow(msSurahName(s1), 'سورة ' + ar(s1) + ' · صفحة ' + ar(msPageOfSurah(s1)), msPageOfSurah(s1), { s: s1, a: 1 }));
+        var srow = idxRow(msSurahName(s1), 'سورة ' + ar(s1) + ' · صفحة ' + ar(msPageOfSurah(s1)), msPageOfSurah(s1), { s: s1, a: 1 });
+        srow.setAttribute('data-surah-row', String(s1));
+        fIdx.appendChild(srow);
       }
       fIdx.appendChild(idxHead('الأجزاء'));
       for (var j1 = 1; j1 <= 30; j1++) {
@@ -3938,7 +4009,7 @@ function nextPrayer(t) {
       return { kind: 'text', q: n };
     }
     function findRow(meta, text, pg, hit) {
-      var row = el('button', 'sk-ms-find-item');
+      var row = el('button', 'sk-ms-find-item is-hit');
       row.type = 'button';
       row.appendChild(el('span', 'sk-ms-find-meta', meta));
       row.appendChild(el('span', 'sk-ms-find-text', text));
@@ -4219,7 +4290,7 @@ function nextPrayer(t) {
     /* تلميح أول مرة بس: إزاي تفتح البحث */
     if (!lsGet(FIND_HINT_KEY, false)) {
       lsSet(FIND_HINT_KEY, true);
-      var fhint = el('div', 'sk-ms-hint-toast', 'اضغط مطوّل على الصفحة للبحث');
+      var fhint = el('div', 'sk-ms-hint-toast', 'اسحب للتقليب · اضغط مطوّل للآية والبحث والفهرس · زر الرجوع بيخرجك');
       box.appendChild(fhint);
       window.setTimeout(function () { if (fhint.parentNode) fhint.parentNode.removeChild(fhint); }, 5200);
       box.addEventListener('pointerdown', function once() {
@@ -4427,13 +4498,9 @@ function nextPrayer(t) {
         /* شريحة الاستكمال بعد ما الورقة ترسم فعلاً — paint نفسه بيشيل أي شريحة قديمة */
         /* بعد ما الصفحة تترسم: جهّز اللي قبل واللي بعد */
         try { msPreload(p); } catch (e) {}
-        if (MS.resumePending) {
-          var rp = MS.resumePending; MS.resumePending = 0;
-          /* الشريحة بتقعد مكان شريط الأدوات العلوي — فبنخفي الشريط الأول
-             عشان ما يحصلش تراكب والضغطة توصل للشريحة مش لزر «خروج» */
-          chrome(false);
-          resumeChip(rp);
-        }
+        /* الاستكمال بقى تلقائي: المصحف بيفتح على آخر موضع من غير أي شريحة
+           أو سؤال (قرار سامر ١٢ ديسمبر) */
+        MS.resumePending = 0;
       }).catch(function (e) {
         if (cur !== p) return;
         /* لو القلب ألغى preload للصفحة اللي بقت الحالية، امسح الـpromise الملغية
@@ -4511,13 +4578,24 @@ function nextPrayer(t) {
       gest = { x: t.clientX, y: t.clientY, t: Date.now(), id: e.pointerId };
       holdCancel();
       var tg = e.target;
-      if (tg && tg.closest && tg.closest('.sk-ms-ay, .sk-ms-bar, .sk-ms-tool, .sk-ms-find, .sk-taf-sheet, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-rec-bar')) return;
+      /* الضغط على آية/كلمة هو نفسه بداية الضغطة المطوّلة — مابنستثنيهوش */
+      if (tg && tg.closest && tg.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-find, .sk-taf-sheet, .sk-aybar, .sk-rec-bar')) return;
+      var ay0 = tg && tg.closest ? tg.closest('.sk-ms-ay') : null;
+      var px = t.clientX || 0, py = t.clientY || 0;
       holdT = window.setTimeout(function () {
         holdT = 0;
         if (!gest) return;
         MS.holdFired = true; /* بلع الضغطة اللي بعدها */
         window.setTimeout(function () { MS.holdFired = false; }, 900);
         vib(10);
+        var w = null;
+        try { w = wordAtPoint(px, py); } catch (e) {}
+        /* الآية اللي تحت الإصبع بتتجهّز في تبويب «الآية» في كل الأحوال،
+           والتبويب اللي بيفتح بيتحدد بمكان الضغط */
+        if (ay0) MS.pendingAyah = [ay0.getAttribute('data-s'), ay0.getAttribute('data-a')];
+        else MS.pendingAyah = null;
+        if (w && w.word) { if (w.node) markWord(w); openFindWord(w.word); return; }
+        if (ay0) { openAyahTab(ay0.getAttribute('data-s'), ay0.getAttribute('data-a')); return; }
         openJump();
       }, 460);
     }

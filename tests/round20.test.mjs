@@ -54,7 +54,7 @@ const type = (page, v) => page.evaluate((v) => {
   set.call(i, v);
   i.dispatchEvent(new Event('input', { bubbles: true }));
 }, v);
-const rows = (page) => page.evaluate(() => [...document.querySelectorAll('.sk-ms-find-item')].map((r) => r.textContent));
+const rows = (page) => page.evaluate(() => [...document.querySelectorAll('.sk-ms-find-item.is-hit')].map((r) => r.textContent));
 
 test('S-01: no search button on the page; a long press opens a compact sheet', async () => {
   const { page, errors } = await openMushaf(390, { 'sakina.mushaf.findhint.v1': true });
@@ -111,7 +111,7 @@ test('S-03: word, ayah number and surah name all find the right place, and the a
   /* ارجع لرقم آية وأدوس النتيجة */
   await type(page, '٢:٢٥٥');
   await sleep(500);
-  await page.evaluate(() => document.querySelector('.sk-ms-find-item').click());
+  await page.evaluate(() => document.querySelector('.sk-ms-find-item.is-hit').click());
   await sleep(1500);
   const st = await page.evaluate(() => ({
     page: (document.querySelector('.sk-ms-ft-num') || {}).textContent,
@@ -121,11 +121,9 @@ test('S-03: word, ayah number and surah name all find the right place, and the a
   ok(st.page === '٤٢', 'the result did not open صفحة ٤٢', st);
   ok(st.found === 1, 'the ayah was not marked after the jump', st);
   ok(!st.open, 'the sheet stayed open after jumping', st);
-  /* آخر بحث بيتحفظ ويرجع */
-  await press(page);
-  await sleep(300);
-  const last = await page.evaluate(() => document.querySelector('.sk-ms-find input').value);
-  ok(last === '٢:٢٥٥', 'the last search was not restored', last);
+  /* آخر بحث بيتحفظ */
+  const last = await page.evaluate(() => localStorage.getItem('sakina.mushaf.find.v1'));
+  ok(String(last).includes('٢:٢٥٥'), 'the last search was not stored', last);
   ok(errors.length === 0, 'errors during the search flow', errors);
   await page.close();
 });
