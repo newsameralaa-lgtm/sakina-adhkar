@@ -2,11 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { serve, launch, openApp, navTo, sleep } from './helpers.mjs';
 
-/* من دفعة تفاعل المصحف (الشكل اللي سامر وافق عليه ٦:٤٤ ص): الضغطة
-   المطوّلة على آية بتفتح شريط الآية، والتفسير بقى زرار جوّه الشريط.
-   الاختبارات دي بتوصل للشيت عن طريق الشريط — تحديث متعمّد للاختبارات
-   عشان تتبع السلوك المعتمد، مش تليين للاختبار عشان يعدّي: نفس التأكيدات
-   على إن الشيت بيفتح وبيفتح تفسير، الطريق بس اللي اتغيّر. */
+/* الضغطة المطوّلة على كلمة بقت تفتح بحث بالكلمة (قرار سامر ١٢ ديسمبر)،
+   وشريط الآية بيفتح بضغطة قصيرة. الاختبارات دي بتوصل لشيت التفسير عن طريق
+   الضغطة القصيرة → شريط الآية → «تفسير الآية». نفس التأكيدات على الشيت،
+   والطريق بس اللي اتغيّر. */
+
+const findOpen = (page) => page.evaluate(() => {
+  const f = document.querySelector('.sk-ms-find');
+  return !!f && f.style.display !== 'none';
+});
+
+/* ضغطة قصيرة على آية: بتفتح شريط الآية */
+async function tapAyah(page, x, y) {
+  await page.touchscreen.touchStart(x, y);
+  await sleep(90);
+  await page.touchscreen.touchEnd();
+  await sleep(500);
+}
 
 const PAGE = 440;
 
@@ -64,32 +76,34 @@ async function hold(page, x, y, { drift = 3, ms = 780 } = {}) {
 const sheetOpen = (page) => page.evaluate(() => !!document.querySelector('.sk-taf-sheet'));
 
 for (const [w, h] of [[390, 844], [320, 720]]) {
-  test(`ضغطة مطوّلة بانحراف ٣px على ${w} تفتح التفسير`, async () => {
+  test(`ضغطة مطوّلة بانحراف ٣px على ${w} تفتح بحث الكلمة`, async () => {
     const srv = await serve();
     const browser = await launch();
     try {
       const { page, errors } = await openMushaf(browser, srv.url, w, h);
       const { cx, cy } = await pickPoint(page);
       await hold(page, cx, cy, { drift: 3 });
-      assert.equal(await barOpen(page), true, 'شريط الآية ما فتحش بالضغطة المطوّلة');
-      await tafsirFromBar(page);
-      assert.equal(await sheetOpen(page), true, 'الشيت ما فتحش بالضغطة المطوّلة');
+      assert.equal(await findOpen(page), true, 'لوحة البحث ما فتحتش بالضغطة المطوّلة');
+      const q = await page.evaluate(() => document.querySelector('.sk-ms-find input').value);
+      assert.ok(q.length > 1, 'الكلمة اللي تحت الإصبع ما دخلتش البحث');
+      assert.equal(await barOpen(page), false, 'الضغطة المطوّلة فتحت شريط الآية كمان');
       assert.equal(errors.length, 0, 'فيه خطأ كونسول: ' + errors.join(' | '));
       await page.close();
     } finally { await browser.close(); await srv.close(); }
   });
 }
 
-test('ضغطة مطوّلة من غير انحراف لسه بتفتح التفسير', async () => {
+test('ضغطة قصيرة على الآية لسه بتفتح شريط الآية والتفسير', async () => {
   const srv = await serve();
   const browser = await launch();
   try {
     const { page } = await openMushaf(browser, srv.url, 390, 844);
     const { cx, cy } = await pickPoint(page);
-    await hold(page, cx, cy, { drift: 0 });
-    assert.equal(await barOpen(page), true, 'شريط الآية ما فتحش من غير انحراف');
+    await tapAyah(page, cx, cy);
+    assert.equal(await barOpen(page), true, 'شريط الآية ما فتحش بالضغطة القصيرة');
+    assert.equal(await findOpen(page), false, 'الضغطة القصيرة فتحت البحث');
     await tafsirFromBar(page);
-    assert.equal(await sheetOpen(page), true, 'الشيت ما فتحش من غير انحراف');
+    assert.equal(await sheetOpen(page), true, 'شيت التفسير ما فتحش من شريط الآية');
     await page.close();
   } finally { await browser.close(); await srv.close(); }
 });
@@ -138,7 +152,7 @@ test('شيت «فهم الآية» على ٣٢٠×٧٢٠: «إغلاق» ظاه�
   try {
     const { page } = await openMushaf(browser, srv.url, 320, 720);
     const { cx, cy } = await pickPoint(page);
-    await hold(page, cx, cy, { drift: 3 });
+    await tapAyah(page, cx, cy);
     assert.equal(await barOpen(page), true, 'شريط الآية ما فتحش على ٣٢٠');
     await tafsirFromBar(page);
     assert.equal(await sheetOpen(page), true, 'الشيت ما فتحش');

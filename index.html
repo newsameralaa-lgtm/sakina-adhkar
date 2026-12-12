@@ -715,6 +715,7 @@ html[data-skdark="1"] .sk-ms-navlbl,html[data-skth] .sk-ms-navlbl{color:#c8a165}
 /* الآية اللي جيت عليها من البحث */
 .sk-ms .sk-ms-ay.is-found{background:rgba(184,137,60,.18);border-radius:6px;box-shadow:0 0 0 2px rgba(184,137,60,.16)}
 .sk-ms .sk-ms-word-hit{background:rgba(184,137,60,.24);border-radius:5px}
+.sk-ms .sk-ms-ft{min-height:30px}
 .sk-ms .sk-ms-ft-n{opacity:0;transition:opacity .35s ease}
 .sk-ms .sk-ms-ft-n.is-on{opacity:1}
 html[data-skdark="1"] .sk-ms-find-card{background:#221d18}
@@ -2693,7 +2694,7 @@ function nextPrayer(t) {
       vers.push([s, a]);
       if (v.text_uthmani) at[s + ':' + a] = v.text_uthmani;
       (v.words || []).forEach(function (w) {
-        words.push({ s: s, a: a, w: +w.position || 0, c: w.code_v2 || w.text || '', e: w.char_type_name === 'end', pg: +w.page_number || 0 });
+        words.push({ s: s, a: a, w: +w.position || 0, c: w.code_v2 || w.text || '', e: w.char_type_name === 'end', pg: +w.page_number || 0, tx: w.text_uthmani || w.text || '' });
       });
     });
     words.sort(function (x, y) { return x.s - y.s || x.a - y.a || x.w - y.w; });
@@ -2718,6 +2719,14 @@ function nextPrayer(t) {
   }
 
   /* الصفحة سطر ورا سطر زي المطبوع: عنوان السورة والبسملة سطور كاملة في مكانها */
+  /* نص الكلمة من ملف القرآن المحلي: الرسم بأكواد جليفات، والنص العادي
+     هو اللي بيتحفظ مع الكلمة عشان البحث بالضغط المطوّل. */
+  function wordTextAt(s, a, pos) {
+    var v = X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1];
+    if (!v) return '';
+    var ws = String(v).split(/\s+/).filter(Boolean);
+    return ws[pos - 1] || '';
+  }
   function qcfDraw(body, q, fam, p) {
     var fix = MSFONT[p] || null, wIdx = 0;
     var wrap = el('div', 'sk-ms-qcf');
@@ -2777,7 +2786,13 @@ function nextPrayer(t) {
         } else {
           cur.appendChild(document.createTextNode(w.c));
         }
-        if (!w.e) wIdx++;
+        if (!w.e) {
+          /* نص الكلمة الحقيقي: الرسم بأكواد جليفات مش حروف، فبنحتفظ بالنص
+             عشان الضغطة المطوّلة على كلمة تعرف تبحث عن إيه */
+          if (!cur.__w) cur.__w = [];
+          cur.__w.push(wordTextAt(w.s, w.a, w.w));
+          wIdx++;
+        }
       });
       wrap.appendChild(line);
       rows.push(line);
@@ -3789,7 +3804,13 @@ function nextPrayer(t) {
     var fList = el('div', 'sk-ms-find-list');
     findCard.appendChild(fList);
     box.appendChild(findEl);
-    findEl.addEventListener('click', function (e) { if (e.target === findEl) closeJump(); });
+    /* الضغط برّه بيقفل — بس مش الضغطة اللي فتحت اللوحة نفسها */
+    var findGuard = 0;
+    findEl.addEventListener('click', function (e) {
+      if (e.target !== findEl) return;
+      if (Date.now() < findGuard) return;
+      closeJump();
+    });
 
     /* سحب الشيت لتحت يقفله */
     var fsy = 0, fDrag = false;
@@ -3925,6 +3946,22 @@ function nextPrayer(t) {
       try { if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y); } catch (e) {}
       if (!r || !r.startContainer || r.startContainer.nodeType !== 3) return null;
       var node = r.startContainer, off = r.startOffset, data = node.data || '';
+      /* صفحة المصحف مرسومة بأكواد جليفات (مش حروف)، فبنعرف الكلمة من ترتيبها
+         جوّه الآية ومن نص الكلمة المحفوظ وقت الرسم */
+      var ay = node.parentNode && node.parentNode.closest ? node.parentNode.closest('.sk-ms-ay') : null;
+      if (ay && ay.__w && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
+        var idx = -1, seen = 0, ok = false;
+        for (var i = 0; i < ay.childNodes.length; i++) {
+          var ch = ay.childNodes[i];
+          if (ch.nodeType !== 3) continue;
+          if (/^\s+$/.test(ch.data)) continue;
+          if (ch === node) { idx = seen; ok = true; break; }
+          seen++;
+        }
+        if (ok && idx > -1 && ay.__w[idx]) {
+          return { word: ay.__w[idx], node: null, start: 0, end: 0 };
+        }
+      }
       var st = off, en = off;
       while (st > 0 && !/\s/.test(data.charAt(st - 1))) st--;
       while (en < data.length && !/\s/.test(data.charAt(en))) en++;
@@ -3935,6 +3972,7 @@ function nextPrayer(t) {
     /* الكلمة بتتعلم بلون خفيف وهي مفتوحة في البحث */
     function markWord(w) {
       try {
+        if (!w.node) return;
         var rng = document.createRange();
         rng.setStart(w.node, w.start); rng.setEnd(w.node, w.end);
         var sp = document.createElement('span');
@@ -3960,6 +3998,7 @@ function nextPrayer(t) {
       closePageTafsir();
       populateJump();
       findEl.style.display = 'flex';
+      findGuard = Date.now() + 500;
       try { fQ.value = lsGet(FIND_LAST, '') || ''; } catch (e) {}
       if (fQ.value) runFind(); else fList.innerHTML = '';
       try { fQ.focus({ preventScroll: true }); fQ.select(); } catch (e) {}
