@@ -18,28 +18,19 @@ test('F-04: سطر الصلاة القادمة مش فاضي لما نرجع ل�
   } finally { await browser.close(); await srv.close(); }
 });
 
-test('F-05: شريط التلاوة ما يفضلش فوق شاشة تانية', async () => {
+test('F-05: مفيش شريط تلاوة في التطبيق خالص (التلاوة من لوحة الآية)', async () => {
   const srv = await serve();
   const browser = await launch();
   try {
     const { page } = await openApp(browser, srv.url);
     await navTo(page, 'mushaf');
     await sleep(2000);
-    const bar = await page.evaluate(() => {
-      const b = document.querySelector('.sk-rec-bar');
-      if (!b) return 'no-bar';
-      b.classList.add('is-on'); /* نحاكي شريط شغّال */
-      const n = document.querySelector('.sk-nav-item[data-nav="list"]');
-      if (n) n.click();
-      return 'ok';
-    });
-    if (bar === 'no-bar') return;
-    await sleep(1200);
-    const shown = await page.evaluate(() => {
-      const b = document.querySelector('.sk-rec-bar');
-      return b ? b.classList.contains('is-on') : false;
-    });
-    ok(!shown, 'شريط التلاوة لسه ظاهر بره المصحف');
+    const inMushaf = await page.evaluate(() => document.querySelectorAll('.sk-rec-bar').length);
+    ok(inMushaf === 0, 'شريط التلاوة لسه موجود في المصحف', inMushaf);
+    await navTo(page, 'list');
+    await sleep(800);
+    const elsewhere = await page.evaluate(() => document.querySelectorAll('.sk-rec-bar').length);
+    ok(elsewhere === 0, 'شريط التلاوة ظهر بره المصحف', elsewhere);
   } finally { await browser.close(); await srv.close(); }
 });
 
@@ -93,7 +84,7 @@ test('C-07: المواضيع اللي من غير آيات مش ظاهرة في 
 /* ملف صوت صغير صامت، عشان نشغّل التلاوة في بيئة الفحص من غير إنترنت */
 const SILENT_MP3 = Buffer.from('SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAABwAAAtAAZmZmZmZmZmZmZmZmZmaAgICAgICAgICAgICAgJmZmZmZmZmZmZmZmZmZs7Ozs7Ozs7Ozs7Ozs7OzzMzMzMzMzMzMzMzMzMzm5ubm5ubm5ubm5ubm5v//////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQEIAAAAAAAAALQPzdRTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV', 'base64');
 
-test('F-05: شريط التلاوة بيظهر على تبويب القرآن لما التشغيل يبدأ، ومش بيفضل بره المصحف', async () => {
+test('F-05: التشغيل بيبدأ من لوحة الضغطة المطوّلة، والتلاوة بتقف أول ما تسيب المصحف', async () => {
   const srv = await serve();
   const browser = await launch();
   try {
@@ -104,7 +95,7 @@ test('F-05: شريط التلاوة بيظهر على تبويب القرآن ل
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     await page.setRequestInterception(true);
     page.on('request', (req) => {
-      if (/cdn\.islamic\.network|everyayah\.com/.test(req.url())) {
+      if (/cdn\.mp3quran\.net|cdn\.islamic\.network|everyayah\.com/.test(req.url())) {
         req.respond({ status: 200, contentType: 'audio/mpeg', body: SILENT_MP3 });
       } else req.continue();
     });
@@ -112,38 +103,42 @@ test('F-05: شريط التلاوة بيظهر على تبويب القرآن ل
     await page.waitForFunction("document.querySelector('.sk-app') && document.querySelector('.sk-nav-item')", { timeout: 15000 });
     await sleep(800);
     await navTo(page, 'quran');
-    await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
+    await page.waitForFunction("document.querySelectorAll('.sk-ms-paper .sk-ms-ay').length > 5", { timeout: 25000 });
     await sleep(800);
-    const started = await page.evaluate(() => {
+    const noTool = await page.evaluate(() => {
       const b = [...document.querySelectorAll('.sk-ms-tool')].find((x) => /تلاوة/.test(x.getAttribute('aria-label') || ''));
+      return !b;
+    });
+    ok(noTool, 'لسه فيه زرار «تلاوة الصفحة» في أدوات المصحف');
+    await page.evaluate(async () => {
+      const spans = [...document.querySelectorAll('.sk-ms-paper .sk-ms-ay')].filter((s) => s.textContent.trim().length > 0);
+      const el = spans[3] || spans[0];
+      const r = el.getBoundingClientRect();
+      const x = Math.round(Math.max(r.left + r.width / 2, window.innerWidth * 0.3));
+      const y = Math.round(r.top + r.height / 2);
+      const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+      fire('pointerdown');
+      await new Promise((r2) => setTimeout(r2, 80));
+      fire('pointerup');
+    });
+    await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+    const clicked = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تلاوة/.test(x.textContent));
       if (!b) return false;
       b.click();
       return true;
     });
-    ok(started, 'زرار «تلاوة الصفحة» مش موجود');
-    await sleep(2000);
-    const bar = await page.evaluate(() => {
-      const b = document.querySelector('.sk-rec-bar');
-      return {
-        exists: !!b,
-        on: !!(b && b.classList.contains('is-on')),
-        play: !!(b && b.querySelector('.sk-rec-btn')),
-        dl: !!(b && b.querySelector('.sk-rec-dl')),
-        lbl: b ? ((b.querySelector('.sk-rec-lbl') || {}).textContent || '') : '',
-      };
-    });
-    ok(bar.exists, 'شريط التلاوة ما اتعملش على تبويب القرآن', bar);
-    ok(bar.on, 'الشريط مش ظاهر على تبويب القرآن', bar);
-    ok(bar.play && bar.dl, 'الشريط من غير أزرار تحكم', bar);
-    ok(/آية/.test(bar.lbl), 'الشريط مش بيعرض الآية', bar);
+    ok(clicked, 'مفيش زرار تلاوة في لوحة الآية');
+    await page.waitForFunction("!!document.querySelector('.sk-rec-sheet')", { timeout: 6000 });
+    await sleep(1200);
+    const play = await page.evaluate(() => ({ st: window.__skRec.state(), bars: document.querySelectorAll('.sk-rec-bar').length }));
+    ok(play.st.s > 0, 'التشغيل ما بدأش من اللوحة', play.st);
+    ok(play.bars === 0, 'شريط تلاوة اتعمل تاني', play.bars);
     ok(!errors.some((e) => /Cannot set properties of null|TypeError/.test(e)), 'خطأ كونسول وقت التشغيل', errors);
     await navTo(page, 'home');
-    await sleep(1000);
-    const outside = await page.evaluate(() => {
-      const b = document.querySelector('.sk-rec-bar');
-      return !!(b && b.classList.contains('is-on'));
-    });
-    ok(!outside, 'الشريط فضل ظاهر بره المصحف');
+    await sleep(1200);
+    const outside = await page.evaluate(() => window.__skRec.state());
+    ok(outside.s === 0 && !outside.playing, 'التلاوة فضلت شغّالة بره المصحف', outside);
   } finally { await browser.close(); await srv.close(); }
 });
 

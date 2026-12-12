@@ -119,26 +119,30 @@ test('S-01/S-02: التطبيق والخصوصية بيفتحوا أوفلاين
   } finally { await browser.close(); }
 });
 
-test('S-03: تنزيل التلاوة ما بيقولش "تم" لو آيات فشلت', async () => {
+test('S-03: التحميل ما بيسجّلش سورة لو الملف فشل', async () => {
   const dir = copyRepo();
   const srv = await serve(dir);
   const browser = await launch();
   try {
     const { page } = await openApp(browser, srv.url);
     await ready(page);
-    await page.setRequestInterception(true);
-    page.on('request', (r) => (/cdn\.islamic\.network|everyayah\.com/.test(r.url()) ? r.abort() : r.continue()));
     await navTo(page, 'mushaf');
-    await sleep(2500);
-    const started = await page.evaluate(() => {
-      const b = document.querySelector('#sk-rec-dl, .sk-ms-bar [data-rec=dl], .sk-rec-dl');
-      if (b) { b.click(); return true; }
-      return false;
+    await sleep(2000);
+    /* نفس مسار التحميل الحقيقي، بس الشبكة بترفض: لازم يرجع فشل وما يسجّلش سورة.
+       (بنحقن الرفض على fetch بتاع الصفحة، لأن اعتراض الطلبات في puppeteer
+       مابيشوفش الطلبات اللي بيعملها الـservice worker.) */
+    const res = await page.evaluate(async () => {
+      if (!window.__skRec) return { missing: true };
+      const real = window.fetch;
+      window.fetch = () => Promise.reject(new TypeError('offline'));
+      const done = await window.__skRec.download(1);
+      window.fetch = real;
+      return { done: done, saved: window.__skRec.saved(1) };
     });
-    if (!started) return; /* الشريط مش ظاهر في نسخة الاختبار */
-    await sleep(3000);
-    const label = await page.evaluate(() => { const l = document.querySelector('.sk-rec-lbl, #sk-rec-lbl'); return l ? l.textContent : ''; });
-    ok(!/تم تنزيل سورة/.test(label), 'قال "تم" رغم إن كل التنزيلات فشلت: ' + label);
-    ok(/من/.test(label) || /فشل/.test(label), 'مفيش رسالة فشل واضحة: ' + label);
+    ok(!res.missing, 'أداة التلاوة مش موجودة في الصفحة', res);
+    ok(res.done === false, 'التحميل رجّع نجاح والملف مقطوع', res);
+    ok(res.saved === false, 'السورة اتسجّلت محمّلة رغم إن الملف فشل', res);
+    const toast = await page.evaluate(() => { const t = document.getElementById('sk-rec-toast'); return t ? t.textContent : ''; });
+    ok(/مش قادر/.test(toast), 'مفيش رسالة فشل واضحة للمستخدم: ' + toast);
   } finally { await browser.close(); await srv.close(); }
 });

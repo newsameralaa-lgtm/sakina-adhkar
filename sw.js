@@ -9,7 +9,7 @@
 const SHELL = 'sakina-v65';
 const CONTENT = 'sakina-content-v1';
 const QCF = 'sakina-qcf-v1';
-const AUDIO = 'sakina-audio-v1';
+const AUDIO = 'sakina-audio-v2';
 
 /* لازم ينجحوا، وإلا التثبيت يفشل (والشكل ده أرحم من worker شغّال بلا هيكل) */
 const ESSENTIAL = ['./', './index.html'];
@@ -75,10 +75,12 @@ async function migrateContent() {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const migrated = await migrateContent();
+    /* خزنة التلاوة القديمة (sakina-audio-v1، آية آية) مش بتتحفظ: الإصدار ده
+       بيستخدم v2 بس، وسيبة القديمة معناها مساحة مهدورة على جهاز المستخدم. */
     const keep = [SHELL, CONTENT, QCF, AUDIO];
     const names = await caches.keys();
     await Promise.all(names.map((n) => {
-      if (keep.includes(n) || n.startsWith('sakina-audio')) return null;
+      if (keep.includes(n)) return null;
       /* خزائن الإصدارات القديمة بتتمسح بس بعد ترحيل ناجح */
       if (/^sakina-v\d+$/.test(n) && !migrated) return null;
       return caches.delete(n);
@@ -125,12 +127,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* التلاوة: بتتخزن أول ما تتشغّل كمان، مش بس لما المستخدم ينزّلها.
-     S-28: البديل (everyayah) كان بيعدّي من غير ما يتخزن، فالصوت اللي اتشغّل منه
-     ما كانش بيفتح أوفلاين. بنخزنه هو كمان بنفس مساره. */
-  if ((url.hostname === 'cdn.islamic.network' && url.pathname.indexOf('/quran/audio/') === 0) ||
-      (url.hostname === 'everyayah.com' && /\.mp3$/i.test(url.pathname))) {
-    event.respondWith(cached(event, AUDIO));
+  /* التلاوة: الملفات المحمّلة بتتقرأ من خزنة AUDIO (فتشتغل من غير نت)،
+     والبث العادي بيعدّي للشبكة من غير تخزين. التخزين بقى بيحصل بس لما
+     المستخدم يطلب تحميل سورة — عشان مساحة الجهاز تفضل تحت إيده. */
+  if (url.hostname === 'cdn.mp3quran.net' || url.hostname === 'cdn.islamic.network' || url.hostname === 'everyayah.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(AUDIO);
+      const hit = await cache.match(event.request);
+      if (hit) return hit;
+      return fetch(event.request);
+    })());
     return;
   }
 
