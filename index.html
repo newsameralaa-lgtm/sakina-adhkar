@@ -2809,6 +2809,7 @@ function nextPrayer(t) {
           cur.setAttribute('data-s', String(w.s));
           cur.setAttribute('data-a', String(w.a));
           cur.__n = lineN[k2] || 0;
+          cur.__api = (q.at && q.at[k2]) || null;
           msAyahTap(cur, w.s, w.a, q.at);
           line.appendChild(cur);
           key = k2;
@@ -2825,15 +2826,10 @@ function nextPrayer(t) {
         } else {
           cur.appendChild(tnode);
         }
-        if (!w.e) {
-          /* نص الكلمة الحقيقي: الرسم بأكواد جليفات مش حروف، فبنحتفظ بالنص
-             مع عقدة النص نفسها عشان الضغطة المطوّلة تلاقي كلمتها بالظبط */
-          if (!cur.__w) cur.__w = [];
-          /* ترتيب الكلمة جوّه الآية من الـAPI (position) مش من السطر:
-             الآية الواحدة بتتقسم على أكتر من سطر، والعدّاد لازم يفضل على مستوى الآية */
-          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, w.w, q.at && q.at[w.s + ':' + w.a]) });
-          wIdx++;
-        }
+        /* مفيش أي بيانات لكل كلمة وقت الرسم: الرسم لازم يفضل بنفس سرعة الأول.
+           بنحتفظ بس بنص الآية عند الـAPI على عنصر الآية، والكلمة بتتحلّ من
+           موضع الإصبع وقت الضغطة المطوّلة (شوف wordAtPoint). */
+        if (!w.e) wIdx++;
       });
       wrap.appendChild(line);
       rows.push(line);
@@ -4116,11 +4112,19 @@ function nextPrayer(t) {
       /* صفحة المصحف مرسومة بأكواد جليفات (مش حروف)، فبنعرف الكلمة من ترتيبها
          جوّه الآية ومن نص الكلمة المحفوظ وقت الرسم */
       var ay = node.parentNode && node.parentNode.closest ? node.parentNode.closest('.sk-ms-ay') : null;
-      if (ay && ay.__w && !ay.__bad && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
-        for (var i = 0; i < ay.__w.length; i++) {
-          if (ay.__w[i].node === node && ay.__w[i].tx) {
-            return { word: ay.__w[i].tx, node: null, start: 0, end: 0 };
-          }
+      if (ay && !ay.__bad && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
+        /* الكلمة = ترتيب عقدة النص اللي تحت الإصبع جوّه الآية. الرسم بيحط كل كلمة
+           في عقدة نص لوحدها (ومعاها مسافة لوحدها)، فبنعدّ عقد الكلمات بس. */
+        var pos = 0, hit = 0, walker = document.createTreeWalker(ay, NodeFilter.SHOW_TEXT, null);
+        var tn;
+        while ((tn = walker.nextNode())) {
+          if (!/[\uFB50-\uFDFF\uFE70-\uFEFF]/.test(tn.data || '')) continue;
+          pos++;
+          if (tn === node) { hit = pos; break; }
+        }
+        if (hit) {
+          var tx = wordTextAt(+ay.getAttribute('data-s'), +ay.getAttribute('data-a'), hit, ay.__api);
+          if (tx) return { word: tx, node: null, start: 0, end: 0 };
         }
       }
       var st = off, en = off;
