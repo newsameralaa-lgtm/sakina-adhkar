@@ -4113,7 +4113,7 @@ function nextPrayer(t) {
     }
     MS.stopPre = function () { if (pre.ctrl) { try { pre.ctrl.abort(); } catch (e) {} } pre.ctrl = null; pre.page = 0; };
 
-    function paint(p, viaFlip) {
+    function paint(p, viaFlip, abortRetry) {
       p = Math.max(1, Math.min(604, p));
       removeResumeChip();
       cur = p; MS.page = p; msSaveLast(p);
@@ -4228,6 +4228,13 @@ function nextPrayer(t) {
         }
       }).catch(function (e) {
         if (cur !== p) return;
+        /* لو القلب ألغى preload للصفحة اللي بقت الحالية، امسح الـpromise الملغية
+           وأعد رسمها مرة واحدة بطلب جديد بدل رسالة فشل والنت شغال. */
+        if (e && e.name === 'AbortError' && !abortRetry) {
+          if (QCF.pages[p]) delete QCF.pages[p];
+          paint(p, viaFlip, true);
+          return;
+        }
         paper.innerHTML = '';
         var off = (navigator.onLine === false);
         paper.appendChild(el('p', 'skx-empty', off ? T.offPage : T.loadFail));
