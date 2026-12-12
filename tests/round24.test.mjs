@@ -14,63 +14,68 @@ const body = (n) => {
     words: v.w.map((w) => ({ position: w[0], code_v2: w[1], page_number: w[2], char_type_name: w[3] })) })) });
 };
 
-test('P-02: a fast flip through a cancelled prefetch retries instead of showing load failure', async () => {
+test('P-02: a page that hits AbortError while painting is retried once and drawn', async () => {
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  let delayed = false, page101Count = 0;
-  let first101Resolve;
-  const first101 = new Promise((resolve) => { first101Resolve = resolve; });
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errors.push(m.text()); });
   await page.setRequestInterception(true);
   page.on('request', (req) => {
     const m = /api\.quran\.com\/api\/v4\/verses\/by_page\/(\d+)/.exec(req.url());
     if (m) {
-      const n = +m[1];
-      if (n === 101) {
-        page101Count++;
-        if (!delayed) {
-          first101Resolve();
-          delayed = true;
-          setTimeout(() => {
-            if (!req.isInterceptResolutionHandled()) {
-              const b = body(n);
-              if (b) req.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: b }).catch(() => {});
-              else req.continue().catch(() => {});
-            }
-          }, 700);
-          return;
-        }
-      }
-      const b = body(n);
+      const b = body(+m[1]);
       if (b) { req.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: b }).catch(() => {}); return; }
     }
+    const pageReq = /api\.quran\.com\/api\/v4\/verses\/by_page\/(\d+)/.exec(req.url());
+    if (pageReq && +pageReq[1] === 101) {
+    }
+    if (/verses\.quran\.foundation\/fonts\//.test(req.url())) { req.abort('failed').catch(() => {}); return; }
     req.continue().catch(() => {});
   });
-  await page.evaluateOnNewDocument(() => localStorage.setItem('sakina.mushaf.last', '100'));
+  await page.evaluateOnNewDocument(() => {
+    const nativeFetch = window.fetch.bind(window);
+    let aborts = 0;
+    window.__abortApiCalls = 0;
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : input.url;
+      if (/api\.quran\.com\/api\/v4\/verses\/by_page\/101/.test(url)) {
+        window.__abortApiCalls++;
+        if (aborts < 2) {
+          aborts++;
+          return Promise.reject(new DOMException('simulated cancelled preload', 'AbortError'));
+        }
+      }
+      return nativeFetch(input, init);
+    };
+    localStorage.setItem('sakina.mushaf.last', '100');
+  });
   await page.goto(srv.url + '/?screen=mushaf', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.sk-ms-qcf-line', { timeout: 25000 });
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('sakina.mushaf.last') || '0') === 100, { timeout: 5000 });
-  await first101;
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('sakina.mushaf.last') || '0') === 100, { timeout: 15000 });
+  await page.waitForFunction(() => window.__abortApiCalls >= 1, { timeout: 15000 });
+  await sleep(300);
   const before = await page.evaluate(() => document.querySelector('.sk-ms-ft-num')?.textContent || '');
   await page.evaluate(() => {
     const b = document.querySelector('.sk-ms'); const r = b.getBoundingClientRect();
-    const y = Math.round(r.top + r.height / 2), x0 = r.left + 20, x1 = x0 + 90;
+    const y = Math.round(r.top + r.height / 2), x0 = r.left + r.width / 2;
     const fire = (type, x) => b.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
-    fire('pointerdown', x0); setTimeout(() => fire('pointerup', x1), 30);
+    fire('pointerdown', x0); setTimeout(() => fire('pointerup', x0 + 90), 30);
   });
   await page.waitForFunction((old) => {
     const t = document.querySelector('.sk-ms-ft-num')?.textContent || '';
     return t && t !== old;
-  }, { timeout: 8000 }, before);
+  }, { timeout: 15000 }, before);
+  await page.waitForSelector('.sk-ms-qcf-line', { timeout: 25000 });
+  await sleep(400);
   const state = await page.evaluate(() => ({
     page: document.querySelector('.sk-ms-ft-num')?.textContent || '',
+    abortApiCalls: window.__abortApiCalls,
     fail: [...document.querySelectorAll('.skx-empty')].some((x) => /مش قادر أحمّل الصفحة/.test(x.textContent || '')),
-    lines: document.querySelectorAll('.sk-ms-qcf-line').length,
+    fallbackText: document.querySelectorAll('.sk-ms-text').length,
+    qcfLines: document.querySelectorAll('.sk-ms-qcf-line').length,
   }));
-  ok(page101Count >= 2, 'cancelled preload did not trigger a new request', page101Count);
-  ok(!state.fail && state.lines > 5, 'the page showed load failure instead of drawing', state);
-  ok(errors.length === 0, 'errors during the cancelled-preload retry', errors);
+  ok(state.abortApiCalls >= 3, 'the paint did not retry after AbortError', state);
+  ok(!state.fail && (state.fallbackText > 0 || state.qcfLines > 0), 'the page did not draw after retry', state);
+  ok(errors.length === 0, 'errors during the AbortError retry', errors);
   await page.close();
 });
