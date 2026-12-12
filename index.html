@@ -700,12 +700,32 @@ html[data-skdark="1"] .sk-ms-navlbl,html[data-skth] .sk-ms-navlbl{color:#c8a165}
 .sk-ms-ft-orn svg{display:block;width:100%;height:auto}
 .sk-ms-ft-num{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:'Amiri Quran','Amiri Sakina',"Noto Naskh Arabic","Geeza Pro",serif;font-size:calc(var(--fs,20px) * .66);line-height:1;color:#8a6a34}
 /* ===== المصحف: لوحة الانتقال + ورقة التفسير (port من تطبيقنا v1.4.0–v1.5.1) ===== */
-.sk-ms-jump{position:absolute;top:54px;left:12px;right:12px;z-index:6;max-width:480px;margin:0 auto;padding:12px;border:1px solid rgba(184,137,60,.45);border-radius:16px;background:#fffdf8;box-shadow:0 14px 34px rgba(60,45,20,.18)}
-.sk-ms-jump-row{display:flex;gap:8px;margin-top:8px}
-.sk-ms-jump-row:first-child{margin-top:0}
-.sk-ms-jump input,.sk-ms-jump select{flex:1 1 auto;min-width:0;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(184,137,60,.30);background:#fff;font-family:inherit;font-size:14px;color:#2f2a24}
-.sk-ms-jump .sk-primary{flex:1 1 auto;margin:0;min-height:44px}
-.sk-ms-jump .sk-ghost{flex:0 0 auto;min-height:44px}
+/* لوحة البحث والانتقال: شيت من تحت، ٣ تبويبات (صفحة / سورة / نص آية) */
+.sk-ms-find{position:absolute;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(20,16,10,.45)}
+.sk-ms-find-card{width:100%;max-width:520px;max-height:88%;overflow:hidden;display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#fffdf8;box-shadow:0 -12px 30px rgba(20,16,10,.28)}
+.sk-ms-find-head{display:flex;align-items:center;gap:10px;justify-content:space-between;flex:0 0 auto}
+.sk-ms-find-title{flex:1 1 auto;margin:0;font-size:15px;font-weight:700;color:#8a6a34}
+.sk-ms-find-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 8px;flex:0 0 auto}
+.sk-ms-find-tab{min-height:38px;border-radius:12px;border:1px solid rgba(184,137,60,.30);background:#fff;font-family:inherit;font-size:13px;color:#5b4a2e;cursor:pointer}
+.sk-ms-find-tab.is-on{background:#8a6a34;border-color:#8a6a34;color:#fffdf8}
+.sk-ms-find-pane{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}
+.sk-ms-find-in{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.sk-ms-find-in:first-child{margin-top:0}
+.sk-ms-find input,.sk-ms-find select{flex:1 1 auto;min-width:0;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(184,137,60,.30);background:#fff;font-family:inherit;font-size:14px;color:#2f2a24}
+.sk-ms-find .sk-primary{flex:0 0 auto;width:auto;min-width:76px;margin:0;min-height:44px;padding:0 18px}
+.sk-ms-find-list{flex:0 1 auto;min-height:0;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px;scrollbar-width:thin}
+.sk-ms-find-item{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;padding:10px 12px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(184,137,60,.20);background:#fff;font-family:inherit;cursor:pointer}
+.sk-ms-find-meta{font-size:11.5px;color:#b8893c}
+.sk-ms-find-text{font-family:'Amiri Quran','Amiri Sakina',"Noto Naskh Arabic","Geeza Pro",serif;font-size:15px;line-height:2.1;color:#2f2a24}
+.sk-ms-find-hint{margin:8px 2px;font-size:12px;color:#7a6a52}
+html[data-skdark="1"] .sk-ms-find-card{background:#221d18}
+html[data-skdark="1"] .sk-ms-find-title{color:#dcae62}
+html[data-skdark="1"] .sk-ms-find-tab{background:#2b241d;border-color:rgba(220,174,98,.30);color:#e8dcc8}
+html[data-skdark="1"] .sk-ms-find-tab.is-on{background:#b8893c;border-color:#b8893c;color:#20180c}
+html[data-skdark="1"] .sk-ms-find input,html[data-skdark="1"] .sk-ms-find select{background:#2b241d;border-color:rgba(220,174,98,.30);color:#f4ecdf}
+html[data-skdark="1"] .sk-ms-find-item{background:#2b241d;border-color:rgba(220,174,98,.20)}
+html[data-skdark="1"] .sk-ms-find-text{color:#f4ecdf}
+html[data-skdark="1"] .sk-ms-find-hint{color:#a8998a}
 .sk-taf-item{padding:2px 0 10px;border-top:1px solid rgba(184,137,60,.18)}
 .sk-taf-item:first-child{border-top:0}
 .sk-ms-toast{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;padding:9px 18px;border-radius:999px;background:rgba(60,45,20,.9);color:#fdf8ee;font-family:inherit;font-size:12.5px;box-shadow:0 8px 22px rgba(50,35,15,.25);animation:skToastIn .18s ease-out}
@@ -1077,9 +1097,9 @@ html[data-skdark="1"] .sk-tasbeeh .sk-tb-btn{border-color:transparent;box-shadow
 .sk-ms-ft-n{border-color:transparent;box-shadow:inset 0 0 0 3px #fdf8ee,inset 0 0 0 4px rgba(184,137,60,.28),inset 0 0 0 var(--sk-hair) rgba(184,137,60,.6);}
 .tj-end{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.8);}
 .sk-ms-leaf.is-f1{border-color:transparent;box-shadow:0 10px 26px rgba(90,66,30,.07),inset 0 0 0 var(--sk-hair) rgba(184,137,60,.45);}
-.sk-ms-jump{border-color:transparent;box-shadow:0 14px 34px rgba(60,45,20,.18),inset 0 0 0 var(--sk-hair) rgba(184,137,60,.45);}
-.sk-ms-jump input{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.30);}
-.sk-ms-jump select{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.30);}
+.sk-ms-find input{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.30);}
+.sk-ms-find select{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.30);}
+.sk-ms-find-item{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) rgba(184,137,60,.20);}
 .sk-taf-item{border-color:transparent;box-shadow:inset 0 var(--sk-hair) 0 0 rgba(184,137,60,.18);}
 .skx-mark-main{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) var(--line);}
 .skx-mark-del{border-color:transparent;box-shadow:inset 0 0 0 var(--sk-hair) var(--line);}
@@ -1459,10 +1479,10 @@ html[data-skth] .sk-ms .sk-ms-bar .sk-chip.is-on,
 html[data-skth][data-skdark="1"] .sk-ms .sk-ms-bar .sk-chip.is-on{
   background:#b8893c;border-color:transparent;color:#20180c;
   box-shadow:inset 0 0 0 var(--sk-hair) #7a5c1f}
-.sk-ms-jump .sk-ghost,
-html[data-skdark="1"] .sk-ms-jump .sk-ghost,
-html[data-skth] .sk-ms-jump .sk-ghost,
-html[data-skth][data-skdark="1"] .sk-ms-jump .sk-ghost{
+.sk-ms-find .sk-ghost,
+html[data-skdark="1"] .sk-ms-find .sk-ghost,
+html[data-skth] .sk-ms-find .sk-ghost,
+html[data-skth][data-skdark="1"] .sk-ms-find .sk-ghost{
   background:#fffdf8;border-color:rgba(184,137,60,.35);color:#2f2a24}
 
 .skfs-range{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:99px;background:linear-gradient(to left,var(--gold) 0%,var(--gold) var(--skfs-p,50%),rgba(140,120,90,.22) var(--skfs-p,50%),rgba(140,120,90,.22) 100%);outline:none}
@@ -1511,8 +1531,7 @@ html[data-skdark="1"] .sk-aybar-btn{background:#221d18;border-color:rgba(220,174
 html[data-skdark="1"] .sk-aybar-btn.is-on{background:#dcae62;border-color:#dcae62;color:#1a150f}
 html[data-skdark="1"] .sk-aybar-x{color:#c9bcaa}
 
-.sk-ms-jump-hits{max-height:38vh;overflow:auto;margin-top:8px}
-.sk-ms-jump-hits .skx-row{margin-top:6px}
+.sk-ms-find-list .sk-ms-find-item:last-child{margin-bottom:0}
 </style>
 </head>
 <body><div id="root"></div>
@@ -3728,97 +3747,90 @@ function nextPrayer(t) {
     /* سطر المصادر اتشال من تحت الصفحة (كان متراكب على رقم الصفحة) — مكانه شاشة «المصادر» في الإعدادات */
     box.appendChild(bar);
 
-    /* ===== لوحة الانتقال: رقم صفحة + سورة + جزء (port من تطبيقنا v1.5.1) ===== */
-    var jumpEl = el('div', 'sk-ms-jump');
-    jumpEl.style.display = 'none';
-    var jPage = document.createElement('input');
-    jPage.type = 'text'; jPage.inputMode = 'numeric'; jPage.autocomplete = 'off';
-    jPage.placeholder = T.jumpPagePh; jPage.setAttribute('aria-label', T.jumpPagePh);
-    var jRow1 = el('div', 'sk-ms-jump-row');
-    jRow1.appendChild(jPage);
-    jumpEl.appendChild(jRow1);
-    var jSurah = document.createElement('select');
-    jSurah.setAttribute('aria-label', T.jumpSurahPh);
-    var jJuz = document.createElement('select');
-    jJuz.setAttribute('aria-label', T.jumpJuzPh);
-    var jSurahQ = document.createElement('input');
-    jSurahQ.type = 'search';
-    jSurahQ.autocomplete = 'off';
-    jSurahQ.placeholder = 'دوّر على سورة بالاسم…';
-    jSurahQ.setAttribute('aria-label', 'بحث بالسورة');
-    var jRowQ = el('div', 'sk-ms-jump-row');
-    jRowQ.appendChild(jSurahQ);
-    jumpEl.appendChild(jRowQ);
-    jSurahQ.addEventListener('input', function () {
-      var q = normAr(jSurahQ.value || '');
-      if (q.length < 1) return;
-      for (var i = 0; i < jSurah.options.length; i++) {
-        if (normAr(jSurah.options[i].text).indexOf(q) > -1) { jSurah.selectedIndex = i; jPage.value = ''; return; }
-      }
+    /* ===== البحث والانتقال: صفحة + سورة + نص آية =====
+       زر ثابت في شريط أسفل الصفحة بيفتح اللوحة دي (وموجود كمان في شريط الأدوات
+       وفي حبّة رقم الصفحة). الأساسي افتراضيًا رقم الصفحة — اللي عايز النص
+       أساسي يبدّل السطر اللي تحت لـ'text' وخلاص. */
+    var FIND_DEFAULT = 'page';
+    var findEl = el('div', 'sk-ms-find');
+    findEl.style.display = 'none';
+    var findCard = el('div', 'sk-ms-find-card');
+    findEl.appendChild(findCard);
+    var findHead = el('div', 'sk-ms-find-head');
+    findHead.appendChild(el('span', 'sk-ms-find-title', 'بحث وانتقال'));
+    var findX = el('button', 'sk-x');
+    findX.type = 'button';
+    findX.setAttribute('aria-label', 'إغلاق البحث');
+    findX.appendChild(svg([{ d: 'M6 6l12 12M18 6L6 18', strokeWidth: '1.6' }]));
+    findX.addEventListener('click', function (e) { e.stopPropagation(); closeJump(); });
+    findHead.appendChild(findX);
+    findCard.appendChild(findHead);
+
+    var findTabBar = el('div', 'sk-ms-find-tabs');
+    findTabBar.setAttribute('role', 'tablist');
+    findCard.appendChild(findTabBar);
+    var findPanes = {}, findTabBtns = {};
+    [['page', 'صفحة'], ['surah', 'سورة'], ['text', 'نص الآية']].forEach(function (t) {
+      var b = el('button', 'sk-ms-find-tab', t[1]);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-find-tab', t[0]);
+      b.addEventListener('click', function (e) { e.stopPropagation(); showFindTab(t[0]); });
+      findTabBtns[t[0]] = b;
+      findTabBar.appendChild(b);
     });
-    /* اختيار سورة أو جزء بيمسح رقم الصفحة — قبل كده الرقم كان بيفضل
-       متعبّي بالصفحة الحالية فيغلب على اختيار الجزء ويفتح نفس الصفحة */
-    jSurah.addEventListener('change', function () { if (jSurah.value) jPage.value = ''; });
-    jJuz.addEventListener('change', function () { if (jJuz.value) jPage.value = ''; });
-    var jRow2 = el('div', 'sk-ms-jump-row');
-    jRow2.appendChild(jSurah); jRow2.appendChild(jJuz);
-    jumpEl.appendChild(jRow2);
-    var jGo = el('button', 'sk-primary', T.jumpGo);
-    jGo.type = 'button';
-    var jClose = el('button', 'sk-ghost', T.jumpClose);
-    jClose.type = 'button';
-    var jRow3 = el('div', 'sk-ms-jump-row');
-    jRow3.appendChild(jGo); jRow3.appendChild(jClose);
-    jumpEl.appendChild(jRow3);
-    /* بحث بالكلمة في نص المصحف كله — النتائج بتوديك للآية على صفحتها */
-    var jRowS = el('div', 'sk-ms-jump-row');
-    var jWord = document.createElement('input');
-    jWord.type = 'search';
-    jWord.autocomplete = 'off';
-    jWord.placeholder = 'دوّر بكلمة في المصحف…';
-    jWord.setAttribute('aria-label', 'بحث بكلمة في المصحف');
-    jRowS.appendChild(jWord);
-    jumpEl.appendChild(jRowS);
-    var jHits = el('div', 'sk-ms-jump-hits');
-    jumpEl.appendChild(jHits);
-    var jWordT = 0;
-    jWord.addEventListener('input', function () {
-      window.clearTimeout(jWordT);
-      var q = normAr(jWord.value || '').trim();
-      var ql = q.replace(/ا/g, '');
-      jHits.innerHTML = '';
-      if (q.length < 2) return;
-      jWordT = window.setTimeout(function () {
-        var run = function () {
-          buildQIdx();
-          if (!QIDX) { jHits.appendChild(el('p', 'skx-note', 'بنحمّل فهرس المصحف…')); return; }
-          var out = [], i;
-          for (i = 0; i < QIDX.length && out.length < 20; i++) {
-            var h = QIDX[i];
-            if (h.n.indexOf(q) > -1 || (ql.length > 1 && h.ln && h.ln.indexOf(ql) > -1)) out.push(h);
-          }
-          if (!out.length) { jHits.appendChild(el('p', 'skx-note', 'مفيش نتيجة للكلمة دي.')); return; }
-          out.forEach(function (h) {
-            var b = el('button', 'skx-row skx-hit');
-            b.type = 'button';
-            var m = el('span', 'skx-row-main');
-            m.appendChild(el('span', 'skx-hit-meta', h.name + ' — آية ' + ar(h.a)));
-            var t = h.t.length > 90 ? h.t.slice(0, 90) + '…' : h.t;
-            m.appendChild(el('span', 'skx-hit-text', t));
-            b.appendChild(m);
-            b.addEventListener('click', function (e) {
-              e.stopPropagation();
-              closeJump();
-              paint(msPageOfAyah(h.s, h.a), true);
-            });
-            jHits.appendChild(b);
-          });
-        };
-        if (X.quran) { run(); return; }
-        loadQuran().then(run, function () { jHits.appendChild(el('p', 'skx-note', 'مش قادر أحمّل الفهرس — جرّب والنت شغال.')); });
-      }, 260);
-    });
-    box.appendChild(jumpEl);
+    function mkFindPane(key, nodes) {
+      var pane = el('div', 'sk-ms-find-pane');
+      pane.setAttribute('data-find-pane', key);
+      nodes.forEach(function (n) { pane.appendChild(n); });
+      findPanes[key] = pane;
+      findCard.appendChild(pane);
+      return pane;
+    }
+    function showFindTab(key) {
+      Object.keys(findPanes).forEach(function (k) {
+        findPanes[k].style.display = k === key ? '' : 'none';
+        if (findTabBtns[k]) {
+          findTabBtns[k].classList.toggle('is-on', k === key);
+          findTabBtns[k].setAttribute('aria-selected', k === key ? 'true' : 'false');
+        }
+      });
+      var inp = key === 'page' ? fPage : (key === 'surah' ? fSurah : fText);
+      try { inp.focus({ preventScroll: true }); if (key === 'page') inp.select(); } catch (e) {}
+    }
+
+    /* --- تبويب الصفحة --- */
+    var fPage = document.createElement('input');
+    fPage.type = 'text'; fPage.inputMode = 'numeric'; fPage.autocomplete = 'off';
+    fPage.placeholder = 'رقم الصفحة (١ – ٦٠٤)';
+    fPage.setAttribute('aria-label', 'رقم الصفحة');
+    var fJuz = document.createElement('select');
+    fJuz.setAttribute('aria-label', 'الجزء');
+    var fPageGo = el('button', 'sk-primary', 'روح');
+    fPageGo.type = 'button';
+    var fPageRow = el('div', 'sk-ms-find-in');
+    fPageRow.appendChild(fPage); fPageRow.appendChild(fPageGo);
+    var fJuzRow = el('div', 'sk-ms-find-in');
+    fJuzRow.appendChild(fJuz);
+    mkFindPane('page', [fPageRow, fJuzRow]);
+
+    /* --- تبويب السورة --- */
+    var fSurah = document.createElement('input');
+    fSurah.type = 'search'; fSurah.autocomplete = 'off';
+    fSurah.placeholder = 'اسم السورة…';
+    fSurah.setAttribute('aria-label', 'بحث بالسورة');
+    var fSurahList = el('div', 'sk-ms-find-list');
+    mkFindPane('surah', [fSurah, fSurahList]);
+
+    /* --- تبويب نص الآية --- */
+    var fText = document.createElement('input');
+    fText.type = 'search'; fText.autocomplete = 'off';
+    fText.placeholder = 'كلمة أو أكتر من نص الآية…';
+    fText.setAttribute('aria-label', 'بحث في نص المصحف');
+    var fTextList = el('div', 'sk-ms-find-list');
+    mkFindPane('text', [fText, fTextList]);
+    box.appendChild(findEl);
+
     var jumpPopulated = false;
     /* أول صفحة فيها السورة: آخر صفحة بدايتها قبل أول آية في السورة */
     function msPageOfSurah(s) {
@@ -3830,62 +3842,111 @@ function nextPrayer(t) {
       }
       return p;
     }
+    function goToPage(p) {
+      if (!p) return;
+      closeJump();
+      closePageTafsir();
+      chrome(false);
+      paint(p, true);
+    }
+    function surahRow(s) {
+      var name = MS.surahs && MS.surahs[s - 1] ? MS.surahs[s - 1].name : '';
+      var row = el('button', 'sk-ms-find-item');
+      row.type = 'button';
+      row.setAttribute('data-surah', String(s));
+      row.appendChild(el('span', 'sk-ms-find-meta', 'سورة ' + ar(s) + ' · صفحة ' + ar(msPageOfSurah(s))));
+      row.appendChild(el('span', 'sk-ms-find-text', name));
+      row.addEventListener('click', function (e) { e.stopPropagation(); goToPage(msPageOfSurah(s)); });
+      return row;
+    }
+    function paintSurahs() {
+      var q = normAr(fSurah.value || '').trim();
+      fSurahList.innerHTML = '';
+      for (var s = 1; s <= 114; s++) {
+        var nm = MS.surahs && MS.surahs[s - 1] ? MS.surahs[s - 1].name : '';
+        if (q && normAr(nm).indexOf(q) < 0 && String(s) !== q && ar(s) !== q) continue;
+        fSurahList.appendChild(surahRow(s));
+      }
+      if (!fSurahList.childNodes.length) fSurahList.appendChild(el('p', 'sk-ms-find-hint', 'مفيش سورة بالاسم ده.'));
+    }
     function populateJump() {
       if (jumpPopulated || !MS.pages || !MS.surahs) return;
       jumpPopulated = true;
       var o0 = document.createElement('option');
-      o0.value = ''; o0.textContent = T.jumpSurahPh; jSurah.appendChild(o0);
-      for (var s = 1; s <= 114; s++) {
-        var o = document.createElement('option');
-        o.value = String(msPageOfSurah(s));
-        o.textContent = ar(s) + ' — ' + (MS.surahs[s - 1] ? MS.surahs[s - 1].name : '');
-        jSurah.appendChild(o);
-      }
-      var p0 = document.createElement('option');
-      p0.value = ''; p0.textContent = T.jumpJuzPh; jJuz.appendChild(p0);
+      o0.value = ''; o0.textContent = 'اختار الجزء…'; fJuz.appendChild(o0);
       for (var j = 1; j <= 30; j++) {
         var oj = document.createElement('option');
         oj.value = String(JUZ_FIRST[j - 1]);
         oj.textContent = 'الجزء ' + JUZ_ORD[j - 1];
-        jJuz.appendChild(oj);
+        fJuz.appendChild(oj);
       }
+      paintSurahs();
     }
-    function jumpOpen() { return jumpEl && jumpEl.style.display !== 'none'; }
+    /* بحث في نص المصحف كله — على الفهرس المحلي، من غير أي طلب شبكة لكل حرف */
+    function runTextFind() {
+      var q = normAr(fText.value || '').trim();
+      fTextList.innerHTML = '';
+      if (q.length < 2) { fTextList.appendChild(el('p', 'sk-ms-find-hint', 'اكتب كلمتين على الأقل.')); return; }
+      buildQIdx();
+      if (!QIDX) { fTextList.appendChild(el('p', 'sk-ms-find-hint', 'فهرس المصحف بيتحمّل…')); return; }
+      var words = q.split(' ').filter(Boolean), out = [], i, w;
+      /* كل كلمة لازم تلقى: مرة على النص المطبَّع، ومرة على المتسامح اللي
+         بيسقط الألفات (الرحمن/الرحمان، الكتاب/الكتب...) — زي بحث الأذكار */
+      var loose = words.map(function (x) { return x.replace(/ا/g, ''); });
+      for (i = 0; i < QIDX.length && out.length < 40; i++) {
+        var h = QIDX[i], okAll = true;
+        for (w = 0; w < words.length; w++) {
+          if (h.n.indexOf(words[w]) > -1) continue;
+          if (loose[w].length > 1 && h.ln && h.ln.indexOf(loose[w]) > -1) continue;
+          okAll = false; break;
+        }
+        if (okAll) out.push(h);
+      }
+      if (!out.length) { fTextList.appendChild(el('p', 'sk-ms-find-hint', 'مفيش آية فيها الكلام ده.')); return; }
+      out.forEach(function (h) {
+        var pg = msPageOfAyah(h.s, h.a);
+        var row = el('button', 'sk-ms-find-item');
+        row.type = 'button';
+        row.appendChild(el('span', 'sk-ms-find-meta', 'سورة ' + h.name + ' — آية ' + ar(h.a) + ' · صفحة ' + ar(pg)));
+        row.appendChild(el('span', 'sk-ms-find-text', h.t.length > 120 ? h.t.slice(0, 120) + '…' : h.t));
+        row.addEventListener('click', function (e) { e.stopPropagation(); goToPage(pg); });
+        fTextList.appendChild(row);
+      });
+    }
+    var findT = 0;
+    fText.addEventListener('input', function () {
+      window.clearTimeout(findT);
+      findT = window.setTimeout(runTextFind, 200);
+    });
+    fSurah.addEventListener('input', function () { paintSurahs(); });
+    fPage.addEventListener('input', function () { fJuz.value = ''; });
+    fJuz.addEventListener('change', function () { if (fJuz.value) fPage.value = ''; });
+    function jumpGo() {
+      var pg = numOf(fPage.value);
+      var jv = numOf(fJuz.value);
+      var target = (!isNaN(pg) && pg >= 1 && pg <= 604) ? pg : (!isNaN(jv) ? jv : 0);
+      if (!target) { toast('اكتب رقم صفحة من ١ لـ٦٠٤.'); return; }
+      goToPage(target);
+    }
+    fPageGo.addEventListener('click', function (e) { e.stopPropagation(); jumpGo(); });
+    fPage.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); jumpGo(); } });
+    fText.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); runTextFind(); } });
+    function jumpOpen() { return !!findEl && findEl.style.display !== 'none'; }
     function openJump() {
       closePageTafsir();
       populateJump();
-      jumpEl.style.display = '';
-      jPage.value = String(cur);
-      jSurah.value = ''; jJuz.value = '';
+      findEl.style.display = 'flex';
+      if (FIND_DEFAULT === 'page' && cur) fPage.value = String(cur);
+      showFindTab(FIND_DEFAULT);
       chrome(true);
       clearTimeout(chromeT); /* مفتوحة والواحد بيكتب — مفيش إخفاء تلقائي */
-      try { jPage.focus(); jPage.select(); } catch (e) {}
     }
     function closeJump() {
-      if (!jumpEl || jumpEl.style.display === 'none') return;
-      jumpEl.style.display = 'none';
+      if (!findEl || findEl.style.display === 'none') return;
+      findEl.style.display = 'none';
       armChrome();
     }
     function toggleJump() { if (jumpOpen()) closeJump(); else openJump(); }
-    function jumpGo() {
-      var pg = numOf(jPage.value);
-      var sv = numOf(jSurah.value);
-      var jv = numOf(jJuz.value);
-      var target = (!isNaN(pg) && pg >= 1 && pg <= 604) ? pg : (!isNaN(sv) ? sv : (!isNaN(jv) ? jv : 0));
-      if (!target) { toast(T.jumpHint); return; }
-      closeJump();
-      closePageTafsir();
-      chrome(false);
-      paint(target);
-    }
-    jGo.addEventListener('click', function (e) { e.stopPropagation(); jumpGo(); });
-    jClose.addEventListener('click', function (e) { e.stopPropagation(); closeJump(); });
-    jPage.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); jumpGo(); } });
-    /* اختيار سورة أو جزء بيفضّي رقم الصفحة، والكتابة في رقم الصفحة بتفضّي
-       الاختيارين — عشان اللي بيختار سورة مايفضلش واقف على رقم الصفحة القديم */
-    jSurah.addEventListener('change', function () { jPage.value = ''; jJuz.value = ''; });
-    jJuz.addEventListener('change', function () { jPage.value = ''; jSurah.value = ''; });
-    jPage.addEventListener('input', function () { jSurah.value = ''; jJuz.value = ''; });
 
     /* ===== تفسير الصفحة: كل آيات الصفحة الحالية من التفسير الميسر ===== */
     function tafOpen() { return !!box.querySelector('.sk-taf-sheet'); }
@@ -4206,6 +4267,13 @@ function nextPrayer(t) {
         bPill.addEventListener('click', function (e) { e.stopPropagation(); toggleJump(); });
         ft.appendChild(bPill);
         ft.appendChild(bList);
+        /* زر البحث والانتقال الثابت — ظاهر طول ما الصفحة مفتوحة، مش جوه شريط بيختفي */
+        var bFind = el('button', 'sk-ms-tool is-find');
+        bFind.type = 'button';
+        bFind.setAttribute('aria-label', 'بحث وانتقال');
+        bFind.appendChild(svg([{ d: 'M11 4.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM16.2 16.2l3.8 3.8', strokeWidth: '1.7' }]));
+        bFind.addEventListener('click', function (e) { e.stopPropagation(); toggleJump(); });
+        ft.appendChild(bFind);
         leaf.appendChild(ft);
         paper.appendChild(leaf);
         if (q) qcfFit(body, p);
@@ -4312,7 +4380,7 @@ function nextPrayer(t) {
       /* أي ضغطة جوّه واجهة التحكم (الشريط، لوحة الانتقال، ورقة
          التفسير، مشغّل التلاوة) مش إيماءة تقليب — من غير ده، الضغط
          على زرار في الورقة كان بيقلّب الصفحة وراها */
-      if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-ms-jump-hits')) return;
+      if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-find, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill')) return;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
         lastAct = Date.now();
         step(dx > 0 ? 1 : -1);
@@ -4346,7 +4414,7 @@ function nextPrayer(t) {
       box.addEventListener('mouseup', onUp);
       box.addEventListener('click', function (e) {
         if (Date.now() - lastAct < 800) return;
-        if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-jump, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill, .sk-ms-jump-hits')) return;
+        if (e.target && e.target.closest && e.target.closest('.sk-ms-bar, .sk-ms-tool, .sk-ms-find, .sk-taf-sheet, .sk-rec-bar, .sk-rec-toast, .sk-aybar, .sk-ms-resume, .sk-ms-pill')) return;
         act(zone(e), e);
       });
     }
