@@ -33,8 +33,14 @@ const pointOn = (page, kind) => page.evaluate((kind) => {
   const w = window.innerWidth;
   const inView = (r) => r.top > 120 && r.bottom < window.innerHeight - 120 && r.left > w * 0.2 && r.right < w * 0.8;
   if (kind === 'word') {
-    const ay = [...document.querySelectorAll('.sk-ms-ay')].find((a) => a.__w && a.__w.some((w) => w.tx) && inView(a.getBoundingClientRect()));
-    const tn = ay.__w.find((w) => w.tx).node;
+    /* الرسم مابقاش بيحفظ بيانات لكل كلمة (بند السرعة) — بنجيب أول عقدة كلمة
+       جوّه آية ظاهرة من الشجرة نفسها */
+    const GLYPH = /[\uFB50-\uFDFF\uFE70-\uFEFF]/;
+    const ay = [...document.querySelectorAll('.sk-ms-ay')].find((a) => !a.__bad && GLYPH.test(a.textContent || '') && inView(a.getBoundingClientRect()));
+    let tn = null;
+    const wk = document.createTreeWalker(ay, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = wk.nextNode())) { if (GLYPH.test(n.data || '')) { tn = n; break; } }
     const rr = document.createRange(); rr.selectNodeContents(tn);
     const b = rr.getBoundingClientRect();
     return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) };

@@ -4,12 +4,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openApp, navTo, sleep, ROOT } from './helpers.mjs';
 
-/* من دفعة تفاعل المصحف: الضغطة على آية بتفتح شريط الآية، والتفسير زرار جوّه
-   الشريط — بنوصل للشيت من هناك بدل ما نفترض إن الضغطة نفسها بتفتحه */
+/* من تعديلات ١٢ ديسمبر: شريط الآية اتشال، والضغطة المطوّلة على الآية بتفتح
+   لوحة من تحت على تبويب «الآية»، والتفسير زرار جوّه التبويب — بنوصل للشيت
+   من هناك بدل ما نفترض إن الضغطة نفسها بتفتحه */
 async function tafsirFromBar(page) {
-  await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+  await page.waitForFunction("(document.querySelector('.sk-ms-find') || {}).style && document.querySelector('.sk-ms-find').style.display !== 'none'", { timeout: 8000 });
   await page.evaluate(() => {
-    const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+    const tab = [...document.querySelectorAll('.sk-ms-find-tabs button')].find((b) => /الآية/.test(b.textContent || ''));
+    if (tab) tab.click();
+  });
+  await sleep(250);
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sk-ms-find-item')].find((x) => /تفسير الآية/.test(x.textContent || ''));
     if (b) b.click();
   });
   await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });

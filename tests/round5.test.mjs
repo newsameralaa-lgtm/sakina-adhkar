@@ -114,13 +114,24 @@ test('F-05: شريط التلاوة بيظهر على تبويب القرآن ل
     await navTo(page, 'quran');
     await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
     await sleep(800);
+    /* شريط الأدوات اتشال (١٢ ديسمبر) — «تلاوة الصفحة» بقت في لوحة تحت، تبويب «المزيد» */
+    const box = await page.evaluate(() => { const r = document.querySelector('.sk-ms').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+    await page.evaluate(({ x, y }) => new Promise((res) => {
+      const el = document.querySelector('.sk-ms');
+      const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+      fire('pointerdown');
+      setTimeout(() => { fire('pointerup'); res(); }, 620);
+    }), box);
+    await sleep(500);
     const started = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('.sk-ms-tool')].find((x) => /تلاوة/.test(x.getAttribute('aria-label') || ''));
+      const tab = [...document.querySelectorAll('.sk-ms-find-tabs button')].find((b) => /المزيد/.test(b.textContent || ''));
+      if (tab) tab.click();
+      const b = [...document.querySelectorAll('.sk-ms-find-item')].find((x) => /تلاوة الصفحة/.test(x.textContent || ''));
       if (!b) return false;
       b.click();
       return true;
     });
-    ok(started, 'زرار «تلاوة الصفحة» مش موجود');
+    ok(started, '«تلاوة الصفحة» مش موجودة في تبويب «المزيد»');
     await sleep(2000);
     const bar = await page.evaluate(() => {
       const b = document.querySelector('.sk-rec-bar');

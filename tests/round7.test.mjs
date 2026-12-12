@@ -6,8 +6,9 @@ async function openAyah(page) {
   await navTo(page, 'quran');
   await page.waitForFunction("document.querySelectorAll('.sk-ms-paper span').length > 5", { timeout: 25000 });
   await sleep(800);
-  /* من دفعة تفاعل المصحف: الضغطة القصيرة على آية بتفتح شريط الآية،
-     والتفسير بقى جواه — والأطراف (١٥٪ يمين وشمال) للتقليب بس، فالضغطة هنا في النص */
+  /* من تعديلات ١٢ ديسمبر: الضغطة القصيرة على الآية مابقتش بتفتح حاجة.
+     الضغطة المطوّلة (٤٦٠م.ث) هي اللي بتفتح لوحة «الآية»، والتفسير جوّاها.
+     والأطراف (١٥٪ يمين وشمال) للتقليب بس، فالضغطة هنا في نص الآية. */
   await page.evaluate(async () => {
     const spans = [...document.querySelectorAll('.sk-ms-paper .sk-ms-ay')].filter((s) => s.textContent.trim().length > 0);
     const el = spans[3] || spans[0];
@@ -15,12 +16,18 @@ async function openAyah(page) {
     const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
     const fire = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
     fire('pointerdown');
-    await new Promise((r2) => setTimeout(r2, 80));
+    await new Promise((r2) => setTimeout(r2, 640));
     fire('pointerup');
   });
-  await page.waitForFunction("!!document.querySelector('.sk-aybar')", { timeout: 8000 });
+  /* شريط الآية اتشال: الضغطة المطوّلة بتفتح لوحة «الآية» وفيها «تفسير الآية» */
+  await page.waitForFunction("(document.querySelector('.sk-ms-find') || {}).style && document.querySelector('.sk-ms-find').style.display !== 'none'", { timeout: 8000 });
   await page.evaluate(() => {
-    const b = [...document.querySelectorAll('.sk-aybar-btn')].find((x) => /تفسير الآية/.test(x.textContent));
+    const tab = [...document.querySelectorAll('.sk-ms-find-tabs button')].find((b) => /الآية/.test(b.textContent || ''));
+    if (tab) tab.click();
+  });
+  await sleep(250);
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sk-ms-find-item')].find((x) => /تفسير الآية/.test(x.textContent || ''));
     if (b) b.click();
   });
   await page.waitForFunction("!!document.querySelector('.sk-taf-sheet')", { timeout: 8000 });
