@@ -2731,7 +2731,9 @@ function nextPrayer(t) {
   function wordTextAt(s, a, pos) {
     var v = X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1];
     if (!v) return '';
-    var ws = String(v).split(/\s+/).filter(Boolean);
+    /* علامات الوقف بتطلع في النص المحلي كلمة لوحدها (ۖ ۗ ۘ) لكن مش كلمة عند
+       الـAPI — بنشيلها عشان ترتيب الكلمات يتطابق */
+    var ws = String(v).split(/\s+/).filter(function (w) { return /[\u0621-\u064A]/.test(w); });
     return ws[pos - 1] || '';
   }
   function qcfDraw(body, q, fam, p) {
@@ -2785,19 +2787,20 @@ function nextPrayer(t) {
         } else {
           cur.appendChild(document.createTextNode(' '));
         }
+        var tnode = document.createTextNode(w.c);
         if (altFam) {
           var alts = document.createElement('span');
           alts.style.fontFamily = '"' + altFam + '"';
-          alts.appendChild(document.createTextNode(w.c));
+          alts.appendChild(tnode);
           cur.appendChild(alts);
         } else {
-          cur.appendChild(document.createTextNode(w.c));
+          cur.appendChild(tnode);
         }
         if (!w.e) {
           /* نص الكلمة الحقيقي: الرسم بأكواد جليفات مش حروف، فبنحتفظ بالنص
-             عشان الضغطة المطوّلة على كلمة تعرف تبحث عن إيه */
+             مع عقدة النص نفسها عشان الضغطة المطوّلة تلاقي كلمتها بالظبط */
           if (!cur.__w) cur.__w = [];
-          cur.__w.push(wordTextAt(w.s, w.a, w.w));
+          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, cur.__w.length + 1) });
           wIdx++;
         }
       });
@@ -3998,16 +4001,10 @@ function nextPrayer(t) {
          جوّه الآية ومن نص الكلمة المحفوظ وقت الرسم */
       var ay = node.parentNode && node.parentNode.closest ? node.parentNode.closest('.sk-ms-ay') : null;
       if (ay && ay.__w && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
-        var idx = -1, seen = 0, ok = false;
-        for (var i = 0; i < ay.childNodes.length; i++) {
-          var ch = ay.childNodes[i];
-          if (ch.nodeType !== 3) continue;
-          if (/^\s+$/.test(ch.data)) continue;
-          if (ch === node) { idx = seen; ok = true; break; }
-          seen++;
-        }
-        if (ok && idx > -1 && ay.__w[idx]) {
-          return { word: ay.__w[idx], node: null, start: 0, end: 0 };
+        for (var i = 0; i < ay.__w.length; i++) {
+          if (ay.__w[i].node === node && ay.__w[i].tx) {
+            return { word: ay.__w[i].tx, node: null, start: 0, end: 0 };
+          }
         }
       }
       var st = off, en = off;
