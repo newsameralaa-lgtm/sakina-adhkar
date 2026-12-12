@@ -1870,6 +1870,8 @@ function nextPrayer(t) {
     overlayShow();
     X.root.style.display = 'block';
     X.root.scrollTop = 0;
+    /* بعد ما الشاشة تبقى ظاهرة فعلاً — msOpenNow بيسأل على العنصر المرسوم */
+    try { wakeSync(); } catch (e) {}
     if (!X.open) {
       X.open = true;
       document.documentElement.style.overflow = 'hidden';
@@ -1883,6 +1885,8 @@ function nextPrayer(t) {
     document.documentElement.style.overflow = '';
     X.stack = [];
     document.body.classList.remove('sk-ms-open');
+    /* خرج من المصحف: القفل بيترجع فورًا */
+    try { wakeSync(); } catch (e) {}
   }
   /* ================= تنسيق شاشة السبحة (أزرار وسطور واضحة) ================= */
   function polishTasbeeh() {
@@ -3651,8 +3655,8 @@ function nextPrayer(t) {
     return '5';
   }
   function screenMushaf() {
-    /* المصحف والتلاوة ما بيمسكوش الشاشة — الصوت بيكمل والشاشة تقفل عادي */
-    wakeOff();
+    /* الشاشة تفضل منورة طول ما المصحف مفتوح (طلب سامر ١٢ ديسمبر) —
+       القفل بيترجع في wakeSync، والتلاوة لوحدها مش بتمسكه */
     var T = window.SK_TXT.mushaf;
     var box = el('div', 'sk-ms');
     box.setAttribute('data-msstyle', msStyle());
@@ -6003,7 +6007,9 @@ function nextPrayer(t) {
       wakeFails++;
       wakeNextTry = Date.now() + Math.min(60000, 2000 * Math.pow(2, wakeFails - 1));
       if (window.console && wakeFails === 1) console.warn('wakeLock refused', err && err.name);
-      if (wakeFails >= 5 && !wakeTold) {
+      /* الرسالة دي للإعداد اللي المستخدم شغّله بنفسه. في المصحف بنسكت:
+         المتصفح مش داعم أو رافض — الشاشة ممكن تقفل وخلاص، من غير إزعاج. */
+      if (wakeFails >= 5 && !wakeTold && keepOnGet()) {
         wakeTold = true;
         wakeSay('مش قادر يمنع إطفاء الشاشة على الجهاز ده. التطبيق شغال عادي، بس الشاشة ممكن تقفل لوحدها.');
       }
@@ -6013,16 +6019,25 @@ function nextPrayer(t) {
     wakeWant = false;
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   }
-  /* مكان واحد بيقرر: الشاشة تفضل منورة ولا لأ */
+  /* مكان واحد بيقرر: الشاشة تفضل منورة ولا لأ.
+     المصحف شغّال دايمًا (مش محتاج إعداد المستخدم)، والورد والسبحة بإعداد «الشاشة تفضل منورة». */
   function wakeSync() {
     var scr = curScreen();
-    var want = keepOnGet() && (scr === 'chapter' || scr === 'tasbeeh') && !msOpenNow();
+    var want = msOpenNow() || (keepOnGet() && (scr === 'chapter' || scr === 'tasbeeh'));
     if (want) wakeOn(); else wakeOff();
   }
+  /* تحرير القفل من غير ما نلغي الرغبة — بيستخدمه pagehide/bfcache */
+  function wakeRelease() {
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  }
   document.addEventListener('visibilitychange', function () {
+    /* تاب تاني أو التطبيق في الخلفية: القفل بيترجع، والنظام بيسحبه لوحده كمان */
     if (document.visibilityState === 'hidden') wakeOff();
     else { wakeFails = 0; wakeNextTry = 0; wakeSync(); }
   });
+  /* الخروج من الصفحة أو الرجوع من الكاش: مفيش قفل معلّق ورا التطبيق */
+  window.addEventListener('pagehide', wakeRelease);
+  window.addEventListener('pageshow', function () { wakeFails = 0; wakeNextTry = 0; wakeSync(); });
 
   var LAST_KEY = 'sakina.last.chapter.v1';
 

@@ -2,6 +2,6 @@
   "name": "sakina-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs" },
+  "scripts": { "test": "node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round19.test.mjs round20.test.mjs round21.test.mjs" },
   "devDependencies": { "puppeteer-core": "^26.1.0" }
 }
