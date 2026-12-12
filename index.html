@@ -5003,6 +5003,85 @@ function nextPrayer(t) {
     document.body.appendChild(wrap);
   }
 
+  /* ---------------- التفاسير: الميسر المحلي + Quran Foundation ---------------- */
+  /* إذن مكتوب من Quran Foundation: نعرض تفسير آية واحدة عند الطلب من الـContent API
+     (ابن كثير، الطبري، السعدي)، بكاش أسبوع بحد أقصى، ومن غير أي تخزين دائم.
+
+     مفيش أي مفتاح في الكود ولا في الريبو: الـContent API محتاج هيدرين
+     (x-client-id و x-auth-token) والتوكن بيطلع من oauth2.quran.foundation،
+     فالمكالمة بتمرّ على وسيط صغير (Cloudflare Worker) بيحتفظ بالـsecret ويعمل
+     token ويحوّل الطلب. عنوان الوسيط بيتحط هنا أو في window.__skTafBase. */
+  var SKQF = {
+    /* ← العنوان الوحيد اللي بيتغيّر: عنوان الـWorker بتاع التفاسير.
+       المسارات ثابتة زي الـContent API: GET /content/api/v4/tafsirs/{id}/by_ayah/{s}:{a}
+       ومفيش أي مفتاح ولا توكن هنا — التطبيق بيتكلم مع الـWorker بس. */
+    base: '',
+    cacheKey: 'sakina.taf.v1',
+    ttl: 7 * 24 * 60 * 60 * 1000,
+    sources: [
+      { k: 'muyassar', name: 'الميسر', id: 16, local: true },
+      { k: 'kathir', name: 'ابن كثير', id: 14 },
+      { k: 'tabari', name: 'الطبري', id: 15 },
+      { k: 'saadi', name: 'السعدي', id: 91 }
+    ]
+  };
+  function tafBase() {
+    try { if (window.__skTafBase) return String(window.__skTafBase); } catch (e) {}
+    return SKQF.base;
+  }
+  function tafStore() {
+    try { var raw = localStorage.getItem(SKQF.cacheKey); var o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function tafSave(o) { try { localStorage.setItem(SKQF.cacheKey, JSON.stringify(o)); } catch (e) {} }
+  function tafPrune(o) {
+    var now = Date.now(), changed = false;
+    Object.keys(o).forEach(function (k) {
+      if (!o[k] || !o[k].at || now - o[k].at > SKQF.ttl) { delete o[k]; changed = true; }
+    });
+    if (changed) tafSave(o);
+    return o;
+  }
+  function tafCacheGet(srcKey, s, a) {
+    var o = tafPrune(tafStore());
+    var e = o[srcKey + ':' + s + ':' + a];
+    return (e && typeof e.t === 'string' && e.t) ? e.t : null;
+  }
+  function tafCacheSet(srcKey, s, a, text) {
+    var o = tafPrune(tafStore());
+    o[srcKey + ':' + s + ':' + a] = { t: text, at: Date.now() };
+    tafSave(o);
+  }
+  function tafCacheClear() { try { localStorage.removeItem(SKQF.cacheKey); } catch (e) {} }
+  function tafPlain(html) {
+    return String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function tafSourceOf(k) {
+    for (var i = 0; i < SKQF.sources.length; i++) if (SKQF.sources[i].k === k) return SKQF.sources[i];
+    return SKQF.sources[0];
+  }
+  /* بيرجّع { text } أو { error: 'offline' | 'unavailable' | 'empty' } */
+  function tafFetch(src, s, a) {
+    var hit = tafCacheGet(src.k, s, a);
+    if (hit) return Promise.resolve({ text: hit, cached: true });
+    var base = tafBase();
+    if (!base) return Promise.resolve({ error: 'unavailable' });
+    var url = base.replace(/\/$/, '') + '/content/api/v4/tafsirs/' + src.id + '/by_ayah/' + s + ':' + a;
+    return fetch(url, { method: 'GET', cache: 'no-store' }).then(function (r) {
+      /* 401/403 = الـWorker مش متظبّط أو الإذن مش واصل: بنقولها بهدوء */
+      if (r.status === 401 || r.status === 403) return { error: 'unavailable' };
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (j && j.error) return j;
+      var t = j && j.tafsir ? tafPlain(j.tafsir.text) : '';
+      if (!t) return { error: 'empty' };
+      tafCacheSet(src.k, s, a, t);
+      return { text: t };
+    }).catch(function () { return { error: 'offline' }; });
+  }
+
   /* ---------------- التفسير الميسر ---------------- */
   var TAF = {};
   function tafsirLoad(n) {
@@ -5044,8 +5123,27 @@ function nextPrayer(t) {
     var ay = el('p', 'skx-qtext', ayahText);
     ay.style.cssText = 'margin:0 0 4px;line-height:1.9;max-height:20vh;overflow:auto;color:' + (dk ? '#f4ecdf' : '#2f2a24');
     card.appendChild(ay);
-    /* ٢) التفسير: مصدره وهويته مكتوبين، والنص من الملف المحفوظ */
-    card.appendChild(lbl('التفسير الميسر'));
+    /* ٢) اختيار التفسير: الميسر مدمج ومحلي، والتلاتة التانية بتتحمّل آية بآية
+       من Quran Foundation عند الطلب. اسم التفسير مكتوب جنب النص. */
+    var chips = el('div', 'sk-taf-chips');
+    chips.style.cssText = 'display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin:2px 0 2px';
+    card.appendChild(chips);
+    var curSrc = tafSourceOf('muyassar');
+    var chipBtns = {};
+    SKQF.sources.forEach(function (src) {
+      var b = el('button', null, src.name);
+      b.type = 'button';
+      b.setAttribute('data-taf-src', src.k);
+      b.style.cssText = 'flex:0 0 auto;padding:8px 13px;border-radius:999px;font-family:inherit;font-size:12.5px;cursor:pointer;'
+        + 'border:1px solid ' + (dk ? 'rgba(220,174,98,.30)' : 'rgba(184,137,60,.30)') + ';'
+        + 'background:' + (dk ? 'rgba(255,255,255,.06)' : 'rgba(184,137,60,.06)') + ';'
+        + 'color:' + (dk ? '#f4ecdf' : '#7b6b58');
+      b.addEventListener('click', function () { showSource(src); });
+      chipBtns[src.k] = b;
+      chips.appendChild(b);
+    });
+    var tafLabel = lbl('التفسير الميسر');
+    card.appendChild(tafLabel);
     var srcNote = el('p', 'skx-src', 'التفسير الميسر — مجمع الملك فهد');
     srcNote.style.color = dk ? '#c9bcaa' : '#6f6250';
     card.appendChild(srcNote);
@@ -5113,13 +5211,46 @@ function nextPrayer(t) {
     document.documentElement.setAttribute('data-sk-tp', '1');
     document.body.appendChild(wrap);
     vib(10);
-    tafsirLoad(surahN).then(function (j) {
-      var hit = null;
-      (j.a || []).forEach(function (p) { if (p[0] === ayahN) hit = p[1]; });
-      body.textContent = hit ? bidi(hit) : 'مفيش تفسير محفوظ للآية دي.';
-    }).catch(function () {
-      body.textContent = 'مش قادر أحمّل التفسير دلوقتي — اتأكد من النت وجرّب تاني. التفسير بيتحفظ على جهازك بعد أول تحميل وبيشتغل أوفلاين.';
-    });
+
+    function paintChips() {
+      SKQF.sources.forEach(function (src) {
+        var b = chipBtns[src.k], on = src.k === curSrc.k;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.style.background = on ? (dk ? 'rgba(220,174,98,.22)' : 'rgba(184,137,60,.16)') : (dk ? 'rgba(255,255,255,.06)' : 'rgba(184,137,60,.06)');
+        b.style.borderColor = on ? (dk ? '#dcae62' : '#b8893c') : (dk ? 'rgba(220,174,98,.30)' : 'rgba(184,137,60,.30)');
+        b.style.fontWeight = on ? '700' : '400';
+      });
+    }
+
+    function showSource(src) {
+      curSrc = src;
+      paintChips();
+      tafLabel.textContent = 'التفسير — ' + src.name;
+      body.textContent = 'بنجهّز التفسير…';
+      tafFade.style.display = '';
+      if (src.local) {
+        srcNote.textContent = src.name + ' — مجمع الملك فهد';
+        tafsirLoad(surahN).then(function (j) {
+          if (curSrc.k !== src.k) return;
+          var hit = null;
+          (j.a || []).forEach(function (p) { if (p[0] === ayahN) hit = p[1]; });
+          body.textContent = hit ? bidi(hit) : 'مفيش تفسير محفوظ للآية دي.';
+        }).catch(function () {
+          if (curSrc.k !== src.k) return;
+          body.textContent = 'مش قادر أحمّل التفسير دلوقتي — اتأكد من النت وجرّب تاني.';
+        });
+        return;
+      }
+      srcNote.textContent = src.name + ' — Quran data provided by Quran Foundation.';
+      tafFetch(src, surahN, ayahN).then(function (res) {
+        if (curSrc.k !== src.k) return;
+        if (res.text) { body.textContent = bidi(res.text); return; }
+        if (res.error === 'unavailable') body.textContent = 'التفسير ده محتاج الاتصال بمصدر البيانات — مش متاح في النسخة دي.';
+        else if (res.error === 'empty') body.textContent = 'مفيش تفسير محفوظ للآية دي.';
+        else body.textContent = 'مش قادر أحمّل التفسير دلوقتي — اتأكد من النت وجرّب تاني.';
+      });
+    }
+    showSource(curSrc);
   }
 
   /* ---------------- مشاركة آية كصورة ---------------- */
@@ -7548,6 +7679,17 @@ function nextPrayer(t) {
     var T = window.SK_TXT.mushaf;
     var box = el('div');
     box.appendChild(head('المصادر'));
+    /* نسبة Quran Foundation: مطلوبة مع إذن استخدام التفاسير من الـContent API */
+    var qf = el('div', 'skx-card');
+    qf.id = 'sk-qf-credit';
+    qf.appendChild(el('p', 'skx-card-title', 'تفاسير Quran Foundation'));
+    var qfP = el('p', 'skx-src-val', 'Quran data provided by Quran Foundation.');
+    qfP.style.margin = '0 0 6px';
+    qf.appendChild(qfP);
+    var qfNames = el('p', 'skx-src-val', 'التفاسير المتاحة عند الطلب: ' + SKQF.sources.filter(function (x) { return !x.local; }).map(function (x) { return x.name; }).join(' · ') + '.');
+    qfNames.style.margin = '0';
+    qf.appendChild(qfNames);
+    box.appendChild(qf);
     var card = el('div', 'skx-card');
     card.appendChild(el('p', 'skx-card-title', 'مصادر محتوى التطبيق'));
     var raw = String(T.credit || '').split('\u2022');
@@ -7588,6 +7730,22 @@ function nextPrayer(t) {
   function screenSettings() {
     var box = el('div');
     box.appendChild(head('الإعدادات'));
+
+    /* كاش التفاسير: أسبوع بحد أقصى، وزر مسح يدوي */
+    var ct = el('div', 'skx-card');
+    ct.id = 'sk-taf-cache';
+    ct.appendChild(el('p', 'skx-card-title', 'كاش التفاسير'));
+    var ctP = el('p', 'skx-src-val', 'التفاسير اللي بتتحمّل من Quran Foundation بتتحفظ على الجهاز أسبوع بالكتير وبعدها بتتمسح لوحدها.');
+    ctP.style.margin = '0 0 10px';
+    ct.appendChild(ctP);
+    var ctBtn = el('button', null, 'امسح كاش التفاسير');
+    ctBtn.type = 'button';
+    ctBtn.id = 'sk-taf-clear';
+    ctBtn.style.cssText = 'padding:9px 14px;border-radius:999px;font-family:inherit;font-size:12.5px;cursor:pointer;'
+      + 'border:1px solid rgba(184,137,60,.32);background:rgba(184,137,60,.08);color:var(--ink)';
+    ctBtn.addEventListener('click', function () { tafCacheClear(); toast('اتمسح كاش التفاسير'); vib(8); });
+    ct.appendChild(ctBtn);
+    box.appendChild(ct);
 
     var c0 = el('div', 'skx-card');
     c0.appendChild(el('p', 'skx-card-title', 'مظهر التطبيق'));
