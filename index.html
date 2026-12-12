@@ -718,7 +718,9 @@ html[data-skdark="1"] .sk-ms-find-sec{color:#dcae62}
 .sk-ms-find-item:last-child{margin-bottom:0}
 .sk-ms-find-meta{font-size:11.5px;color:#b8893c}
 .sk-ms-find-text{font-family:'Amiri Quran','Amiri Sakina',"Noto Naskh Arabic","Geeza Pro",serif;font-size:15px;line-height:2.1;color:#2f2a24}
-.sk-ms-find-hint{margin:8px 2px;font-size:12px;color:#7a6a52}
+.sk-ms-find-hint{margin:8px 2px;font-size:12px;line-height:1.9;color:#7a6a52}
+.sk-ms-find-count{margin:6px 2px 6px;font-size:11.5px;color:#b8893c}
+.sk-ms-find-more{width:100%;min-height:36px;margin-top:4px;border-radius:11px;border:1px dashed rgba(184,137,60,.45);background:#fffdf8;font-family:inherit;font-size:12.5px;color:#8a6a34;cursor:pointer}
 /* الآية اللي جيت عليها من البحث */
 .sk-ms .sk-ms-ay.is-found{background:rgba(184,137,60,.18);border-radius:6px;box-shadow:0 0 0 2px rgba(184,137,60,.16)}
 .sk-ms .sk-ms-word-hit{background:rgba(184,137,60,.24);border-radius:5px}
@@ -3827,7 +3829,6 @@ function nextPrayer(t) {
     fSurahFilter.placeholder = 'قفز لسورة…';
     fSurahFilter.setAttribute('aria-label', 'قفز لسورة');
     fSurahFilter.style.display = 'none';
-    findCard.insertBefore(fSurahFilter, fIdx);
     var fMore = el('div', 'sk-ms-find-list');
     fMore.style.display = 'none';
     findCard.appendChild(fMore);
@@ -3839,7 +3840,7 @@ function nextPrayer(t) {
       fQ.style.display = k === 'search' ? '' : 'none';
       fList.style.display = k === 'search' ? '' : 'none';
       fIdx.style.display = k === 'search' ? '' : 'none';
-      fSurahFilter.style.display = k === 'search' ? '' : 'none';
+      if (k !== 'search') fSurahFilter.style.display = 'none';
       fMore.style.display = k === 'more' ? '' : 'none';
       fAyah.style.display = k === 'ayah' ? '' : 'none';
       Object.keys(fTabBtns).forEach(function (n) { fTabBtns[n].classList.toggle('is-on', n === k); });
@@ -3936,6 +3937,8 @@ function nextPrayer(t) {
         });
       }
       fIdx.appendChild(idxHead('السور'));
+      fSurahFilter.style.display = '';
+      fIdx.appendChild(fSurahFilter);
       for (var s1 = 1; s1 <= 114; s1++) {
         var srow = idxRow(msSurahName(s1), 'سورة ' + ar(s1) + ' · صفحة ' + ar(msPageOfSurah(s1)), msPageOfSurah(s1), { s: s1, a: 1 });
         srow.setAttribute('data-surah-row', String(s1));
@@ -4041,22 +4044,42 @@ function nextPrayer(t) {
       var words = q.q.split(' ').filter(Boolean);
       if (!words.length) return;
       var loose = words.map(function (x) { return x.replace(/ا/g, ''); });
-      var out = [], i, w;
-      for (i = 0; i < QIDX.length && out.length < 40; i++) {
+      var out = [], i, w, total = 0;
+      for (i = 0; i < QIDX.length; i++) {
         var h = QIDX[i], okAll = true;
         for (w = 0; w < words.length; w++) {
           if (h.n.indexOf(words[w]) > -1) continue;
           if (loose[w].length > 1 && h.ln && h.ln.indexOf(loose[w]) > -1) continue;
           okAll = false; break;
         }
-        if (okAll) out.push(h);
+        if (okAll) { total++; if (out.length < 200) out.push(h); }
       }
-      if (!out.length) { fList.appendChild(el('p', 'sk-ms-find-hint', 'مفيش نتيجة. جرّب كلمة أقل أو اسم سورة.')); return; }
-      out.forEach(function (h) {
-        var pg = msPageOfAyah(h.s, h.a);
-        fList.appendChild(findRow('سورة ' + h.name + ' — آية ' + ar(h.a) + ' · صفحة ' + ar(pg),
-          h.t.length > 120 ? h.t.slice(0, 120) + '…' : h.t, pg, { s: h.s, a: h.a }));
-      });
+      if (!out.length) {
+        fList.appendChild(el('p', 'sk-ms-find-hint', 'مفيش نتايج للكلام ده. جرّب كلمة تانية، أو رقم آية زي ٢:٢٥٥، أو اسم سورة.'));
+        return;
+      }
+      var shown = 0, SHOW = 20;
+      /* العدّاد بالعدد الكلي؛ ولو نتيجة واحدة بنقولها صريحة من غير عدّاد */
+      if (total > 1) fList.appendChild(el('p', 'sk-ms-find-count', ar(total) + ' نتيجة'));
+      else if (total === 1) fList.appendChild(el('p', 'sk-ms-find-count', 'نتيجة واحدة'));
+      function draw() {
+        var end = Math.min(out.length, shown + SHOW);
+        for (; shown < end; shown++) {
+          var h = out[shown];
+          var pg = msPageOfAyah(h.s, h.a);
+          fList.appendChild(findRow('سورة ' + h.name + ' — آية ' + ar(h.a) + ' · صفحة ' + ar(pg),
+            h.t.length > 120 ? h.t.slice(0, 120) + '…' : h.t, pg, { s: h.s, a: h.a }));
+        }
+        var more = fList.querySelector('.sk-ms-find-more');
+        if (more) more.remove();
+        if (shown < Math.min(out.length, total)) {
+          var b = el('button', 'sk-ms-find-more', 'شوف الباقي (' + ar(total - shown) + ')');
+          b.type = 'button';
+          b.addEventListener('click', function (e) { e.stopPropagation(); draw(); });
+          fList.appendChild(b);
+        }
+      }
+      draw();
     }
     var findT = 0;
     fQ.addEventListener('input', function () {
