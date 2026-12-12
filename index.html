@@ -1883,6 +1883,8 @@ function nextPrayer(t) {
     document.documentElement.style.overflow = '';
     X.stack = [];
     document.body.classList.remove('sk-ms-open');
+    /* خرج من المصحف: التحميل المسبق بيتلغي */
+    try { if (typeof MS !== 'undefined' && MS && MS.stopPre) MS.stopPre(); } catch (e) {}
   }
   /* ================= تنسيق شاشة السبحة (أزرار وسطور واضحة) ================= */
   function polishTasbeeh() {
@@ -2634,14 +2636,29 @@ function nextPrayer(t) {
     return QCF_BSM;
   }
 
-  function qcfPage(p) {
+  /* كاش الصفحات في الذاكرة: آخر ١٠ صفحات بس (التحميل المسبق بيملاه،
+     والقديم بيتشال عشان الذاكرة ما تكبرش على الموبايل). */
+  var QCF_KEEP = 10;
+  function qcfRemember(p, pr) {
+    QCF.pages[p] = pr;
+    var keys = Object.keys(QCF.pages);
+    if (keys.length > QCF_KEEP) {
+      keys.sort(function (a, b) { return (+QCF.pages[a].at || 0) - (+QCF.pages[b].at || 0); });
+      while (keys.length > QCF_KEEP) { var k = keys.shift(); if (+k !== p) delete QCF.pages[k]; }
+    }
+  }
+  /* signal اختياري: التحميل المسبق بيتلغي لما الصفحة تبقى مش محتاجة */
+  function qcfPage(p, signal) {
     if (QCF.pages[p]) return QCF.pages[p];
     var apiUrl = QCF.api + p + '?words=true&word_fields=code_v2&fields=text_uthmani&per_page=50';
+    var opts = { cache: 'force-cache' };
+    if (signal) opts.signal = signal;
     var pr = Promise.all([
-      fetch('./ly/' + p + '.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('ly'); return r.json(); }),
-      fetch(apiUrl, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('qcf'); return r.json(); })
+      fetch('./ly/' + p + '.json', opts).then(function (r) { if (!r.ok) throw new Error('ly'); return r.json(); }),
+      fetch(apiUrl, opts).then(function (r) { if (!r.ok) throw new Error('qcf'); return r.json(); })
     ]).then(function (res) { return qcfBuild(p, res[0], res[1]); });
-    QCF.pages[p] = pr;
+    pr.at = Date.now();
+    qcfRemember(p, pr);
     /* فشل مرة (نت قطع مثلًا) ميزوّدش الصفحة على الجلسة كلها — بتتشال عشان تتحاول تاني */
     pr.catch(function () { if (QCF.pages[p] === pr) delete QCF.pages[p]; });
     return pr;
@@ -4072,6 +4089,27 @@ function nextPrayer(t) {
       if (r && r.parentNode) r.parentNode.removeChild(r);
     }
 
+    /* تحميل مسبق للصفحة اللي قبل واللي بعد: لما تقلب، بيانات الصفحة الجديدة
+       وخطها بيبقوا جاهزين في الذاكرة فالرسم يبقى فوري. والتحميل اللي بقى
+       مش محتاج (بعد قلب سريع) بيتلغي بـAbortController عشان ما يزاحمش الشبكة. */
+    var pre = { ctrl: null, page: 0 };
+    function msPreload(p) {
+      if (!QCF.on) return;
+      /* نفس الصفحة (الرسم بيتنادى أكتر من مرة عند الفتح): مفيش داعي نلغي
+         تحميل شغّال ونبدأه من الأول */
+      if (pre.page === p && pre.ctrl) return;
+      pre.page = p;
+      if (pre.ctrl) { try { pre.ctrl.abort(); } catch (e) {} }
+      pre.ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var sig = pre.ctrl ? pre.ctrl.signal : null;
+      [p - 1, p + 1].forEach(function (n) {
+        if (n < 1 || n > 604 || QCF.pages[n]) return;
+        qcfPage(n, sig).catch(function () {});
+        qcfFont(n);
+      });
+    }
+    MS.stopPre = function () { if (pre.ctrl) { try { pre.ctrl.abort(); } catch (e) {} } pre.ctrl = null; pre.page = 0; };
+
     function paint(p, viaFlip) {
       p = Math.max(1, Math.min(604, p));
       removeResumeChip();
@@ -4176,6 +4214,8 @@ function nextPrayer(t) {
         setTimeout(again, 600);
         X.root.scrollTop = 0;
         /* شريحة الاستكمال بعد ما الورقة ترسم فعلاً — paint نفسه بيشيل أي شريحة قديمة */
+        /* بعد ما الصفحة تترسم: جهّز اللي قبل واللي بعد */
+        try { msPreload(p); } catch (e) {}
         if (MS.resumePending) {
           var rp = MS.resumePending; MS.resumePending = 0;
           /* الشريحة بتقعد مكان شريط الأدوات العلوي — فبنخفي الشريط الأول
@@ -4196,7 +4236,9 @@ function nextPrayer(t) {
     var lastFlip = 0;
     function step(delta) {
       var now = Date.now();
-      if (now - lastFlip < 500) return;
+      /* نقلة واحدة لكل إيماءة — ١٧٠م.ث: أقل من كده سحب بالإيد،
+         وأكتر منه بيخلي القلب يحسّ إنه بارد */
+      if (now - lastFlip < 170) return;
       lastFlip = now;
       var target = Math.max(1, Math.min(604, cur + delta));
       if (target === cur) return;
