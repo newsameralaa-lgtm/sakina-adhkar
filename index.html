@@ -4021,10 +4021,12 @@ function nextPrayer(t) {
     }
     function runFind() {
       var raw = fQ.value || '';
+      /* النتايج بتحل مكان الفهرس طول ما فيه بحث — الفهرس بيرجع لما الخانة تفضى */
+      if (raw.trim()) { fIdx.style.display = 'none'; } else { fIdx.style.display = ''; }
       try { lsSet(FIND_LAST, raw); } catch (e) {}
       fList.innerHTML = '';
       var q = parseFind(raw);
-      if (!q) return;
+      if (!q) { fIdx.style.display = ''; return; }
       if (q.kind === 'page') { fList.appendChild(findRow('صفحة ' + ar(q.p), 'روح للصفحة', q.p, null)); return; }
       if (q.kind === 'surah') {
         var pg0 = msPageOfSurah(q.s);
