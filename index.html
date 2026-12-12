@@ -2693,7 +2693,7 @@ function nextPrayer(t) {
 
   /* تركيب الصفحة: التخطيط (أي كلمة في أي سطر) من عندنا، وأكواد الجليفات من الـAPI وقت الطلب */
   function qcfBuild(p, ly, d) {
-    var words = [], at = {}, juz = 1, vers = [];
+    var words = [], at = {}, juz = 1, vers = [], wcount = {};
     (d.verses || []).forEach(function (v) {
       var k = String(v.verse_key || '').split(':'), s = +k[0], a = +k[1];
       if (!s || !a) return;
@@ -2701,6 +2701,7 @@ function nextPrayer(t) {
       vers.push([s, a]);
       if (v.text_uthmani) at[s + ':' + a] = v.text_uthmani;
       (v.words || []).forEach(function (w) {
+        if (w.char_type_name !== 'end') wcount[k[0] + ':' + k[1]] = (wcount[k[0] + ':' + k[1]] || 0) + 1;
         words.push({ s: s, a: a, w: +w.position || 0, c: w.code_v2 || w.text || '', e: w.char_type_name === 'end', pg: +w.page_number || 0, tx: w.text_uthmani || '' });
       });
     });
@@ -2722,14 +2723,16 @@ function nextPrayer(t) {
       if (!seg.length) misses++;
       out.push({ t: 'x', w: seg });
     }
-    return { p: p, juz: juz, verses: vers, lines: out, at: at, miss: misses, rest: words.length - i };
+    return { p: p, juz: juz, verses: vers, lines: out, at: at, miss: misses, rest: words.length - i, wcount: wcount };
   }
 
   /* الصفحة سطر ورا سطر زي المطبوع: عنوان السورة والبسملة سطور كاملة في مكانها */
   /* نص الكلمة من ملف القرآن المحلي: الرسم بأكواد جليفات، والنص العادي
      هو اللي بيتحفظ مع الكلمة عشان البحث بالضغط المطوّل. */
-  function wordTextAt(s, a, pos) {
-    var v = X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1];
+  function wordTextAt(s, a, pos, apiText) {
+    /* نص الآية من نفس مصدر أكواد الجليفات (الـAPI) أدق في الترتيب من النص المحلي،
+       والنص المحلي بديل لو الـAPI ما رجّعش نص */
+    var v = apiText || (X.quran && X.quran[s - 1] && X.quran[s - 1].ayahs && X.quran[s - 1].ayahs[a - 1]);
     if (!v) return '';
     /* علامات الوقف بتطلع في النص المحلي كلمة لوحدها (ۖ ۗ ۘ) لكن مش كلمة عند
        الـAPI — بنشيلها عشان ترتيب الكلمات يتطابق */
@@ -2770,16 +2773,25 @@ function nextPrayer(t) {
       }
       var line = el('div', 'sk-ms-qcf-line');
       var cur = null, key = '', firstW = true;
+      /* عدد كلمات كل آية في السطر ده (الآية الواحدة بتتقسم على أكتر من سطر) */
+      var lineN = {};
+      (L.w || []).forEach(function (w) {
+        if (w.e) return;
+        var lk = w.s + ':' + w.a;
+        lineN[lk] = (lineN[lk] || 0) + 1;
+      });
       (L.w || []).forEach(function (w) {
         /* كلمة من خط الصفحة اللي قبلها: بتترسم بخطها هي، مش بخط الصفحة */
         var altFam = (w.pg && w.pg !== p) ? 'skqcf' + w.pg : null;
         var k2 = w.s + ':' + w.a;
         if (k2 !== key) {
+
           /* مسافة حقيقية بين الكلمات: خطوط QCF مسافتها صفر، فكانت الكلمات لازقة */
           if (!firstW) line.appendChild(document.createTextNode(' '));
           cur = el('span', 'sk-ms-ay');
           cur.setAttribute('data-s', String(w.s));
           cur.setAttribute('data-a', String(w.a));
+          cur.__n = lineN[k2] || 0;
           msAyahTap(cur, w.s, w.a, q.at);
           line.appendChild(cur);
           key = k2;
@@ -2800,12 +2812,20 @@ function nextPrayer(t) {
           /* نص الكلمة الحقيقي: الرسم بأكواد جليفات مش حروف، فبنحتفظ بالنص
              مع عقدة النص نفسها عشان الضغطة المطوّلة تلاقي كلمتها بالظبط */
           if (!cur.__w) cur.__w = [];
-          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, cur.__w.length + 1) });
+          cur.__w.push({ node: tnode, tx: wordTextAt(w.s, w.a, cur.__w.length + 1, q.at && q.at[w.s + ':' + w.a]) });
           wIdx++;
         }
       });
       wrap.appendChild(line);
       rows.push(line);
+    });
+    /* لو عدد الكلمات اللي اتُرسمت للآية مش مطابق لعدد كلماتها عند الـAPI،
+       ترتيب النص المحلي مش مضمون — الكلمة بتفضل من غير بحث (الصح أهم من التغطية) */
+    rows.forEach(function (r) {
+      if (!r || !r.querySelectorAll) return;
+      r.querySelectorAll('.sk-ms-ay').forEach(function (ay) {
+        if (ay.__n && ay.__w && ay.__w.length !== ay.__n) ay.__bad = true;
+      });
     });
     wrap.__rows = rows;
     return wrap;
@@ -4000,7 +4020,7 @@ function nextPrayer(t) {
       /* صفحة المصحف مرسومة بأكواد جليفات (مش حروف)، فبنعرف الكلمة من ترتيبها
          جوّه الآية ومن نص الكلمة المحفوظ وقت الرسم */
       var ay = node.parentNode && node.parentNode.closest ? node.parentNode.closest('.sk-ms-ay') : null;
-      if (ay && ay.__w && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
+      if (ay && ay.__w && !ay.__bad && /^[\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/.test(data)) {
         for (var i = 0; i < ay.__w.length; i++) {
           if (ay.__w[i].node === node && ay.__w[i].tx) {
             return { word: ay.__w[i].tx, node: null, start: 0, end: 0 };
