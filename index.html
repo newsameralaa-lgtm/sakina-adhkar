@@ -5715,9 +5715,20 @@ function nextPrayer(t) {
   }
   /* عرض فقط: البسملة في سطر لوحدها والسورة في سطر جديد. النص الأصلي مايتغيّرش. */
   var BASMALA_NEEDLE = '\u0628\u0650\u0633\u0652\u0645\u0650';
+  /* الاستعاذة في أول الذكر بتطلع سطر لوحدها زي البسملة (طلب سامر ١٢ ديسمبر):
+     اللي بعدها بيتنقل لسطر جديد، فالقارئ بيشوفها منفصلة مش مدموجة في نص الذكر. */
+  var ISTI_NEEDLE = '\u0623\u064e\u0639\u064f\u0648\u0630\u064f \u0628\u0650\u0627\u0644\u0644\u0651\u064e\u0647\u0650 \u0645\u0650\u0646\u064e \u0627\u0644\u0634\u0651\u064e\u064a\u0652\u0637\u064e\u0627\u0646\u0650 \u0627\u0644\u0631\u0651\u064e\u062c\u0650\u064a\u0645\u0650';
+  function istiSplit(t) {
+    if (t.indexOf(ISTI_NEEDLE) !== 0) return null;
+    var rest = t.slice(ISTI_NEEDLE.length).replace(/^\s+/, '');
+    if (!rest) return null; /* الذكر كله استعاذة — مفيش حاجة تتقسّم */
+    return ISTI_NEEDLE + '\n' + rest;
+  }
   window.__skFmt = function (t) {
     try {
       if (typeof t !== 'string') return t;
+      var isti = istiSplit(t);
+      if (isti !== null) return bidi(isti.replace(/[{}]/g, ''));
       if (t.indexOf(BASMALA_NEEDLE) < 0) return bidi(t.replace(/[{}]/g, ''));
       var parts = t.split(BASMALA_NEEDLE);
       var out = parts[0];
