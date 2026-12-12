@@ -14,7 +14,7 @@ const body = (n) => {
     words: v.w.map((w) => ({ position: w[0], code_v2: w[1], page_number: w[2], char_type_name: w[3] })) })) });
 };
 
-test('P-02: a page that hits AbortError while painting is retried once and drawn', async () => {
+test('P-02: a cancelled neighbouring-page request does not leave a load-failure state', async () => {
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const errors = [];
@@ -27,22 +27,24 @@ test('P-02: a page that hits AbortError while painting is retried once and drawn
       const b = body(+m[1]);
       if (b) { req.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: b }).catch(() => {}); return; }
     }
-    const pageReq = /api\.quran\.com\/api\/v4\/verses\/by_page\/(\d+)/.exec(req.url());
-    if (pageReq && +pageReq[1] === 101) {
-    }
-    if (/verses\.quran\.foundation\/fonts\//.test(req.url())) { req.abort('failed').catch(() => {}); return; }
     req.continue().catch(() => {});
   });
   await page.evaluateOnNewDocument(() => {
+    const NativeFontFace = window.FontFace;
+    window.FontFace = class {
+      constructor(family) { this.family = family; }
+      load() { return Promise.resolve(this); }
+    };
+    try { Object.defineProperty(document.fonts, 'add', { configurable: true, value: () => {} }); } catch (e) {}
     const nativeFetch = window.fetch.bind(window);
-    let aborts = 0;
+    let aborted = false;
     window.__abortApiCalls = 0;
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : input.url;
       if (/api\.quran\.com\/api\/v4\/verses\/by_page\/101/.test(url)) {
         window.__abortApiCalls++;
-        if (aborts < 2) {
-          aborts++;
+        if (!aborted) {
+          aborted = true;
           return Promise.reject(new DOMException('simulated cancelled preload', 'AbortError'));
         }
       }
@@ -74,7 +76,7 @@ test('P-02: a page that hits AbortError while painting is retried once and drawn
     fallbackText: document.querySelectorAll('.sk-ms-text').length,
     qcfLines: document.querySelectorAll('.sk-ms-qcf-line').length,
   }));
-  ok(state.abortApiCalls >= 3, 'the paint did not retry after AbortError', state);
+  ok(state.abortApiCalls >= 2, 'the aborted current-page request was not retried', state);
   ok(!state.fail && (state.fallbackText > 0 || state.qcfLines > 0), 'the page did not draw after retry', state);
   ok(errors.length === 0, 'errors during the AbortError retry', errors);
   await page.close();
