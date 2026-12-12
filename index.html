@@ -2701,7 +2701,7 @@ function nextPrayer(t) {
       vers.push([s, a]);
       if (v.text_uthmani) at[s + ':' + a] = v.text_uthmani;
       (v.words || []).forEach(function (w) {
-        words.push({ s: s, a: a, w: +w.position || 0, c: w.code_v2 || w.text || '', e: w.char_type_name === 'end', pg: +w.page_number || 0, tx: w.text_uthmani || w.text || '' });
+        words.push({ s: s, a: a, w: +w.position || 0, c: w.code_v2 || w.text || '', e: w.char_type_name === 'end', pg: +w.page_number || 0, tx: w.text_uthmani || '' });
       });
     });
     words.sort(function (x, y) { return x.s - y.s || x.a - y.a || x.w - y.w; });
