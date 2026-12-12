@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round7.test.mjs round11.test.mjs round12.test.mjs round13.test.mjs round14.test.mjs round15.test.mjs round16.test.mjs round17.test.mjs round18.test.mjs round19.test.mjs round21.test.mjs round22.test.mjs round23.test.mjs round24.test.mjs"
+    "test": "node --test round1.test.mjs round2.test.mjs round3.test.mjs round4.test.mjs round5.test.mjs round7.test.mjs round11.test.mjs round12.test.mjs round13.test.mjs round14.test.mjs round15.test.mjs round16.test.mjs round17.test.mjs round18.test.mjs round19.test.mjs round21.test.mjs round22.test.mjs round23.test.mjs round24.test.mjs round26.test.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^26.1.0"

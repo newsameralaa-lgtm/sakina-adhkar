@@ -1513,6 +1513,36 @@ html[data-skdark="1"] .sk-aybar-x{color:#c9bcaa}
 
 .sk-ms-jump-hits{max-height:38vh;overflow:auto;margin-top:8px}
 .sk-ms-jump-hits .skx-row{margin-top:6px}
+
+/* المحراب: النص الطويل بيتحرك جوّه القوس نفسه، بشريط تحريك ظاهر ومؤشر «فيه باقي» */
+.sk-app[data-screen="chapter"] .sk-arch-body{
+  justify-content:flex-start!important;
+  overflow-y:auto!important;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(184,137,60,.55) transparent;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding-right:6px;
+}
+.sk-app[data-screen="chapter"] .sk-arch-body::-webkit-scrollbar{width:5px}
+.sk-app[data-screen="chapter"] .sk-arch-body::-webkit-scrollbar-thumb{background:rgba(184,137,60,.55);border-radius:99px}
+.sk-app[data-screen="chapter"] .sk-arch-body::-webkit-scrollbar-track{background:transparent}
+.sk-app[data-screen="chapter"] .sk-arch-body .sk-dhikr-block{flex:0 0 auto}
+/* الذكر القصير بيفضل في نص القوس زي الأول: هوامش أوتوماتيك بتوسّط المجموعة
+   وهي فاضية مساحة، وبتصغر لصفر لما النص يطوّل، فأول سطر يفضل قابل للوصول. */
+.sk-app[data-screen="chapter"] .sk-arch-body > :first-child{margin-top:auto!important}
+.sk-app[data-screen="chapter"] .sk-arch-body > :last-child{margin-bottom:auto!important}
+/* مؤشر «فيه باقي تحت» — سهم صغير على حد القوس */
+.sk-app[data-screen="chapter"] .sk-arch[data-more-below="1"]:after{
+  content:'';
+  position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+  border-top:8px solid rgba(184,137,60,.75);
+  animation:skMoreBounce 1.4s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes skMoreBounce{0%,100%{transform:translateX(-50%) translateY(0);opacity:.85}50%{transform:translateX(-50%) translateY(3px);opacity:1}
 </style>
 </head>
 <body><div id="root"></div>
@@ -8582,6 +8612,33 @@ react-dom/cjs/react-dom.production.min.js:
     window.addEventListener('resize', queue);
     window.addEventListener('orientationchange', queue);
     queue();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+
+/* مؤشر «فيه باقي تحت» جوه المحراب: بيتحدّث مع السكرول وكل ما الذكر يتغيّر،
+   وبيختفي لما توصل لآخر النص. */
+(function () {
+  function cue() {
+    var app = document.querySelector('.sk-app');
+    if (!app || app.getAttribute('data-screen') !== 'chapter') return;
+    var body = app.querySelector('.sk-arch-body');
+    var arch = app.querySelector('.sk-arch');
+    if (!body || !arch) return;
+    var more = body.scrollHeight > body.clientHeight + 2;
+    var atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 3;
+    arch.setAttribute('data-more-below', more && !atEnd ? '1' : '0');
+    if (more) body.setAttribute('data-skscroll', '1'); else body.removeAttribute('data-skscroll');
+  }
+  function hook() {
+    var app = document.querySelector('.sk-app');
+    if (!app) { setTimeout(hook, 400); return; }
+    document.addEventListener('scroll', function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains('sk-arch-body')) cue();
+    }, true);
+    new MutationObserver(function () { requestAnimationFrame(cue); }).observe(app, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', cue);
+    cue();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
