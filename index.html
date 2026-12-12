@@ -707,6 +707,13 @@ html[data-skdark="1"] .sk-ms-navlbl,html[data-skth] .sk-ms-navlbl{color:#c8a165}
 .sk-ms-find-title{flex:1 1 auto;margin:0;font-size:14px;font-weight:700;color:#8a6a34}
 .sk-ms-find input{width:100%;box-sizing:border-box;min-height:42px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid rgba(184,137,60,.30);background:#fff;font-family:inherit;font-size:14px;color:#2f2a24}
 .sk-ms-find-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;scrollbar-width:thin}
+.sk-ms-find-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;flex:0 0 auto}
+.sk-ms-find-tab{min-height:34px;border-radius:11px;border:1px solid rgba(184,137,60,.30);background:#fff;font-family:inherit;font-size:12.5px;color:#5b4a2e;cursor:pointer}
+.sk-ms-find-tab.is-on{background:#8a6a34;border-color:#8a6a34;color:#fffdf8}
+.sk-ms-find-sec{margin:10px 2px 4px;font-size:11.5px;font-weight:700;color:#8a6a34}
+html[data-skdark="1"] .sk-ms-find-tab{background:#2b241d;border-color:rgba(220,174,98,.30);color:#e8dcc8}
+html[data-skdark="1"] .sk-ms-find-tab.is-on{background:#b8893c;border-color:#b8893c;color:#20180c}
+html[data-skdark="1"] .sk-ms-find-sec{color:#dcae62}
 .sk-ms-find-item{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;padding:9px 11px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(184,137,60,.20);background:#fff;font-family:inherit;cursor:pointer}
 .sk-ms-find-item:last-child{margin-bottom:0}
 .sk-ms-find-meta{font-size:11.5px;color:#b8893c}
@@ -3718,59 +3725,8 @@ function nextPrayer(t) {
 
     var bar = el('div', 'sk-ms-bar');
     function barGuarded() { return !!(MS.barGuard && Date.now() < MS.barGuard); }
-    var bSave = el('button', 'sk-chip is-small is-on', '');
-    bSave.type = 'button';
-    bSave.setAttribute('aria-label', T.savePos);
-    /* «حفظ الموضع» أطول شريحة في الشريط — بتتقصر لـ«حفظ» تحت ٣٦٠px
-       عشان الخمس شرائح تفضل في صف واحد ومفيش زر ينزل على نص الصفحة */
-    bSave.appendChild(el('span', 'sk-lbl-long', T.savePos));
-    bSave.appendChild(el('span', 'sk-lbl-short', 'حفظ'));
-    bSave.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; doSave(); });
-    bar.appendChild(bSave);
-    var bKh = el('button', 'sk-chip is-small', T.khatmas);
-    bKh.type = 'button';
-    bKh.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; mount(); X.stack.push('khatmas'); render(); X.root.scrollTop = 0; });
-    bar.appendChild(bKh);
-    var bJump = el('button', 'sk-chip is-small', T.jumpBtn);
-    bJump.type = 'button';
-    bJump.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; toggleJump(); });
-    bar.appendChild(bJump);
-    var bRec = el('button', 'sk-chip is-small', T.recPlay || 'تلاوة');
-    bRec.type = 'button';
-    bRec.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; recPage(); });
-    bar.appendChild(bRec);
-    var bMarks = el('button', 'sk-chip is-small', T.marks || 'المحفوظات');
-    bMarks.type = 'button';
-    bMarks.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; mount(); X.stack.push('khatmas'); render(); X.root.scrollTop = 0; });
-    bar.appendChild(bMarks);
-    var bTaf = el('button', 'sk-chip is-small', T.tafsirBtn);
-    bTaf.type = 'button';
-    bTaf.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; togglePageTafsir(); });
-    bar.appendChild(bTaf);
-    var bClose = el('button', 'sk-chip is-small', T.exit);
-    bClose.type = 'button';
-    bClose.addEventListener('click', function (e) { e.stopPropagation(); if (barGuarded()) return; closeOverlay(); });
-    bar.appendChild(bClose);
-    /* B7: تنقّل صفحة بصفحة — السابق على اليمين والتالي على الشمال (اتجاه المصحف) */
-    var bPrev = el('button', 'sk-ms-tool', '');
-    bPrev.type = 'button';
-    bPrev.setAttribute('aria-label', T.pagePrev || 'الصفحة اللي قبلها');
-    bPrev.appendChild(svg([{ d: 'M9 5l7 7-7 7', strokeWidth: '1.8' }]));
-    bPrev.addEventListener('click', function (e) { e.stopPropagation(); if (cur > 1) paint(cur - 1, true); armChrome(); });
-    var bNext = el('button', 'sk-ms-tool', '');
-    bNext.type = 'button';
-    bNext.setAttribute('aria-label', T.pageNext || 'الصفحة اللي بعدها');
-    bNext.appendChild(svg([{ d: 'M15 5l-7 7 7 7', strokeWidth: '1.8' }]));
-    bNext.addEventListener('click', function (e) { e.stopPropagation(); if (cur < 604) paint(cur + 1, true); armChrome(); });
-    var navRow = el('div', 'sk-ms-navrow');
-    bPrev.style.width = '44px'; bPrev.style.height = '44px';
-    bNext.style.width = '44px'; bNext.style.height = '44px';
-    bPrev.appendChild(el('span', 'sk-ms-navlbl', T.pagePrevShort || 'السابقة'));
-    bNext.appendChild(el('span', 'sk-ms-navlbl', T.pageNextShort || 'التالية'));
-    navRow.appendChild(bPrev);
-    navRow.appendChild(bNext);
-    bar.appendChild(navRow);
-    /* سطر المصادر اتشال من تحت الصفحة (كان متراكب على رقم الصفحة) — مكانه شاشة «المصادر» في الإعدادات */
+    /* مفيش أي زر على شاشة المصحف (قرار سامر النهائي ١٢ ديسمبر):
+       الشريط ده بقى وعاء فاضي — كل وظايفه انتقلت لتبويب «المزيد» في لوحة البحث. */
     box.appendChild(bar);
 
     /* ===== البحث: ضغطة مطوّلة على صفحة المصحف تفتح شيت بحث من تحت =====
@@ -3796,6 +3752,20 @@ function nextPrayer(t) {
     findX.addEventListener('click', function (e) { e.stopPropagation(); closeJump(); });
     findHead.appendChild(findX);
     findCard.appendChild(findHead);
+    /* تبويبين: بحث وفهرس */
+    var fTabs = el('div', 'sk-ms-find-tabs');
+    fTabs.setAttribute('role', 'tablist');
+    findCard.appendChild(fTabs);
+    var fTabBtns = {};
+    [['search', 'بحث'], ['index', 'الفهرس'], ['more', 'المزيد']].forEach(function (t) {
+      var b = el('button', 'sk-ms-find-tab', t[1]);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-find-tab', t[0]);
+      b.addEventListener('click', function (e) { e.stopPropagation(); showFindTab(t[0]); });
+      fTabBtns[t[0]] = b;
+      fTabs.appendChild(b);
+    });
     var fQ = document.createElement('input');
     fQ.type = 'search'; fQ.autocomplete = 'off';
     fQ.placeholder = 'كلمة، رقم آية (٢:٢٥٥)، أو اسم سورة…';
@@ -3803,7 +3773,85 @@ function nextPrayer(t) {
     findCard.appendChild(fQ);
     var fList = el('div', 'sk-ms-find-list');
     findCard.appendChild(fList);
+    var fIdx = el('div', 'sk-ms-find-list');
+    fIdx.style.display = 'none';
+    findCard.appendChild(fIdx);
+    var fMore = el('div', 'sk-ms-find-list');
+    fMore.style.display = 'none';
+    findCard.appendChild(fMore);
     box.appendChild(findEl);
+
+    var findTab = 'search';
+    function showFindTab(k) {
+      findTab = k;
+      fQ.style.display = k === 'search' ? '' : 'none';
+      fList.style.display = k === 'search' ? '' : 'none';
+      fIdx.style.display = k === 'index' ? '' : 'none';
+      fMore.style.display = k === 'more' ? '' : 'none';
+      fTabBtns.search.classList.toggle('is-on', k === 'search');
+      fTabBtns.index.classList.toggle('is-on', k === 'index');
+      fTabBtns.more.classList.toggle('is-on', k === 'more');
+      if (k === 'index') buildIndex();
+      else if (k === 'more') buildMore();
+      else { try { fQ.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    function idxHead(t) { return el('p', 'sk-ms-find-sec', t); }
+    /* «المزيد»: الوظايف اللي كانت أزرار على الصفحة */
+    var moreBuilt = false;
+    function buildMore() {
+      if (moreBuilt) return;
+      moreBuilt = true;
+      fMore.innerHTML = '';
+      var items = [
+        ['حفظ الموضع', 'علامة على الصفحة الحالية', function () { closeJump(); doSave(); }],
+        ['الختمات والمحفوظات', 'قائمة الختمات والمواضع المحفوظة', function () { closeJump(); mount(); X.stack.push('khatmas'); render(); X.root.scrollTop = 0; }],
+        ['تفسير الصفحة', 'التفسير الميسر لكل آيات الصفحة', function () { closeJump(); openPageTafsir(); }],
+        ['تلاوة الصفحة', 'استماع بصوت مشاري راشد العفاسي', function () { closeJump(); recPage(); }],
+        ['خروج من المصحف', 'رجوع لآخر شاشة', function () { closeJump(); closeOverlay(); }]
+      ];
+      items.forEach(function (it) {
+        var row = el('button', 'sk-ms-find-item');
+        row.type = 'button';
+        row.appendChild(el('span', 'sk-ms-find-meta', it[1]));
+        row.appendChild(el('span', 'sk-ms-find-text', it[0]));
+        row.addEventListener('click', function (e) { e.stopPropagation(); it[2](); });
+        fMore.appendChild(row);
+      });
+    }
+    function idxRow(label, sub, pg, hit) {
+      var row = el('button', 'sk-ms-find-item');
+      row.type = 'button';
+      row.appendChild(el('span', 'sk-ms-find-meta', sub || ''));
+      row.appendChild(el('span', 'sk-ms-find-text', label));
+      row.addEventListener('click', function (e) { e.stopPropagation(); goToPage(pg, hit); });
+      return row;
+    }
+    var idxBuilt = false;
+    function buildIndex() {
+      if (idxBuilt) return;
+      idxBuilt = true;
+      fIdx.innerHTML = '';
+      var last = Number(lsGet('sakina.mushaf.last', 0)) || 0;
+      if (last > 1) {
+        fIdx.appendChild(idxHead('آخر موضع'));
+        fIdx.appendChild(idxRow('صفحة ' + ar(last), 'كمّل من هنا', last, null));
+      }
+      var marks = msMarks();
+      if (marks.length) {
+        fIdx.appendChild(idxHead('المحفوظات'));
+        marks.slice(0, 12).forEach(function (m) {
+          fIdx.appendChild(idxRow('صفحة ' + ar(m.p), m.s ? msSurahName(m.s) : '', m.p, null));
+        });
+      }
+      fIdx.appendChild(idxHead('السور'));
+      for (var s1 = 1; s1 <= 114; s1++) {
+        fIdx.appendChild(idxRow(msSurahName(s1), 'سورة ' + ar(s1) + ' · صفحة ' + ar(msPageOfSurah(s1)), msPageOfSurah(s1), { s: s1, a: 1 }));
+      }
+      fIdx.appendChild(idxHead('الأجزاء'));
+      for (var j1 = 1; j1 <= 30; j1++) {
+        fIdx.appendChild(idxRow('الجزء ' + JUZ_ORD[j1 - 1], 'صفحة ' + ar(JUZ_FIRST[j1 - 1]), JUZ_FIRST[j1 - 1], null));
+      }
+    }
     /* الضغط برّه بيقفل — بس مش الضغطة اللي فتحت اللوحة نفسها */
     var findGuard = 0;
     findEl.addEventListener('click', function (e) {
@@ -3998,6 +4046,7 @@ function nextPrayer(t) {
       closePageTafsir();
       populateJump();
       findEl.style.display = 'flex';
+      showFindTab('search');
       findGuard = Date.now() + 500;
       try { fQ.value = lsGet(FIND_LAST, '') || ''; } catch (e) {}
       if (fQ.value) runFind(); else fList.innerHTML = '';
